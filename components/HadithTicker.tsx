@@ -2,47 +2,26 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-const HOLD = 7500; // how long each hadith stays on screen
-const SLIDE = 900; // how long the move takes
+// a continuous vertical ticker: the items travel from bottom to top at a steady
+// speed, like a news ticker — no per-item hold, no rotation
+export type TickerItem = { id: string; text: string; source: string; quote?: boolean };
 
-export type Hadith = { number: number; text: string; source: string };
+const SECONDS_PER_ITEM = 7; // how long one item takes to cross the window
 
-export default function HadithTicker({ items, variant }: { items: Hadith[]; variant: 'desk' | 'mobile' }) {
+export default function HadithTicker({ items, variant }: { items: TickerItem[]; variant: 'desk' | 'mobile' }) {
   const [reduced, setReduced] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [index, setIndex] = useState(0);
-  const [animate, setAnimate] = useState(false);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const apply = () => setReduced(mq.matches);
     apply();
-    setReady(true);
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
   }, []);
 
-  const loop = items.length > 1 && !reduced;
-  const list = loop ? [...items, items[0]] : items;
-
-  useEffect(() => {
-    if (!loop || paused) return;
-    const t = setTimeout(() => {
-      setAnimate(true);
-      setIndex((i) => i + 1);
-    }, HOLD);
-    return () => clearTimeout(t);
-  }, [index, loop, paused]);
-
-  useEffect(() => {
-    if (!loop || index !== items.length) return;
-    const t = setTimeout(() => {
-      setAnimate(false);
-      setIndex(0);
-    }, SLIDE + 40);
-    return () => clearTimeout(t);
-  }, [index, items.length, loop]);
+  const seconds = Math.max(20, items.length * SECONDS_PER_ITEM);
+  const list = reduced ? items : [...items, ...items];
 
   const head = (
     <>
@@ -63,20 +42,19 @@ export default function HadithTicker({ items, variant }: { items: Hadith[]; vari
       <div className="ticker">
         <div className="ticker-viewport">
           <div
-            className="ticker-track"
-            style={{
-              transform: `translateY(-${index * 100}%)`,
-              transition: animate && ready ? `transform ${SLIDE}ms cubic-bezier(0.4, 0, 0.2, 1)` : 'none',
-            }}
+            className={`ticker-track${reduced ? ' is-static' : ''}`}
+            style={reduced ? undefined : { animationDuration: `${seconds}s` }}
           >
             {list.map((h, i) => (
-              <div className="ticker-item" key={`${h.number}-${i}`}>
-                <p className="desk-hadith-text">«{h.text}»</p>
+              <div className="ticker-item" key={`${h.id}-${i}`} aria-hidden={i >= items.length ? true : undefined}>
+                <p className="desk-hadith-text">{h.quote === false ? h.text : `«${h.text}»`}</p>
                 <span className="desk-hadith-src">{h.source}</span>
               </div>
             ))}
           </div>
         </div>
+        <span className="ticker-fade-top" aria-hidden="true" />
+        <span className="ticker-fade-bottom" aria-hidden="true" />
       </div>
     </article>
   );

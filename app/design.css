@@ -423,7 +423,7 @@ body { background: var(--ds-page); }
   font-size: 11px; color: rgba(255, 246, 232, 0.85); background: rgba(22, 22, 14, 0.34);
   border: 1px solid rgba(255, 255, 255, 0.12); padding: 6px 12px; border-radius: 999px;
 }
-.desk-b-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 16px; flex: 1; min-height: 0; }
+.desk-b-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; flex: 1; min-height: 0; }
 .desk-b-col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
 .desk-b-col-main > .desk-wird { flex: 0 0 auto; }
 .desk-b-col-main > .desk-dua { flex: 1; min-height: 92px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; }
@@ -931,9 +931,9 @@ body { background: var(--ds-page); }
 .desk-b-col-side > .desk-dua { flex: none; }
 .desk-b-col-side > .desk-hadith-card { flex: 1; justify-content: space-between; }
 
-.desk-b-main > .hero-sky { flex: none; }
+.desk-b-col-main > .hero-sky { flex: none; }
 
-@media (min-width: 1025px) { .desk-b-main > .hero-sky .hero-sky-top { height: 152px; } }
+@media (min-width: 1025px) { .desk-b-col-main > .hero-sky .hero-sky-top { height: 150px; } }
 
 /* شريط الأحاديث المتحرك */
 .ticker-card { display: flex; flex-direction: column; min-height: 0; }
