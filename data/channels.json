@@ -1,1 +1,46 @@
-{"source":"api.mp3quran.net /v4/tv and /v4/radios","fetched":"2026-12-19","channels":[{"id":"makkah","name":"قناة القرآن الكريم","sub":"بث مباشر من مكة المكرمة","kind":"قناة","tile":"مكة","stream":"https://win.holol.com/live/quran/playlist.m3u8","hls":true},{"id":"madinah","name":"قناة السنة النبوية","sub":"بث مباشر من المدينة المنورة","kind":"قناة","tile":"المدينة","stream":"https://win.holol.com/live/sunnah/playlist.m3u8","hls":true},{"id":"radio","name":"إذاعة القرآن الكريم - السعودية","sub":"إذاعة · السعودية","kind":"إذاعة","tile":"الإذاعة","stream":"https://stream.radiojar.com/0tpy1h0kxtzuv","hls":false}],"radios":[{"id":132,"name":"آيات السكينة","stream":"https://backup.qurango.net/radio/sakeenah","category":"الرقية الشرعية"},{"id":4,"name":"أحمد الحواشي","stream":"https://backup.qurango.net/radio/ahmad_alhawashi","category":"القراء"},{"id":100,"name":"أحمد الطرابلسي","stream":"https://backup.qurango.net/radio/ahmed_altrabulsi","category":"القراء"},{"id":3,"name":"أحمد العجمي","stream":"https://backup.qurango.net/radio/ahmad_alajmy","category":"القراء"},{"id":99,"name":"أحمد خضر الطرابلسي","stream":"https://backup.qurango.net/radio/ahmad_khader_altarabulsi","category":"القراءات العشر"},{"id":119,"name":"أحمد خليل شاهين","stream":"https://backup.qurango.net/radio/ahmad_shaheen","category":"القراء"},{"id":127,"name":"أحمد ديبان","stream":"https://backup.qurango.net/radio/ahmad_deban","category":"القراء"},{"id":5,"name":"أحمد صابر","stream":"https://backup.qurango.net/radio/ahmad_saber","category":"القراء"},{"id":178,"name":"أحمد طالب بن حميد","stream":"https://backup.qurango.net/radio/a_binhameed","category":"القراء"},{"id":102,"name":"أحمد عامر","stream":"https://backup.qurango.net/radio/ahmed_amer","category":"القراء"}]}
+{
+ "source": "SBA عبر globecast/akamai (البث الرسمي) · إذاعات من api.mp3quran.net و misrquran.gov.eg",
+ "fetched": "2026-12-19",
+ "channels": [
+  {
+   "id": "makkah",
+   "name": "قناة القرآن الكريم",
+   "sub": "بث مباشر · صوت وصورة",
+   "kind": "قناة",
+   "tile": "القرآن",
+   "stream": "https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8",
+   "hls": true
+  },
+  {
+   "id": "madinah",
+   "name": "قناة السنة النبوية",
+   "sub": "بث مباشر · صوت وصورة",
+   "kind": "قناة",
+   "tile": "السنة",
+   "stream": "https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8",
+   "hls": true
+  }
+ ],
+ "radios": [
+  {
+   "id": "saudi",
+   "name": "إذاعة القرآن الكريم - السعودية",
+   "category": "السعودية",
+   "stream": "https://stream.radiojar.com/0tpy1h0kxtzuv"
+  },
+  {
+   "id": "egypt",
+   "name": "إذاعة القرآن الكريم من القاهرة",
+   "category": "مصر",
+   "stream": "https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8",
+   "hls": true,
+   "source": "misrquran.gov.eg (البث الذي يشغّله الموقع الرسمي)"
+  },
+  {
+   "id": 3,
+   "name": "الشيخ أحمد العجمي",
+   "stream": "https://backup.qurango.net/radio/ahmad_alajmy",
+   "category": "القراء"
+  }
+ ]
+}

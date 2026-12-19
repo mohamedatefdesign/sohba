@@ -1,21 +1,26 @@
 'use client';
+import { useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { APP } from '@/lib/config';
 import { clock, nextPrayer } from '@/lib/prayer';
 import { NowProvider, useNow } from '@/lib/useNow';
 import {
-  IconClock, IconFriday, IconHome, IconMoon, IconMore, IconQuran, IconRadio, IconRamadan, IconWird, IconWirdTab,
+  IconAdhkar, IconClock, IconFriday, IconHome, IconMoon, IconMore, IconQuran, IconRadio, IconRamadan, IconWird, IconWirdTab,
 } from './icons';
-import { LiveProvider } from './live';
+import { loadPlace, usePlace } from '@/lib/place';
+import { PlaceBar } from './PlaceBar';
 
 const NAV = [
   { href: '/', label: 'الرئيسية', Icon: IconHome },
   { href: '/wird', label: 'الورد', Icon: IconWird },
+  { href: '/adhkar', label: 'الأذكار', Icon: IconAdhkar },
+  { href: '/sabha', label: 'السبحة', Icon: IconWird },
   { href: '/quran', label: 'القرآن', Icon: IconQuran },
   { href: '/times', label: 'المواقيت', Icon: IconClock },
   { href: '/friday', label: 'الجمعة', Icon: IconFriday },
   { href: '/ramadan', label: 'رمضان', Icon: IconRamadan },
-  { href: '/radio', label: 'الراديو', Icon: IconRadio },
+  { href: '/radio', label: 'البث الحي', Icon: IconRadio },
   { href: '/more', label: 'المزيد', Icon: IconMore },
 ];
 
@@ -48,13 +53,20 @@ export default function AppShell({
   desktop: React.ReactNode;
   mobile: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const place = usePlace();
+  useEffect(() => {
+    loadPlace();
+  }, []);
+  const placeKey = `${place.id}:${place.lat},${place.lon}`;
   return (
     <NowProvider>
-      <LiveProvider>
         <div className="app-atmo" aria-hidden="true" />
         <div className="app-grain" aria-hidden="true">
           <svg><filter id="app-grain-f"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" /></filter><rect width="100%" height="100%" filter="url(#app-grain-f)" /></svg>
         </div>
+
+        <div className="app-top-place"><PlaceBar /></div>
 
         <div className="app-desk desk-b">
           <aside className="desk-b-side">
@@ -80,15 +92,17 @@ export default function AppShell({
               <span className="desk-ayah-src">الكهف · <bdi className="mock-num">24</bdi></span>
             </div>
 
+            <div className="desk-place"><PlaceBar /></div>
+
             <div className="desk-side-foot"><SidebarFoot /></div>
           </aside>
 
-          <main className="desk-b-main">{desktop}</main>
+          <main key={`${pathname}-${placeKey}`} className="desk-b-main route-in">{desktop}</main>
         </div>
 
         <div className="app-mobile mock-frame">
           <div className="mock-screen" dir="rtl" lang="ar">
-            <div className="mock-body">{mobile}</div>
+            <div key={`${pathname}-${placeKey}`} className="mock-body route-in">{mobile}</div>
             <nav className="mock-tabs">
               {TABS.map(({ href, label, Icon }) => (
                 <Link key={href} href={href} className={`mock-tab${active === href ? ' is-active' : ''}`}>
@@ -99,7 +113,6 @@ export default function AppShell({
             </nav>
           </div>
         </div>
-      </LiveProvider>
     </NowProvider>
   );
 }

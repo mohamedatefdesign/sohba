@@ -1,7 +1,5 @@
-import raw from '@/data/cairo-prayer.json';
-
-type Tuple = [string, string, string, string, string, string, string, string, number, string, string];
-const DAYS = raw.days as unknown as Record<string, Tuple>;
+import { getPlace } from './place';
+import { hijri, methodFor, offsetHoursFor, prayerTimes } from './solar';
 
 export type Day = {
   key: string;
@@ -30,23 +28,32 @@ export const toMinutes = (hhmm: string) => {
 export const dateKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+/** One day's times for the place the app is set to, worked out on the device. */
 export function getDay(d: Date): Day | null {
+  const place = getPlace();
   const key = dateKey(d);
-  const t = DAYS[key];
-  if (!t) return null;
+  const offset = offsetHoursFor(place.tz, d);
+  const t = prayerTimes(d, place.lat, place.lon, offset, methodFor(place.tz));
+  const h = hijri(d, place.tz);
+  let weekday = '';
+  try {
+    weekday = d.toLocaleDateString('ar-EG', { weekday: 'long', timeZone: place.tz });
+  } catch {
+    weekday = d.toLocaleDateString('ar-EG', { weekday: 'long' });
+  }
   return {
     key,
-    fajr: toMinutes(t[0]),
-    sunrise: toMinutes(t[1]),
-    dhuhr: toMinutes(t[2]),
-    asr: toMinutes(t[3]),
-    maghrib: toMinutes(t[4]),
-    isha: toMinutes(t[5]),
-    hijriDay: t[6],
-    hijriMonth: t[7],
-    hijriMonthNum: t[8],
-    hijriYear: t[9],
-    weekday: t[10],
+    fajr: t.fajr,
+    sunrise: t.sunrise,
+    dhuhr: t.dhuhr,
+    asr: t.asr,
+    maghrib: t.maghrib,
+    isha: t.isha,
+    hijriDay: h.day,
+    hijriMonth: h.month,
+    hijriMonthNum: h.monthNum,
+    hijriYear: h.year,
+    weekday,
   };
 }
 
@@ -154,12 +161,35 @@ export function sunPosition(now: Date, day: Day) {
   return { left: (x / W) * 100, top: (y / H) * 100 };
 }
 
+/** The hijri date is a calculation, so it says so wherever it is shown. */
+export const HIJRI_TAG = 'تقديري';
+
 export function hijriLabel(day: Day) {
-  return `${day.weekday} ${day.hijriDay} ${day.hijriMonth} ${day.hijriYear}`;
+  return `${day.weekday} ${day.hijriDay} ${day.hijriMonth} ${day.hijriYear} · ${HIJRI_TAG}`;
 }
 
 export function greeting(now: Date) {
   const h = now.getHours();
   if (h < 12) return 'صباح الخير';
   return 'مساء الخير';
+}
+
+/** The next run of a given hijri month (9 = Ramadan), starting from today. */
+export function daysInHijriMonth(monthNum: number) {
+  const out: { key: string; date: Date; day: Day }[] = [];
+  const start = new Date();
+  start.setHours(12, 0, 0, 0);
+  let started = false;
+  for (let i = 0; i < 420; i += 1) {
+    const date = new Date(start.getTime() + i * 86400000);
+    const day = getDay(date);
+    if (!day) continue;
+    if (day.hijriMonthNum === monthNum) {
+      started = true;
+      out.push({ key: day.key, date, day });
+    } else if (started) {
+      break;
+    }
+  }
+  return out;
 }

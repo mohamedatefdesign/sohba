@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { APP, BASE_PATH } from '@/lib/config';
+import PlayerHost from '@/components/PlayerHost';
 import './fonts.css';
 import './design.css';
 import './responsive.css';
@@ -25,7 +26,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl">
-      <body>{children}</body>
+      <body>
+        <PlayerHost>{children}</PlayerHost>
+      </body>
     </html>
   );
 }

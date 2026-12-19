@@ -1,0 +1,315 @@
+'use client';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import pageIndex from '@/data/mushaf-pages.json';
+import { useLive } from './live';
+import { IconPause, IconPlay } from './icons';
+
+// the real Madani mushaf: 604 pages, 15 lines each. the page layout and the
+// per-page glyph fonts come from the King Fahd Complex edition that quran.com
+// publishes; the page json is the precomputed layout of that same edition
+const IDX = pageIndex as { surah: Record<string, number>; ayah: Record<string, number> };
+export const pageOfSurah = (n: number) => IDX.surah[String(n)] ?? 1;
+export const pageOfAyah = (s: number, a: number) => IDX.ayah[`${s}:${a}`] ?? 1;
+export const TOTAL_PAGES = 604;
+
+// the ayah that closes each page, so playback can tell when a page is done
+export const lastAyahOfPage: Record<number, { s: number; a: number }> = {};
+export const firstAyahOfPage: Record<number, { s: number; a: number }> = {};
+for (const k of Object.keys(IDX.ayah)) {
+  const [s, a] = k.split(':').map(Number);
+  const pg = IDX.ayah[k];
+  if (!firstAyahOfPage[pg]) firstAyahOfPage[pg] = { s, a };
+  lastAyahOfPage[pg] = { s, a };
+}
+
+type Word = { location: string; qpcV2: string; word: string };
+type Line = {
+  line: number;
+  type: string;
+  text?: string;
+  verseRange?: string;
+  qpcV2?: string;
+  surah?: string;
+  words?: Word[];
+};
+type PageData = { page: number; lines: Line[] };
+
+const pageSrc = (p: number) =>
+  `https://raw.githubusercontent.com/zonetecde/mushaf-layout/v2/mushaf/QPC2/page-${String(p).padStart(3, '0')}.json`;
+const fontSrc = (p: number) => `https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p${p}.woff2`;
+const fontFam = (p: number) => `qpc2-p${p}`;
+
+const pages = new Map<number, PageData>();
+const loading = new Map<number, Promise<PageData | null>>();
+const fonts = new Map<number, Promise<void>>();
+
+function loadPage(p: number) {
+  const hit = pages.get(p);
+  if (hit) return Promise.resolve(hit);
+  const run = loading.get(p);
+  if (run) return run;
+  const pr = fetch(pageSrc(p))
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d: PageData | null) => {
+      if (d) pages.set(p, d);
+      return d;
+    })
+    .catch(() => null);
+  loading.set(p, pr);
+  return pr;
+}
+
+function loadFont(p: number) {
+  const hit = fonts.get(p);
+  if (hit) return hit;
+  const fam = fontFam(p);
+  const el = document.createElement('style');
+  el.textContent = `@font-face{font-family:'${fam}';src:url('${fontSrc(p)}') format('woff2');font-display:block;}`;
+  document.head.appendChild(el);
+  const pr = Promise.all([
+    document.fonts.load(`100px '${fam}'`).catch(() => undefined),
+    document.fonts.load(`100px 'QPC2 BSML'`).catch(() => undefined),
+  ]).then(() => undefined);
+  fonts.set(p, pr);
+  return pr;
+}
+
+const arabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+
+// every line of a page is justified to the same width: the glyph advances of
+// the page font add up to ~15.7em, and a line box is 1.644em tall
+const LINE_EM = 16.0;
+const PITCH = 1.644;
+const PAD = 0.95;
+const LINES = 15;
+
+type Part = { text: string; mark?: boolean };
+type Run = { key: string; surah: number; ayah: number; parts: Part[] };
+
+function runsOf(line: Line): Run[] {
+  const runs: Run[] = [];
+  for (const w of line.words || []) {
+    const [s, a] = w.location.split(':');
+    const key = `${s}:${a}`;
+    const g = w.qpcV2 || '';
+    const plain = (w.word || '').trim();
+    let parts: Part[];
+    if (/^[٠-٩]+$/.test(plain)) {
+      // the ayah marker standing on its own
+      parts = [{ text: g, mark: true }];
+    } else if (g.includes(' ') && /[٠-٩]$/.test(plain)) {
+      // the marker merged into the last word of the ayah
+      const cut = g.lastIndexOf(' ');
+      parts = [{ text: g.slice(0, cut + 1) }, { text: g.slice(cut + 1), mark: true }];
+    } else {
+      parts = [{ text: g }];
+    }
+    const last = runs[runs.length - 1];
+    if (last && last.key === key) last.parts.push(...parts);
+    else runs.push({ key, surah: Number(s), ayah: Number(a), parts });
+  }
+  return runs;
+}
+
+function Sheet({
+  page,
+  pos,
+  onAyah,
+  onPage,
+}: {
+  page: PageData;
+  pos: { surah: number; ayah: number } | null;
+  onAyah: (s: number, a: number) => void;
+  onPage: (p: number) => void;
+}) {
+  const { recit, playing, togglePlay } = useLive();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [fs, setFs] = useState(0);
+  // turning the page the way a mushaf is turned: a swipe left brings the next
+  // page, a swipe right goes back
+  const touch = useRef<{ x: number; y: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const fit = () => {
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      if (!w || !h) return;
+      const byW = w / (LINE_EM + PAD * 2);
+      const byH = h / (LINES * PITCH + PAD * 2);
+      setFs(Math.max(8, Math.min(byW, byH)));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const sounding = recit && recit.ayah > 0 ? `${recit.surah}:${recit.ayah}` : null;
+  const here = pos ? `${pos.surah}:${pos.ayah}` : null;
+  const fam = fontFam(page.page);
+  const sheetW = fs * (LINE_EM + PAD * 2);
+  const sheetH = fs * (LINES * PITCH + PAD * 2);
+  const short = page.lines.length < LINES;
+
+  return (
+    <div
+      className="pg-stage"
+      ref={stageRef}
+      onTouchStart={(e) => {
+        const t0 = e.touches[0];
+        touch.current = { x: t0.clientX, y: t0.clientY };
+      }}
+      onTouchEnd={(e) => {
+        const s0 = touch.current;
+        touch.current = null;
+        if (!s0) return;
+        const t1 = e.changedTouches[0];
+        const dx = t1.clientX - s0.x;
+        const dy = t1.clientY - s0.y;
+        if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+        if (dx < 0) onPage(Math.min(TOTAL_PAGES, page.page + 1));
+        else onPage(Math.max(1, page.page - 1));
+      }}
+    >
+      {fs > 0 ? (
+        <div
+          className={`pg-sheet${short ? ' is-short' : ''}`}
+          style={{ width: sheetW, height: sheetH, padding: fs * PAD, fontSize: fs, lineHeight: `${fs * PITCH}px` }}
+        >
+          {page.lines.map((ln, i) => {
+            if (ln.type === 'surah-header') {
+              return (
+                <div className="pg-surah" key={i}>
+                  <span>{ln.text}</span>
+                </div>
+              );
+            }
+            if (ln.type === 'basmala') {
+              return (
+                <div className="pg-line pg-basmala-line" key={i} style={{ fontFamily: "'QPC2 BSML'" }}>
+                  {ln.qpcV2}
+                </div>
+              );
+            }
+            return (
+              <div className="pg-line" key={i} style={{ fontFamily: fam }}>
+                {runsOf(ln).map((r) => {
+                  const isHere = here === r.key;
+                  const isOn = sounding === r.key;
+                  return (
+                    <span
+                      key={r.key}
+                      className={`pg-ayah${isHere ? ' is-here' : ''}${isOn ? ' is-sounding' : ''}`}
+                      onClick={() => onAyah(r.surah, r.ayah)}
+                      role="button"
+                      tabIndex={0}
+                    >
+                      {r.parts.map((p, j) =>
+                        p.mark ? (
+                          <span className="pg-mark" key={j}>
+                            <span className="pg-mark-g">{p.text}</span>
+                            {isOn ? (
+                              <button
+                                type="button"
+                                className="pg-badge"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  togglePlay();
+                                }}
+                                aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}
+                              >
+                                {playing ? <IconPause /> : <IconPlay />}
+                              </button>
+                            ) : null}
+                          </span>
+                        ) : (
+                          <span key={j}>{p.text}</span>
+                        ),
+                      )}
+                    </span>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export default function MushafPageView({
+  page,
+  pos,
+  onPage,
+  onAyah,
+  onSurah,
+}: {
+  page: number;
+  pos: { surah: number; ayah: number } | null;
+  onPage: (p: number) => void;
+  onAyah: (s: number, a: number) => void;
+  onSurah?: (n: number) => void;
+}) {
+  const [data, setData] = useState<PageData | null>(pages.get(page) ?? null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    setData(pages.get(page) ?? null);
+    setReady(false);
+    Promise.all([loadPage(page), loadFont(page)]).then(([d]) => {
+      if (!alive) return;
+      setData(d);
+      setReady(true);
+      const head = d?.lines.find((l) => l.type === 'surah-header');
+      if (head?.surah) onSurah?.(Number(head.surah));
+    });
+    // the next page is worth having before it is asked for
+    const next = page + 1;
+    if (next <= TOTAL_PAGES) {
+      loadPage(next).then((d) => {
+        if (d) loadFont(next);
+      });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [page]);
+
+  return (
+    <>
+      <div className="pg-wrap">
+        {data && ready ? (
+          <Sheet page={data} pos={pos} onAyah={onAyah} onPage={onPage} />
+        ) : (
+          <div className="pg-stage pg-loading">
+            <span>…</span>
+          </div>
+        )}
+        <div className="pg-bar">
+          <button type="button" className="pg-nav" onClick={() => onPage(Math.max(1, page - 1))} disabled={page <= 1} aria-label="الصفحة السابقة">
+            ›
+          </button>
+          <span className="pg-count">
+            صفحة <bdi className="mock-num">{arabicDigits(page)}</bdi> من <bdi className="mock-num">٦٠٤</bdi>
+          </span>
+          <button
+            type="button"
+            className="pg-nav"
+            onClick={() => onPage(Math.min(TOTAL_PAGES, page + 1))}
+            disabled={page >= TOTAL_PAGES}
+            aria-label="الصفحة التالية"
+          >
+            ‹
+          </button>
+        </div>
+        <p className="pg-credit">
+          تخطيط الصفحات وخطوطها: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: quran.com
+        </p>
+      </div>
+    </>
+  );
+}

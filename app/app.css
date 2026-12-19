@@ -5,7 +5,9 @@
    ============================================================ */
 
 :root { color-scheme: dark; }
-html, body { height: auto; overflow: auto; }
+/* overflow:auto on body made it a scroll container, which stopped the sticky
+   live player from sticking; clip keeps horizontal overflow in check without that */
+html, body { height: auto; overflow-x: clip; overflow-y: visible; }
 body {
   margin: 0; background: #0b0e08; color: #f4f1e8;
   font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
@@ -57,8 +59,8 @@ a { color: inherit; }
 /* ---------- links that wear card clothes ---------- */
 .desk-nav-item, .desk-wird-btn, .mock-wird, .mock-more { text-decoration: none; }
 .desk-nav-item { transition: background 160ms ease, color 160ms ease; }
-.desk-nav-item:hover { background: rgba(255, 255, 255, 0.04); color: rgba(244, 241, 232, 0.8); }
-.desk-nav-item.is-active:hover { background: linear-gradient(90deg, rgba(216, 178, 106, 0.16), rgba(216, 178, 106, 0.04)); }
+@media (hover: hover) { .desk-nav-item:hover { background: rgba(255, 255, 255, 0.04); color: rgba(244, 241, 232, 0.8); } }
+@media (hover: hover) { .desk-nav-item.is-active:hover { background: linear-gradient(90deg, rgba(216, 178, 106, 0.16), rgba(216, 178, 106, 0.04)); } }
 .desk-wird-btn { color: #14170e; }
 .mock-wird { color: inherit; }
 .mock-more { color: rgba(244, 241, 232, 0.45); font-size: 11px; }
@@ -72,8 +74,8 @@ a { color: inherit; }
     position: relative; z-index: 1;
   }
   .app-desk .desk-b-side { position: sticky; top: 0; height: 100dvh; overflow-y: auto; }
-  .app-desk .desk-side-ayah { margin-top: 6px; }
-  .app-desk .desk-side-foot { margin-top: auto; }
+  .app-desk .desk-side-ayah { margin-top: auto; }
+  .app-desk .desk-side-foot { margin-top: 12px; }
   .app-desk .desk-b-main { min-height: 100dvh; padding-bottom: 34px; }
   .app-desk .desk-b-grid { align-items: start; }
   .app-desk .desk-b-col-side { position: sticky; top: 34px; }
@@ -109,3 +111,886 @@ a { color: inherit; }
 }
 .stub h2 { margin: 0; font-size: 18px; font-weight: 600; }
 .stub p { margin: 0; font-size: 12.5px; line-height: 1.9; color: rgba(244, 241, 232, 0.5); }
+
+/* ---------- wird: adhkar list and tasbih counter ---------- */
+.adhkar-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-height: 340px; overflow-y: auto; }
+.adhkar-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  padding: 11px 13px; border-radius: 15px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.05);
+}
+@media (hover: hover) { .adhkar-item:hover { background: rgba(255, 255, 255, 0.055); } }
+.adhkar-text {
+  font-family: 'Amiri', serif; font-size: 15px; line-height: 1.9; color: rgba(246, 240, 228, 0.9);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.adhkar-text.is-open { -webkit-line-clamp: unset; }
+.adhkar-item.is-done { opacity: 0.55; }
+.adhkar-count {
+  flex: none; min-width: 56px; padding: 6px 10px; border-radius: 11px; text-align: center;
+  font-size: 11.5px; font-variant-numeric: tabular-nums;
+  background: rgba(216, 178, 106, 0.14); border: 1px solid rgba(216, 178, 106, 0.22); color: #f0dcb4;
+}
+.adhkar-count svg { width: 14px; height: 14px; display: inline-block; }
+.tasbih-btn {
+  display: grid; gap: 10px; width: 100%; margin-top: 12px; padding: 22px 18px; border-radius: 22px; cursor: pointer;
+  text-align: center; color: #f6e6c4; font-family: inherit;
+  background: linear-gradient(180deg, rgba(239, 217, 166, 0.16), rgba(216, 178, 106, 0.05));
+  border: 1px solid rgba(216, 178, 106, 0.24);
+}
+.tasbih-num { font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tasbih-text { font-family: 'Amiri', serif; font-size: 18px; color: rgba(246, 240, 228, 0.9); }
+.mob-part-row { cursor: pointer; }
+button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: none; border: 0; cursor: pointer; }
+.desk-plan-opt { display: flex; flex-direction: column; gap: 2px; text-align: start; }
+
+/* wird mobile: the part row is the grid, the expanded body sits under it */
+.mock-part { display: block; }
+.mock-part-row { display: flex; align-items: center; gap: 11px; cursor: pointer; }
+.mock-part-row .mock-part-icon { flex: none; }
+.mock-part .desk-part-body { padding: 0; }
+
+/* times: keep the today card tight instead of stretching its rows */
+.desk-times-grid { align-items: start; }
+.desk-now-card { display: flex; flex-direction: column; gap: 10px; }
+.desk-now-list { flex: 0 0 auto; gap: 4px; }
+.desk-now-row { padding: 7px 0; }
+.desk-now-main { margin: 4px 0 2px; }
+
+/* times desktop: let the week table own the height and keep each time on one line */
+.desk-times-grid { align-items: stretch; }
+.desk-now-card { align-self: start; }
+.desk-week { align-self: stretch; display: flex; flex-direction: column; }
+.desk-week-table { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.desk-wrow { white-space: nowrap; }
+.desk-wtime { white-space: nowrap; }
+.desk-wtrack { min-width: 84px; }
+
+/* quran reader */
+.desk-ayah { cursor: pointer; }
+.desk-ayah.is-here { background: rgba(216, 178, 106, 0.12); border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(216, 178, 106, 0.18); }
+.ayah-playing { display: inline-block; width: 6px; height: 6px; margin-inline-start: 6px; border-radius: 50%; background: #e8c98c; vertical-align: middle; }
+.mob-reader .desk-reader { padding: 0; background: none; border: 0; box-shadow: none; }
+.mob-reader .desk-reader-head, .mob-reader .desk-reader-foot { display: none; }
+.mob-reader .desk-reader-scroll { max-height: none; overflow: visible; }
+.mob-chip { cursor: pointer; }
+.desk-surah { cursor: pointer; }
+
+/* quran desktop: cards keep their own height, both columns scroll inside */
+.desk-quran-grid { align-items: start; }
+.desk-reader { display: flex; flex-direction: column; }
+.desk-reader-scroll { max-height: calc(100dvh - 250px); overflow-y: auto; }
+.desk-rail { display: flex; flex-direction: column; max-height: calc(100dvh - 190px); }
+.desk-surah-list { overflow-y: auto; flex: 1; }
+.desk-rail { max-height: calc(100dvh - 190px); overflow-y: auto; }
+.desk-surah-list { max-height: none; }
+.desk-quran-grid .desk-rail { max-height: calc(100dvh - 190px); overflow-y: auto; scrollbar-width: thin; }
+.desk-quran-grid .desk-surah-list { max-height: calc(100dvh - 270px); overflow-y: auto; }
+
+/* friday: keep the timeline rows together instead of stretching them down the card */
+.desk-friday-grid { align-items: start; }
+.desk-day-card { align-self: start; }
+.desk-day-scroll { flex: 0 0 auto; }
+.desk-day-scroll .mob-tl { justify-content: flex-start; gap: 6px; }
+.desk-day-scroll .mob-tl-row { padding-bottom: 6px; }
+.desk-friday-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.desk-friday-col .desk-card { margin: 0; }
+.desk-friday-col .mob-checks { margin: 0; }
+
+/* route change: one short settle, no exit delay so the next screen paints immediately */
+@keyframes routeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.route-in { animation: routeIn 200ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.app-mobile .route-in { animation-duration: 180ms; animation-name: routeInMobile; }
+@keyframes routeInMobile {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-in { animation: none; }
+}
+
+/* phone: the part body is one column, and adhkar read in full instead of three clamped lines */
+@media (max-width: 1024px) {
+  .mock-part .desk-part-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .app-mobile .mock-body { overflow-x: clip; }
+  .app-mobile .adhkar-list { max-height: none; overflow: visible; }
+  .app-mobile .adhkar-text { display: block; -webkit-line-clamp: unset; overflow: visible; }
+  .app-mobile .adhkar-item { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .app-mobile .adhkar-count { margin-top: 2px; }
+}
+
+/* ---------- live channel player: real video, opened from the radio screen ---------- */
+.live-overlay {
+  position: relative; top: 0; z-index: 60; display: none; flex: none;
+  flex-direction: column; gap: 10px;
+  padding: 12px 14px;
+  background: #0a0d07;
+  border-bottom: 1px solid rgba(216, 178, 106, 0.18);
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; color: #f4f1e8;
+}
+.live-overlay.is-open { display: flex; }
+.live-overlay > * { width: 100%; max-width: 760px; margin-inline: auto; }
+.live-overlay-top, .live-overlay-foot { max-width: 560px; }
+@media (max-width: 1024px) { .live-overlay-stage { max-width: 100%; max-height: 38vh; } .live-overlay-top, .live-overlay-foot { max-width: 100%; } }
+.live-overlay-top { display: flex; align-items: center; justify-content: space-between; }
+.live-overlay-close {
+  width: 38px; height: 38px; border-radius: 12px; cursor: pointer; font-size: 15px;
+  color: #f4f1e8; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.live-overlay-stage {
+  position: relative; width: 100%; max-width: 560px; margin: 0 auto; aspect-ratio: 16 / 9;
+  max-height: 32vh; border-radius: 16px; overflow: hidden; background: #000;
+}
+.live-video { width: 100%; height: 100%; background: #000; object-fit: contain; }
+.live-overlay-wait {
+  position: absolute; inset: auto 0 14px 0; margin: 0 auto; width: max-content;
+  display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+  font-size: 12.5px; color: #f0dcb4;
+  background: rgba(12, 14, 9, 0.82); border: 1px solid rgba(216, 178, 106, 0.28);
+}
+.live-overlay-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.live-overlay-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.live-overlay-name b { font-size: 15px; font-weight: 600; }
+.live-overlay-name span { font-size: 11.5px; color: rgba(244, 241, 232, 0.5); }
+.live-overlay-switch { display: flex; gap: 8px; }
+
+.live-spin {
+  width: 13px; height: 13px; border-radius: 50%; display: inline-block;
+  border: 2px solid rgba(240, 220, 180, 0.28); border-top-color: #f0dcb4;
+  animation: liveSpin 700ms linear infinite;
+}
+@keyframes liveSpin { to { transform: rotate(360deg); } }
+.live-play-spin { display: none; }
+.live-play.is-loading .live-play-spin { display: inline-block; }
+.live-play.is-loading .i-play, .live-play.is-loading .i-pause { display: none; }
+@media (prefers-reduced-motion: reduce) { .live-spin { animation-duration: 1.6s; } }
+
+/* a calculated or expected value says so, on the screen, next to it */
+.calc-note {
+  margin: 8px 0 0; font-size: 11.5px; line-height: 1.8;
+  color: rgba(244, 241, 232, 0.45);
+}
+
+/* ---------- the place: asked once, and the app follows it ---------- */
+.place-bar {
+  position: relative; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  margin: 0 auto; padding: 12px 16px; max-width: 1100px;
+  background: rgba(216, 178, 106, 0.09); border-bottom: 1px solid rgba(216, 178, 106, 0.22);
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; color: #f4f1e8;
+}
+.place-bar-text { display: flex; flex-direction: column; gap: 2px; min-width: 200px; flex: 1; }
+.place-bar-text b { font-size: 13.5px; font-weight: 600; }
+.place-bar-text span { font-size: 11.5px; color: rgba(244, 241, 232, 0.55); }
+.place-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.place-btn {
+  padding: 7px 13px; border-radius: 11px; cursor: pointer; font-family: inherit; font-size: 12px;
+  color: #f4f1e8; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.place-btn.is-main { color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: transparent; font-weight: 600; }
+.place-btn:disabled { opacity: 0.6; cursor: default; }
+.place-select {
+  padding: 7px 10px; border-radius: 11px; font-family: inherit; font-size: 12px; color: #f4f1e8;
+  background: rgba(20, 23, 14, 0.9); border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.place-note { flex-basis: 100%; margin: 0; font-size: 11.5px; color: #e8c98c; }
+@media (max-width: 1024px) {
+  .place-bar { padding: 10px 14px; }
+  .place-bar-text { min-width: 0; }
+}
+
+.place-mini {
+  position: relative; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 auto; padding: 6px 16px; max-width: 1100px;
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 11.5px;
+  color: rgba(244, 241, 232, 0.55); border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.place-mini b { color: #f0dcb4; font-weight: 600; }
+.place-mini .place-btn { padding: 4px 10px; font-size: 11px; }
+
+/* ---------- السبحة: one screen, one target, one tap ---------- */
+.sabha {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 8px 0 4px; min-height: 0;
+}
+.sabha-desk { height: 100%; justify-content: center; }
+.sabha-mob { padding: 6px 0 2px; }
+.sabha-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 420px; }
+.sabha-kicker { font-size: 11.5px; color: rgba(244, 241, 232, 0.45); }
+.sabha-laps { font-size: 11.5px; color: #e8c98c; }
+
+.sabha-stage {
+  position: relative; display: grid; place-items: center; cursor: pointer;
+  width: min(78vw, 340px); aspect-ratio: 1; border-radius: 50%;
+  font-family: inherit; color: inherit;
+  background: radial-gradient(circle at 50% 45%, rgba(216, 178, 106, 0.1), rgba(255, 255, 255, 0.02) 62%, transparent 72%);
+  border: 1px solid rgba(216, 178, 106, 0.16);
+  transition: transform 90ms ease, border-color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.sabha-stage:active { transform: scale(0.985); }
+.sabha-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sabha-bead { fill: rgba(244, 241, 232, 0.14); transition: fill 140ms ease; }
+.sabha-bead.is-on { fill: #e8c98c; }
+.sabha-count { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sabha-count .mock-num { font-size: 64px; line-height: 1; font-weight: 600; color: #f6e6c4; font-variant-numeric: tabular-nums; }
+.sabha-of { font-size: 12px; color: rgba(244, 241, 232, 0.45); }
+.sabha-done {
+  position: absolute; bottom: 22%; display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px; font-size: 12px; color: #14170e;
+  background: linear-gradient(180deg, #efd9a6, #d8b26a);
+}
+.sabha-done svg { width: 13px; height: 13px; }
+.sabha.is-done .sabha-stage { border-color: rgba(216, 178, 106, 0.5); }
+.sabha.is-done .sabha-ring { animation: sabhaPulse 600ms ease; }
+@keyframes sabhaPulse { 0% { transform: scale(1); } 45% { transform: scale(1.04); } 100% { transform: scale(1); } }
+
+.sabha-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.sabha-targets { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); }
+.sabha-target {
+  min-width: 52px; padding: 7px 12px; border-radius: 10px; cursor: pointer;
+  font-family: inherit; font-size: 13px; color: rgba(244, 241, 232, 0.6);
+  background: none; border: 0;
+}
+.sabha-target.is-on { color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); font-weight: 600; }
+.sabha-reset {
+  padding: 8px 14px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 12px;
+  color: rgba(244, 241, 232, 0.6); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.sabha-reset.is-armed { color: #f0dcb4; border-color: rgba(216, 178, 106, 0.5); background: rgba(216, 178, 106, 0.12); }
+.sabha-note { margin: 0; max-width: 340px; text-align: center; font-size: 11px; line-height: 1.7; color: rgba(244, 241, 232, 0.35); }
+.sabha-mob .sabha-stage { width: min(74vw, 300px); }
+.sabha-mob .sabha-count .mock-num { font-size: 56px; }
+
+/* phone: the counter sits in the middle of the screen instead of leaving a void under it */
+.sabha-mob { min-height: calc(100dvh - 230px); justify-content: center; }
+
+@media (max-width: 1024px) {
+  .place-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .place-bar-text, .place-bar-actions { width: 100%; }
+  .place-bar-actions { flex-wrap: wrap; }
+  .place-select { flex: 1; min-width: 0; }
+  .place-mini { flex-wrap: wrap; row-gap: 4px; }
+}
+
+/* the player can be pushed down: it keeps playing in a bar that stays out of the way */
+.live-overlay-acts { display: flex; gap: 8px; }
+.live-overlay-btn {
+  width: 38px; height: 38px; border-radius: 12px; cursor: pointer; font-size: 14px; line-height: 1;
+  color: #f4f1e8; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: inherit;
+}
+.live-overlay-stage.is-audio { display: none; }
+/* the sound player is not a card: no stage box and no panel behind it, so the
+   line of play, name and speed sits on the page and the page gains the height */
+.live-overlay.is-sound {
+  background: transparent; border-bottom: 0;
+  padding: 8px 14px 8px; gap: 0;
+}
+.live-overlay.is-sound .live-overlay-foot {
+  justify-content: flex-start; gap: 8px 12px; align-items: center;
+}
+.live-overlay.is-sound .live-overlay-name { margin-inline-end: 2px; }
+.live-overlay.is-sound .live-overlay-acts { gap: 6px; margin-inline-start: 2px; }
+.live-overlay.is-sound .live-overlay-btn {
+  width: 34px; height: 34px; border-radius: 11px; position: relative;
+  background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.09);
+}
+.live-overlay.is-sound .live-overlay-btn::after { content: ''; position: absolute; inset: -4px; border-radius: 14px; }
+.live-overlay-wait-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: #f0dcb4; }
+.live-overlay-play { flex: none; }
+
+.mini-player {
+  position: fixed; z-index: 70; left: 50%; transform: translateX(-50%); bottom: 16px;
+  width: min(440px, calc(100vw - 24px));
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border-radius: 16px; background: rgba(14, 18, 10, 0.96);
+  border: 1px solid rgba(216, 178, 106, 0.28);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(14px);
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; color: #f4f1e8;
+}
+.mini-play {
+  flex: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
+  color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border: none;
+}
+.mini-play svg { width: 15px; height: 15px; }
+.mini-play .i-pause { display: none; }
+.mini-play.is-playing .i-play { display: none; }
+.mini-play.is-playing .i-pause { display: block; }
+.mini-play.is-loading .i-play, .mini-play.is-loading .i-pause { display: none; }
+.mini-play.is-loading .mini-spin { display: inline-block; }
+.mini-spin { display: none; }
+.mini-text {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: start;
+  background: none; border: none; padding: 0; cursor: pointer; color: inherit; font-family: inherit;
+}
+.mini-text b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-text span { font-size: 11px; color: rgba(244, 241, 232, 0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-btn {
+  flex: none; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; font-size: 12px;
+  color: #f4f1e8; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: inherit;
+}
+@media (max-width: 1024px) {
+  .mini-player {
+    left: 10px; right: 10px; transform: none; width: auto;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  body.has-mini .app-mobile .mock-body { padding-bottom: calc(172px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 1025px) {
+  body.has-mini .desk-b-main { padding-bottom: 92px; }
+}
+
+/* with the player up, the page keeps its own scroll area below the player */
+body.has-player {
+  display: flex; flex-direction: column;
+  height: 100dvh; overflow: hidden;
+}
+body.has-player .player-page {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ---------- listening: a play button by the surah, controls on the ayah ---------- */
+.mock-head-acts { display: flex; align-items: center; gap: 8px; flex: none; }
+.reader-play {
+  flex: none; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center;
+  cursor: pointer; color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a);
+  border: 1px solid rgba(216, 178, 106, 0.35); font-family: inherit;
+}
+.reader-play svg { width: 15px; height: 15px; }
+.reader-play .i-pause { display: none; }
+.reader-play.is-playing .i-play { display: none; }
+.reader-play.is-playing .i-pause { display: block; }
+.desk-reader-head .reader-play { width: 34px; height: 34px; border-radius: 12px; }
+
+.live-rate {
+  display: flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.live-rate button {
+  width: 24px; height: 24px; border-radius: 50%; cursor: pointer; color: #f4f1e8;
+  background: rgba(255, 255, 255, 0.08); border: none; font-family: inherit; font-size: 12px;
+}
+.live-rate b { font-size: 11px; color: #e8c98c; min-width: 30px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* the reciter is a setting, not a control: one quiet line, out of the text's way */
+.reciter-select {
+  flex: none; max-width: 150px; padding: 6px 8px; border-radius: 10px; cursor: pointer;
+  font-family: inherit; font-size: 11.5px; color: #f4f1e8;
+  background: rgba(20, 23, 14, 0.9); border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.listen-row {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+  font-size: 11px; color: rgba(244, 241, 232, 0.45);
+}
+.listen-row .reciter-select { max-width: 200px; font-size: 11.5px; }
+
+@media (min-width: 1025px) {
+  .desk-reader-head .reciter-select { max-width: 210px; }
+}
+
+/* ---------- desktop: the page itself never scrolls; each screen owns its scroll ---------- */
+@media (min-width: 1025px) {
+  html, body { height: 100%; overflow: hidden; }
+  .player-page { height: 100%; overflow: hidden; }
+  body.has-player .player-page { height: auto; overflow-y: auto; }
+  .app-desk { height: 100%; min-height: 0; overflow: hidden; grid-template-rows: minmax(0, 1fr); }
+  .app-desk .desk-b-side { position: relative; top: auto; height: 100%; overflow-y: auto; }
+  .app-desk .desk-b-main { height: 100%; min-height: 0; overflow-y: auto; padding-bottom: 20px; }
+  .app-top-place { display: none; }
+}
+
+/* the city and the prayer times live at the foot of the sidebar on a computer */
+.desk-place { display: none; }
+@media (min-width: 1025px) {
+  .desk-place { display: block; margin-top: 10px; }
+  .desk-place .place-bar, .desk-place .place-mini {
+    flex-direction: column; align-items: stretch; gap: 10px;
+    max-width: none; margin: 0; padding: 14px; border-radius: 18px;
+    background: rgba(216, 178, 106, 0.08); border: 1px solid rgba(216, 178, 106, 0.22);
+    border-bottom: 1px solid rgba(216, 178, 106, 0.22);
+  }
+  .desk-place .place-bar-text { min-width: 0; }
+  .desk-place .place-bar-actions { flex-direction: column; align-items: stretch; }
+  .desk-place .place-btn, .desk-place .place-select { width: 100%; }
+  .desk-place .place-note { font-size: 11px; }
+}
+
+/* ---------- the ayah control: the number circle becomes the badge ----------
+   it sits where the ayah number was, so nothing is ever laid over the text */
+.ayah-num-play {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  border: 0; padding: 0; border-radius: 50%; cursor: pointer; font-family: inherit;
+  color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a);
+}
+.ayah-num-play svg { width: 12px; height: 12px; }
+.desk-ayah.is-sounding .desk-ayah-num { border-color: transparent; background: transparent; padding: 0; }
+.desk-ayah.is-sounding .ayah-num-digit { display: none; }
+
+.sign-stop, .sign-minus, .sign-plus { position: relative; display: block; width: 12px; height: 12px; }
+.sign-stop { width: 9px; height: 9px; border-radius: 2px; background: currentColor; }
+.sign-minus::before, .sign-plus::before { content: ''; position: absolute; inset: 5px 0 auto; height: 2px; border-radius: 1px; background: currentColor; }
+.sign-plus::after { content: ''; position: absolute; inset: 0 5px; width: 2px; border-radius: 1px; background: currentColor; }
+
+/* ---------- reciter: a trigger that states the pick, the list on demand ---------- */
+.reciter { position: relative; display: inline-block; }
+/* fluid: the label and the name read as a line of text, not a boxed control */
+.reciter-trigger {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 4px;
+  border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 12px; color: #f4f1e8;
+  background: none; border: 0;
+}
+.reciter-trigger::after { content: ''; position: absolute; inset: -4px -2px; border-radius: 12px; }
+@media (hover: hover) { .reciter-trigger:hover .reciter-value { color: #f8e9c4; } }
+@media (hover: hover) { .reciter-trigger:hover .reciter-caret { border-top-color: rgba(244, 241, 232, 0.9); } }
+.reciter-trigger:focus-visible { outline: 2px solid #e8c98c; outline-offset: 2px; }
+.reciter-key { font-size: 11px; color: rgba(244, 241, 232, 0.45); }
+.reciter-value { font-size: 12.5px; font-weight: 600; color: #f0dcb4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+.reciter-caret { width: 0; height: 0; border-inline: 4px solid transparent; border-top: 5px solid rgba(244, 241, 232, 0.6); }
+.reciter.is-open .reciter-caret { transform: rotate(180deg); }
+
+/* variant A: a panel anchored to the trigger */
+.reciter-menu {
+  position: fixed; z-index: 90;
+  width: 250px; max-height: 300px; overflow-y: auto; padding: 6px;
+  border-radius: 16px; background: #12160e; border: 1px solid rgba(216, 178, 106, 0.28);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+.reciter-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px;
+  background: none; border: 0; cursor: pointer; font-family: inherit;
+  font-size: 12.5px; color: rgba(244, 241, 232, 0.82); text-align: start;
+}
+.reciter-row + .reciter-row { margin-top: 2px; }
+@media (hover: hover) { .reciter-row:hover { background: rgba(255, 255, 255, 0.06); } }
+.reciter-row:focus-visible { outline: 2px solid #e8c98c; outline-offset: -2px; }
+.reciter-row.is-on { color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); font-weight: 600; }
+.reciter-tick { width: 8px; height: 8px; border-radius: 50%; background: #14170e; }
+
+/* variant B: the list opens in place, a two-column grid of names */
+.reciter-grid {
+  position: fixed; z-index: 90;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 300px; max-height: 340px; overflow-y: auto; padding: 10px;
+  border-radius: 16px; background: #12160e; border: 1px solid rgba(216, 178, 106, 0.28);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+.reciter-chip {
+  min-height: 40px; padding: 8px 10px; border-radius: 10px; cursor: pointer; font-family: inherit;
+  font-size: 12px; color: rgba(244, 241, 232, 0.82); text-align: start;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+}
+@media (hover: hover) { .reciter-chip:hover { background: rgba(255, 255, 255, 0.09); } }
+.reciter-chip:focus-visible { outline: 2px solid #e8c98c; outline-offset: 2px; }
+.reciter-chip.is-on { color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: transparent; font-weight: 600; }
+
+/* on a phone both shapes come up from the bottom, where a thumb reaches */
+@media (max-width: 1024px) {
+  .listen-row .reciter-trigger { height: 36px; }
+  .reciter-value { max-width: 190px; }
+  .reciter-menu, .reciter-grid {
+    position: fixed; inset: auto 0 0 0; width: auto; max-height: 62vh; overflow-y: auto;
+    padding: 10px 12px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0; border-bottom: 0;
+  }
+  .reciter-grid { grid-template-columns: 1fr; }
+  .reciter-row { min-height: 44px; font-size: 13.5px; }
+  .reciter-chip { min-height: 44px; font-size: 13px; }
+}
+
+/* the quran screen fills the column and scrolls inside its own cards */
+@media (min-width: 1025px) {
+  .desk-b-main:has(.desk-quran-grid) { overflow: hidden; }
+  .desk-quran-grid { height: 100%; align-items: stretch; min-height: 0; }
+  .desk-quran-grid .desk-reader { min-height: 0; height: 100%; }
+  .desk-reader-scroll { max-height: none; flex: 1; min-height: 0; overflow-y: auto; }
+  .desk-quran-grid .desk-rail { max-height: none; height: 100%; }
+  .desk-quran-grid .desk-surah-list { max-height: none; flex: 1; min-height: 0; }
+}
+
+/* the sidebar has to fit the city block without scrolling on a laptop screen */
+@media (min-width: 1025px) {
+  .desk-place .place-bar-text span { display: none; }
+  .desk-place .place-bar-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .desk-place .place-select { grid-column: 1 / -1; }
+  .desk-place .place-mini { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+}
+@media (min-width: 1025px) and (max-height: 820px) {
+  .desk-b-side { gap: 12px; padding-top: 22px; padding-bottom: 12px; }
+  .desk-nav { gap: 2px; }
+  .desk-nav-item { padding: 8px 12px; }
+  .desk-side-ayah { padding: 12px; }
+  .desk-place .place-bar, .desk-place .place-mini { padding: 12px; }
+}
+
+/* on a short screen the verse card gives way so the city block fits the sidebar */
+@media (min-width: 1025px) and (max-height: 840px) {
+  .desk-side-ayah { display: none; }
+}
+
+/* the reciter sheet must clear the tab bar, and the sidebar must fit the screen */
+@media (max-width: 1024px) {
+  .reciter-menu, .reciter-grid { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 1025px) {
+  .desk-b-side { height: 100%; max-height: 100%; min-height: 0; overflow-y: auto; }
+}
+@media (min-width: 1025px) and (max-height: 840px) {
+  .desk-b-side { gap: 10px; padding-top: 18px; padding-bottom: 10px; }
+  .desk-nav-item { padding: 6px 10px; }
+  .desk-place { margin-top: 4px; }
+}
+
+/* padding must not add to the height of the two desktop columns */
+@media (min-width: 1025px) {
+  .desk-b-main, .desk-b-side { box-sizing: border-box; }
+}
+
+/* fixed-position children must resolve against the viewport: the route-in
+   animation leaves a transform on .mock-body, which becomes their containing block */
+.mock-body.route-in { transform: none !important; }
+
+/* ---------- a TV channel floats over the page instead of pushing it down ---------- */
+.live-overlay.is-float {
+  position: fixed; z-index: 80;
+  inset-inline-end: 20px; inset-inline-start: auto; top: auto; bottom: 20px;
+  width: 340px; max-width: calc(100vw - 24px);
+  padding: 10px; gap: 8px;
+  border-radius: 18px;
+  border: 1px solid rgba(216, 178, 106, 0.3);
+  background: rgba(10, 13, 7, 0.97);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px);
+}
+.live-overlay.is-float > * { max-width: 100%; }
+.live-overlay.is-float .live-overlay-stage { max-height: none; aspect-ratio: 16 / 9; border-radius: 12px; }
+.live-overlay.is-float .live-overlay-btn { width: 30px; height: 30px; border-radius: 10px; font-size: 12px; }
+.live-overlay.is-float .live-overlay-name b { font-size: 13px; }
+.live-overlay.is-float .live-overlay-name span { font-size: 10.5px; }
+.live-overlay.is-float .live-overlay-switch { gap: 6px; flex-wrap: wrap; }
+.live-overlay.is-float .live-chip { font-size: 10.5px; padding: 4px 9px; }
+@media (max-width: 1024px) {
+  .live-overlay.is-float {
+    inset-inline: 12px; bottom: calc(92px + env(safe-area-inset-bottom));
+    width: auto; max-width: none;
+  }
+  .live-overlay.is-float .live-overlay-stage { max-height: 26vh; }
+}
+
+/* ---------- adhan: settings card + the reminder/adhan banner ---------- */
+.adhan-card {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 16px; border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(216, 178, 106, 0.22);
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+.adhan-card.is-mob { margin: 14px 0 0; padding: 14px; }
+.adhan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.adhan-head h2 { margin: 0; font-size: 15px; font-weight: 600; color: #f4f1e8; }
+.adhan-head p { margin: 3px 0 0; font-size: 11.5px; color: rgba(244, 241, 232, 0.55); }
+.adhan-switch {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+  font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border: 1px solid transparent;
+}
+.adhan-switch i { width: 7px; height: 7px; border-radius: 50%; background: #14170e; }
+.adhan-block { display: flex; flex-direction: column; gap: 8px; }
+.adhan-label { font-size: 11.5px; color: rgba(244, 241, 232, 0.55); }
+.adhan-voices { display: flex; flex-direction: column; gap: 6px; }
+.adhan-voice {
+  display: flex; flex-direction: column; gap: 2px; text-align: start; cursor: pointer;
+  padding: 10px 12px; border-radius: 12px; font-family: inherit;
+  color: rgba(244, 241, 232, 0.85); background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.adhan-voice b { font-size: 13px; font-weight: 600; }
+.adhan-voice span { font-size: 10.5px; color: rgba(244, 241, 232, 0.45); }
+.adhan-voice.is-on { color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: transparent; }
+.adhan-voice.is-on span { color: rgba(20, 23, 14, 0.7); }
+.adhan-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.adhan-chip {
+  padding: 8px 14px; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: 12px;
+  color: rgba(244, 241, 232, 0.8); background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.adhan-chip.is-on { color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: transparent; font-weight: 600; }
+.adhan-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.adhan-btn {
+  padding: 9px 16px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 12.5px;
+  color: #f4f1e8; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.adhan-btn.is-primary { color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: transparent; font-weight: 600; }
+.adhan-note { font-size: 11px; color: rgba(244, 241, 232, 0.5); flex: 1; min-width: 180px; }
+
+.adhan-banner {
+  position: fixed; z-index: 120; inset-inline: 12px; bottom: 16px; margin-inline: auto;
+  width: min(460px, calc(100vw - 24px));
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  border-radius: 16px; color: #f4f1e8;
+  background: rgba(16, 20, 12, 0.97); border: 1px solid rgba(216, 178, 106, 0.4);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+.adhan-banner-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.adhan-banner-text b { font-size: 13.5px; font-weight: 600; }
+.adhan-banner-text span { font-size: 11px; color: rgba(244, 241, 232, 0.6); }
+.adhan-banner-btn {
+  padding: 8px 12px; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 11.5px; font-weight: 600;
+  color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border: none; flex: none;
+}
+.adhan-banner-btn.is-ghost { color: #f4f1e8; background: rgba(255, 255, 255, 0.08); }
+.adhan-banner-x {
+  flex: none; width: 28px; height: 28px; border-radius: 9px; cursor: pointer; font-size: 12px;
+  color: #f4f1e8; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1);
+}
+@media (max-width: 1024px) {
+  .adhan-banner { bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+
+/* the adhan settings sit under the times grid, full width */
+.adhan-card.is-desk { margin-top: 16px; }
+@media (min-width: 1025px) {
+  .adhan-card.is-desk .adhan-voices { flex-direction: row; }
+  .adhan-card.is-desk .adhan-voice { flex: 1; }
+  .adhan-card.is-desk .adhan-block { max-width: none; }
+}
+
+/* the test button belongs to the muezzin block it plays */
+.adhan-block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.adhan-btn.is-small { padding: 6px 12px; font-size: 11.5px; }
+
+/* a slow stream shows it is warming instead of looking dead */
+.adhan-btn.is-busy { opacity: 0.75; cursor: progress; }
+
+/* ---------- uipolish pass: hit areas, focus, scroll containment, wrapping ---------- */
+/* every interactive element keeps a visible ring on a keyboard, on any surface */
+:where(a, button, [role="button"], summary, [tabindex]):focus-visible {
+  outline: 2px solid #e8c98c;
+  outline-offset: 2px;
+}
+
+/* small drawn controls keep their size but reach the 40px thumb target */
+@media (max-width: 1024px) {
+}
+.live-overlay.is-float .live-overlay-btn { position: relative; }
+.live-overlay.is-float .live-overlay-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 12px; }
+.mini-btn { position: relative; }
+.mini-btn::after { content: ''; position: absolute; inset: -4px; border-radius: 12px; }
+
+/* a sheet or a floating window keeps its own scroll to itself */
+.reciter-menu, .reciter-grid, .adhan-card, .live-overlay.is-float .live-overlay-stage { overscroll-behavior: contain; }
+.desk-b-main, .desk-b-side { scrollbar-gutter: stable; }
+
+/* headings wrap in balanced lines, body copy avoids orphans */
+h1, h2, h3, .mob-title, .desk-b-head h1, .mock-prayer, .adhan-head h2 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* ===== the real mushaf: 604 pages of the Madani edition, wide screens only =====
+   the page view is the reader from PAGE_VIEW_MIN up; below it the flowing text
+   stays exactly as it is. one number in components/QuranClient.tsx flips it. */
+.pg-wrap { display: flex; flex-direction: column; min-height: 0; }
+.pg-stage { height: calc(100dvh - 310px); display: flex; align-items: center; justify-content: center; }
+.pg-loading { color: rgba(244, 241, 232, 0.3); font-size: 20px; }
+.pg-sheet {
+  display: flex; flex-direction: column; justify-content: flex-start;
+  box-sizing: border-box; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.022);
+  box-shadow: inset 0 0 0 1px rgba(216, 178, 106, 0.1), 0 18px 40px rgba(0, 0, 0, 0.25);
+  color: rgba(246, 240, 228, 0.94);
+  text-align: center; overflow: hidden;
+}
+.pg-sheet.is-short { justify-content: center; }
+.pg-line { white-space: nowrap; overflow: hidden; }
+.pg-basmala-line { font-size: 0.88em; text-align: center; }
+.pg-surah {
+  display: flex; align-items: center; justify-content: center;
+  border-top: 1px solid rgba(216, 178, 106, 0.16);
+  border-bottom: 1px solid rgba(216, 178, 106, 0.16);
+  margin: 0.12em 0;
+}
+.pg-surah span {
+  font-family: 'Amiri', serif; font-size: 0.62em; line-height: 1;
+  color: #e8c98c; letter-spacing: 0.01em;
+}
+.pg-ayah { cursor: pointer; border-radius: 4px; }
+.pg-ayah.is-here { background: rgba(216, 178, 106, 0.16); box-shadow: inset 0 0 0 1px rgba(216, 178, 106, 0.2); }
+.pg-mark { position: relative; display: inline-block; }
+.pg-ayah.is-sounding .pg-mark-g { visibility: hidden; }
+.pg-badge {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 1.15em; height: 1.15em; padding: 0; border: 0; border-radius: 50%;
+  background: #e8c98c; color: #14170e; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.pg-badge svg { width: 52%; height: 52%; }
+.pg-bar { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 0 2px; }
+.pg-nav {
+  width: 30px; height: 30px; border-radius: 9px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07);
+  color: #f4f1e8; font-size: 15px; line-height: 1; font-family: inherit;
+}
+.pg-nav:disabled { opacity: 0.3; cursor: default; }
+.pg-next { font-size: 11.5px; color: rgba(244, 241, 232, 0.6); }
+.pg-count .mock-num { color: #e8c98c; }
+.pg-credit { margin: 0; padding: 4px 0 0; text-align: center; font-size: 10.5px; color: rgba(244, 241, 232, 0.3); }
+/* the phone is a mushaf too: the page takes the width of the screen */
+@media (max-width: 1024px) {
+  .mob-reader { padding: 0; margin-inline: -20px; }
+  .pg-stage { height: calc(100dvh - 402px); }
+  .pg-sheet { border-radius: 0; box-shadow: none; background: transparent; }
+  .pg-wrap { padding-inline: 4px; }
+  .pg-credit { display: none; }
+}
+
+/* the recitation player rides on the reader's own line: surah name, reciter,
+   then the controls. on the phone the player stays on top as it was. */
+.reader-player { display: flex; align-items: center; gap: 4px; flex: none; }
+.rp-btn {
+  width: 26px; height: 26px; padding: 0; border-radius: 8px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07);
+  color: #f4f1e8; font-family: inherit; font-size: 13px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.rp-play { width: 30px; height: 30px; border-radius: 50%; background: #e8c98c; color: #14170e; border: 0; }
+.rp-play svg { width: 14px; height: 14px; }
+.rp-rate { font-size: 11px; color: #e8c98c; min-width: 26px; text-align: center; font-variant-numeric: tabular-nums; }
+.rp-stop { font-size: 11px; color: rgba(244, 241, 232, 0.6); }
+@media (min-width: 1025px) {
+  .live-overlay.is-recit, .mini-player.is-recit { display: none; }
+}
+
+/* ===== adhkar ===== */
+.adhkar-wrap { display: flex; flex-direction: column; gap: 12px; }
+.adhkar-sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.adhkar-sec {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-align: start;
+  border-radius: 16px; cursor: pointer; font-family: inherit; color: inherit;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.adhkar-sec-ico { flex: none; width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: rgba(216, 178, 106, 0.12); color: #e8c98c; }
+.adhkar-sec-ico svg { width: 16px; height: 16px; }
+.adhkar-sec-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.adhkar-sec-text b { font-size: 13.5px; font-weight: 600; color: #f6efe0; }
+.adhkar-sec-text i { font-style: normal; font-size: 11px; color: rgba(244, 241, 232, 0.45); }
+.adhkar-sec-n { font-size: 11.5px; color: #e8c98c; }
+.adhkar-sec-chev { color: rgba(244, 241, 232, 0.3); display: inline-flex; }
+.adhkar-sec-chev svg { width: 14px; height: 14px; }
+.adhkar-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.adhkar-head h2 { margin: 0; font-size: 15px; font-weight: 600; color: #f6efe0; }
+.adhkar-head span { font-size: 11.5px; color: rgba(244, 241, 232, 0.45); }
+.adhkar-head-rest { margin-top: 10px; }
+.adhkar-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px; }
+.adhkar-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; border-radius: 10px; cursor: pointer; font-family: inherit;
+  background: none; border: 0; color: rgba(246, 240, 228, 0.8); font-size: 12.5px; text-align: start;
+}
+@media (hover: hover) { .adhkar-row:hover, .adhkar-sec:hover { background: rgba(255, 255, 255, 0.05); } }
+.adhkar-row-n { font-size: 11px; color: rgba(232, 201, 140, 0.7); }
+.adhkar-back {
+  align-self: flex-start; padding: 6px 12px; border-radius: 10px; cursor: pointer; font-family: inherit;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07); color: #f4f1e8; font-size: 12px;
+}
+.adhkar-items { display: flex; flex-direction: column; gap: 10px; }
+.adhkar-card {
+  position: relative; padding: 14px 16px 16px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.055);
+}
+.adhkar-body { margin: 0; font-family: 'Amiri', serif; font-size: 17px; line-height: 2.05; color: rgba(246, 240, 228, 0.92); }
+.adhkar-rep { display: inline-block; margin-top: 10px; padding: 2px 9px; border-radius: 8px; background: rgba(216, 178, 106, 0.13); font-size: 11px; color: #e8c98c; }
+.adhkar-src { margin: 6px 0 0; font-size: 10.5px; color: rgba(244, 241, 232, 0.3); }
+@media (max-width: 1024px) {
+  .adhkar-sections { grid-template-columns: 1fr; }
+  .adhkar-index { grid-template-columns: 1fr; }
+  .adhkar-body { font-size: 16px; line-height: 2; }
+}
+
+/* the surah choice on web: a searchable dropdown in the reader header, in place
+   of the 114-row column that used to sit beside the reader */
+.desk-quran-grid { grid-template-columns: 1fr; }
+.desk-reader-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.surah-pick { position: relative; display: inline-flex; min-width: 0; }
+.surah-trigger {
+  display: inline-flex; align-items: center; gap: 7px; padding: 0; margin: 0;
+  background: none; border: 0; cursor: pointer; font-family: inherit; color: inherit; text-align: start;
+}
+.surah-trigger h2 { margin: 0; font-size: 19px; font-weight: 600; color: #f6efe0; }
+.surah-caret {
+  width: 0; height: 0; border-inline-start: 4.5px solid transparent; border-inline-end: 4.5px solid transparent;
+  border-top: 5px solid rgba(244, 241, 232, 0.55); transition: transform 140ms ease;
+}
+.surah-pick.is-open .surah-caret { transform: rotate(180deg); }
+@media (hover: hover) { .surah-trigger:hover h2 { color: #f8e9c4; } }
+.surah-trigger:focus-visible { outline: 2px solid #e8c98c; outline-offset: 3px; border-radius: 6px; }
+.surah-menu {
+  position: fixed; z-index: 60; display: flex; flex-direction: column; overflow: hidden;
+  background: rgb(18, 22, 14); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
+}
+.surah-search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.surah-search input {
+  flex: 1; min-width: 0; padding: 8px 10px; border-radius: 9px; font-family: inherit; font-size: 12.5px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08); color: #f4f1e8;
+}
+.surah-search input::placeholder { color: rgba(244, 241, 232, 0.35); }
+.surah-search input:focus { outline: none; border-color: rgba(232, 201, 140, 0.5); }
+.surah-count { font-size: 11px; color: rgba(232, 201, 140, 0.75); }
+.surah-list { overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 1px; }
+.surah-row {
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 9px; cursor: pointer;
+  background: none; border: 0; font-family: inherit; color: rgba(246, 240, 228, 0.82); font-size: 13px; text-align: start;
+}
+@media (hover: hover) { .surah-row:hover { background: rgba(255, 255, 255, 0.06); } }
+.surah-row.is-on { color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); font-weight: 600; }
+.surah-row-n { width: 26px; font-size: 11px; opacity: 0.6; }
+.surah-row-name { flex: 1; }
+.surah-row-v { font-size: 11px; opacity: 0.55; }
+.surah-none { margin: 10px; font-size: 12px; color: rgba(244, 241, 232, 0.4); text-align: center; }
+/* the sidebar has to hold ten items plus the two cards and the next prayer on a
+   900px screen: tighten the rows so nothing is pushed off the bottom */
+@media (min-width: 1025px) {
+  .app-desk .desk-nav { gap: 1px; }
+  .app-desk .desk-nav-item { padding: 5px 12px; }
+  .app-desk .desk-side-ayah { padding: 12px 14px; }
+}
+/* the row reads: player on the far left, reciter and the surah dropdown together on the right */
+.desk-reader-head .reader-player { margin-inline-start: auto; }
+.desk-reader-head .desk-reader-meta { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 10.5px; color: rgba(244, 241, 232, 0.38); }
+/* page turn countdown: the sound finished a page, the next one is on its way */
+.desk-reader { position: relative; }
+.pg-turn {
+  position: absolute; z-index: 20; inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100% - 28px);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  top: 10px; padding: 7px 16px; border-radius: 999px; white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  background: #191c12; border: 1px solid rgba(216, 178, 106, 0.34);
+  font-size: 12.5px; color: #f0e3c4;
+}
+.pg-turn bdi { color: #e8c98c; font-weight: 700; }
+.pg-turn button {
+  flex: none; padding: 4px 12px; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: 12px;
+  color: #f4f1e8; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+}
+/* the phone countdown floats above the tab bar, clear of the page */
+.pg-turn-mob {
+  position: fixed; top: auto; bottom: 92px; inset-inline: 0; margin-inline: auto;
+  z-index: 60; max-width: calc(100% - 24px);
+}
+/* a dhikr can be heard: one small control per card, and the count beside it */
+.adhkar-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.adhkar-play {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a);
+  border: 1px solid rgba(216, 178, 106, 0.35);
+}
+.adhkar-play svg { width: 12px; height: 12px; }
+.adhkar-play.is-on { background: rgba(255, 255, 255, 0.1); color: #f4f1e8; border-color: rgba(255, 255, 255, 0.18); }

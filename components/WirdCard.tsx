@@ -1,22 +1,30 @@
 'use client';
 import Link from 'next/link';
+import { ADHKAR_TOTAL, TASBIH_TARGET, quranPortion } from '@/lib/portion';
+import { dayIndex, todayKey, useWird } from '@/lib/wird';
 import { IconAdhkar, IconCheck, IconChevron, IconQuran, IconSparkle } from './icons';
-import { useWird, WIRD_PARTS, type WirdState } from '@/lib/wird';
 
-const ICONS = { quran: IconQuran, adhkar: IconAdhkar, tasbih: IconSparkle };
-
-function summary(wird: WirdState) {
-  const done = WIRD_PARTS.filter((p) => wird[p.key]).map((p) => p.name);
-  const left = WIRD_PARTS.filter((p) => !wird[p.key]).map((p) => p.name);
-  if (!done.length) return 'لسه ما بدأتش — ابدأ بجزء صغير';
-  if (!left.length) return 'خلصت ورد النهاردة، تقبّل الله';
-  return `${done.join(' و')} تمّ · باقي ${left.join(' و')}`;
+export function useWirdToday() {
+  const state = useWird();
+  const index = state ? dayIndex(state.start) : 0;
+  const portion = quranPortion(state?.plan ?? 'khatma', index);
+  const day = state?.days[todayKey()] ?? { chunks: [], adhkar: 0, tasbih: 0 };
+  const quranDone = day.chunks.length >= portion.chunks.length;
+  const adhkarDone = day.adhkar >= ADHKAR_TOTAL;
+  const tasbihDone = day.tasbih >= TASBIH_TARGET;
+  const done = [quranDone, adhkarDone, tasbihDone].filter(Boolean).length;
+  return { state, index, portion, day, quranDone, adhkarDone, tasbihDone, done };
 }
 
 export default function WirdCard({ variant }: { variant: 'desk' | 'mobile' }) {
-  const { wird } = useWird();
-  const done = wird ? WIRD_PARTS.filter((p) => wird[p.key]).length : 0;
-  const pct = (done / WIRD_PARTS.length) * 100;
+  const { day, quranDone, adhkarDone, tasbihDone, done, portion } = useWirdToday();
+  const pct = (done / 3) * 100;
+
+  const summary = !done
+    ? 'لسه ما بدأتش — ابدأ بجزء صغير'
+    : done === 3
+      ? 'خلصت ورد النهاردة، تقبّل الله'
+      : `${[quranDone ? 'القرآن' : '', adhkarDone ? 'الأذكار' : '', tasbihDone ? 'التسبيح' : ''].filter(Boolean).join(' و')} تمّ · باقي ${[!quranDone ? 'القرآن' : '', !adhkarDone ? 'الأذكار' : '', !tasbihDone ? 'التسبيح' : ''].filter(Boolean).join(' و')}`;
 
   if (variant === 'mobile') {
     const R = 18.5;
@@ -33,39 +41,41 @@ export default function WirdCard({ variant }: { variant: 'desk' | 'mobile' }) {
         </span>
         <div className="mock-wird-text">
           <h2 className="mock-wird-title">ورد النهاردة</h2>
-          <p className="mock-wird-sub">{wird ? summary(wird) : '…'}</p>
+          <p className="mock-wird-sub">{summary}</p>
         </div>
         <span className="mock-chev" aria-hidden="true"><IconChevron /></span>
       </Link>
     );
   }
 
+  const parts = [
+    { key: 'quran', name: 'قرآن', Icon: IconQuran, done: quranDone, meta: `${portion.title} · ${portion.chunks.length} أقسام`, cta: 'اقرأ' },
+    { key: 'adhkar', name: 'أذكار', Icon: IconAdhkar, done: adhkarDone, meta: `أذكار الصباح · ${day.adhkar} من ${ADHKAR_TOTAL}`, cta: 'كمّل' },
+    { key: 'tasbih', name: 'تسبيح', Icon: IconSparkle, done: tasbihDone, meta: `${day.tasbih} من ${TASBIH_TARGET} · سبحان الله وبحمده`, cta: 'ابدأ' },
+  ];
+
   return (
     <section className="desk-wird">
       <div className="desk-wird-head">
         <div className="desk-wird-head-text">
           <h2>ورد النهاردة</h2>
-          <p>{wird ? summary(wird) : '…'}</p>
+          <p>{summary}</p>
         </div>
         <span className="desk-wird-count"><bdi className="mock-num">{done}</bdi> من <bdi className="mock-num">3</bdi></span>
       </div>
       <div className="desk-wird-parts">
-        {WIRD_PARTS.map((p) => {
-          const isDone = Boolean(wird?.[p.key]);
-          const Icon = ICONS[p.key];
-          return (
-            <article className={`desk-part-cell${isDone ? ' is-done' : ''}`} key={p.key}>
-              <div className="desk-part-top">
-                <span className="desk-part-ico" aria-hidden="true"><Icon /></span>
-                <span className="desk-part-name">{p.name}</span>
-              </div>
-              <p className="desk-part-meta">{isDone ? 'تمّ النهاردة' : 'لسه ما بدأتش'}</p>
-              <span className={`desk-part-state${isDone ? ' is-done' : ''}`}>
-                {isDone ? (<><i aria-hidden="true"><IconCheck /></i>تمّ</>) : p.cta}
-              </span>
-            </article>
-          );
-        })}
+        {parts.map(({ key, name, Icon, done: isDone, meta, cta }) => (
+          <article className={`desk-part-cell${isDone ? ' is-done' : ''}`} key={key}>
+            <div className="desk-part-top">
+              <span className="desk-part-ico" aria-hidden="true"><Icon /></span>
+              <span className="desk-part-name">{name}</span>
+            </div>
+            <p className="desk-part-meta">{meta}</p>
+            <span className={`desk-part-state${isDone ? ' is-done' : ''}`}>
+              {isDone ? (<><i aria-hidden="true"><IconCheck /></i>تمّ</>) : cta}
+            </span>
+          </article>
+        ))}
       </div>
       <div className="desk-wird-foot">
         <span className="desk-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>

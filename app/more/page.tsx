@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Stub from '@/components/Stub';
+import MoreClient from '@/components/MoreClient';
 
 export const metadata: Metadata = { title: 'المزيد' };
 
 export default function Page() {
-  return <Stub active="/more" title="المزيد" note="الإعدادات، البلد والمواقيت، وكل الشاشات التانية." />;
+  return <MoreClient />;
 }

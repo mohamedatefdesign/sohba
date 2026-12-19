@@ -4,7 +4,8 @@ import { IconPause, IconPlay } from './icons';
 import { useLive } from './live';
 
 export default function LiveCard({ variant }: { variant?: 'mobile' }) {
-  const { channels, channel, channelId, playing, status, play, toggle } = useLive();
+  const { channels, now, channel, channelId, playing, status, play, toggle } = useLive();
+  const channelOn = now?.id === channel.id && playing;
 
   return (
     <article className={`live-card${variant === 'mobile' ? ' mock-live' : ''}`}>
@@ -20,10 +21,10 @@ export default function LiveCard({ variant }: { variant?: 'mobile' }) {
           <span className="live-sub">{status === 'error' ? 'تعذّر تشغيل البث، جرّب تاني' : channel.sub}</span>
         </span>
         <button
-          className={`live-play${playing ? ' is-playing' : ''}`}
+          className={`live-play${channelOn ? ' is-playing' : ''}`}
           type="button"
-          aria-pressed={playing}
-          aria-label={playing ? 'إيقاف البث' : 'تشغيل البث'}
+          aria-pressed={channelOn}
+          aria-label={channelOn ? 'إيقاف البث' : 'تشغيل البث'}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();

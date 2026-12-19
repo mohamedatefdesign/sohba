@@ -1,6 +1,7 @@
 'use client';
 import { APP } from '@/lib/config';
 import AppShell from './AppShell';
+import { placeLabel } from '@/lib/place';
 
 export default function Stub({ active, title, note }: { active: string; title: string; note: string }) {
   const card = (
@@ -15,7 +16,7 @@ export default function Stub({ active, title, note }: { active: string; title: s
       <header className="desk-b-head">
         <div className="desk-b-head-text">
           <h1>{title}</h1>
-          <p>{APP.city}</p>
+          <p>{placeLabel()}</p>
         </div>
       </header>
       {card}
@@ -28,7 +29,7 @@ export default function Stub({ active, title, note }: { active: string; title: s
         <div className="mock-head-text">
           <p className="masthead"><span className="brand-name">{APP.name}</span><span className="brand-tag">{APP.tagline}</span></p>
           <h1 className="mock-greet">{title}</h1>
-          <p className="mock-hijri">{APP.city}</p>
+          <p className="mock-hijri">{placeLabel()}</p>
         </div>
       </header>
       {card}

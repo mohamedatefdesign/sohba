@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Stub from '@/components/Stub';
+import FridayClient from '@/components/FridayClient';
 
 export const metadata: Metadata = { title: 'يوم الجمعة' };
 
 export default function Page() {
-  return <Stub active="/friday" title="يوم الجمعة" note="خطبة الجمعة وأحاديث الجمعة من كتب الحديث المعتمدة." />;
+  return <FridayClient />;
 }

@@ -1,0 +1,223 @@
+'use client';
+import { useState } from 'react';
+import { APP } from '@/lib/config';
+import { clock, getDay, hijriLabel, nextPrayer } from '@/lib/prayer';
+import { useNow } from '@/lib/useNow';
+import AppShell from './AppShell';
+import AdhanCard from './AdhanCard';
+import { IconClock } from './icons';
+import { placeLabel, usePlace } from '@/lib/place';
+import { methodLabel } from '@/lib/solar';
+
+type Row = { key: string; name: string; at: number; isPrayer: boolean };
+const order: [string, string, boolean][] = [
+  ['fajr', 'الفجر', true],
+  ['sunrise', 'الشروق', false],
+  ['dhuhr', 'الظهر', true],
+  ['asr', 'العصر', true],
+  ['maghrib', 'المغرب', true],
+  ['isha', 'العشاء', true],
+];
+
+function useWeek(now: Date | null) {
+  if (!now) return [];
+  const out = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(now.getTime() + i * 86400000);
+    const day = getDay(d);
+    if (day) out.push({ date: d, day });
+  }
+  return out;
+}
+
+function TimesDesk() {
+  const now = useNow();
+  const place = usePlace();
+  const day = now ? getDay(now) : null;
+  const next = now ? nextPrayer(now) : null;
+  const week = useWeek(now);
+  const minute = now ? now.getHours() * 60 + now.getMinutes() : 0;
+  const nextClock = next ? clock(next.at) : null;
+  const leftMin = next ? (next.tomorrow ? next.at + 1440 - minute : next.at - minute) : 0;
+
+  const rows: Row[] = day ? order.map(([key, name, isPrayer]) => ({ key, name, at: day[key as 'fajr'], isPrayer })) : [];
+  const drift = (a?: number, b?: number) => (a != null && b != null ? b - a : 0);
+  const daylight = day ? day.maghrib - day.sunrise : 0;
+
+  return (
+    <>
+      <header className="desk-b-head">
+        <div className="desk-b-head-text">
+          <h1>المواقيت</h1>
+          <p>
+            {placeLabel()}
+            {day ? ` · ${day.weekday} ${day.hijriDay} ${day.hijriMonth} ${day.hijriYear} · تقديري` : ''}
+          </p>
+        </div>
+        <div className="desk-b-head-actions">
+          <div className="desk-seg"><span className="desk-seg-opt is-on">الأسبوع</span></div>
+        </div>
+      </header>
+
+      <div className="desk-times-grid">
+        <section className="desk-card is-gold desk-now-card">
+          <div className="desk-now-head">
+            <span>النهاردة{day ? ` · ${day.weekday}` : ''}</span>
+            <span>{day ? `${day.hijriDay} ${day.hijriMonth}` : ''}</span>
+          </div>
+          <div className="desk-now-main">
+            <div>
+              <div className="desk-now-name">{next?.name ?? '—'}</div>
+              <div className="desk-now-time">
+                <bdi className="mock-num">{nextClock?.time ?? '—:—'}</bdi>
+                <span className="mock-mer">{nextClock?.mer ?? ''}</span>
+              </div>
+            </div>
+            <span className="desk-now-count">باقي <bdi className="mock-num">{leftMin}</bdi> دقيقة</span>
+          </div>
+          <span className="desk-bar" aria-hidden="true"><span style={{ width: `${next ? Math.round(next.progress * 100) : 0}%` }} /></span>
+          <div className="desk-now-list">
+            {rows.map((r) => {
+              const c = clock(r.at);
+              const isNext = next ? r.name === next.name : false;
+              const past = r.at <= minute && !isNext;
+              return (
+                <div className={`desk-now-row${isNext ? ' is-next' : ''}${past || !r.isPrayer ? ' is-dim' : ''}`} key={r.key}>
+                  <span>{r.name}</span>
+                  <b><bdi className="mock-num">{c.time}</bdi><span className="mock-mer">{c.mer}</span></b>
+                </div>
+              );
+            })}
+          </div>
+          <p className="desk-now-note">{placeLabel()} · طريقة {methodLabel(place.tz)}</p>
+        </section>
+
+        <section className="desk-card desk-week">
+          <div className="desk-week-head">
+            <h2>الأسبوع · {week.length ? `${week[0].date.getDate()}–${week[week.length - 1].date.getDate()}` : ''} ديسمبر</h2>
+            <span className="desk-week-legend">الخط الفاتح = النهار من الشروق للمغرب</span>
+          </div>
+          <div className="desk-week-table">
+            <div className="desk-wrow is-head"><span>اليوم</span><span>الفجر</span><span>الظهر</span><span>العصر</span><span>المغرب</span><span>العشاء</span><span>النهار</span></div>
+            {week.map(({ date, day: d }, i) => (
+              <div className={`desk-wrow${i === 0 ? ' is-today' : ''}${date.getDay() === 5 ? ' is-friday' : ''}`} key={d.key}>
+                <span className="desk-wday">{d.weekday}<span><bdi className="mock-num">{date.getDate()}</bdi></span>
+                  {i === 0 ? <b className="desk-wtag">اليوم</b> : date.getDay() === 5 ? <b className="desk-wtag is-soft">جمعة</b> : null}
+                </span>
+                {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((k) => {
+                  const c = clock(d[k]);
+                  return <span className="desk-wtime" key={k}><bdi className="mock-num">{c.time}</bdi><span className="mock-mer">{c.mer}</span></span>;
+                })}
+                <span className="desk-wtrack">
+                  <i style={{ insetInlineStart: `${(d.sunrise / 1440) * 100}%`, width: `${((d.maghrib - d.sunrise) / 1440) * 100}%` }} />
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="desk-week-stats">
+            <span><b>{Math.floor(daylight / 60)} س {daylight % 60} د</b>طول النهار</span>
+            <span><b>{drift(week[0]?.day.fajr, week[6]?.day.fajr) >= 0 ? '+' : ''}{drift(week[0]?.day.fajr, week[6]?.day.fajr)} دقايق</b>الفجر بيتغيّر</span>
+            <span><b>{drift(week[0]?.day.isha, week[6]?.day.isha) >= 0 ? '+' : ''}{drift(week[0]?.day.isha, week[6]?.day.isha)} دقايق</b>العشاء بيتغيّر</span>
+          </div>
+          <p className="desk-week-foot">الشروق مش صلاة — بيحدد آخر وقت الفجر.</p>
+        </section>
+      </div>
+
+      <AdhanCard variant="desk" />
+    </>
+  );
+}
+
+function TimesMob() {
+  const now = useNow();
+  const place = usePlace();
+  const [tab, setTab] = useState<'today' | 'week'>('today');
+  const day = now ? getDay(now) : null;
+  const next = now ? nextPrayer(now) : null;
+  const week = useWeek(now);
+  const minute = now ? now.getHours() * 60 + now.getMinutes() : 0;
+  const nextClock = next ? clock(next.at) : null;
+  const leftMin = next ? (next.tomorrow ? next.at + 1440 - minute : next.at - minute) : 0;
+  const rows: Row[] = day ? order.map(([key, name, isPrayer]) => ({ key, name, at: day[key as 'fajr'], isPrayer })) : [];
+  const daylight = day ? day.maghrib - day.sunrise : 0;
+
+  return (
+    <>
+      <header className="mock-head">
+        <div className="mock-head-text">
+          <h1 className="mob-title">المواقيت</h1>
+          <p className="mob-sub">{day ? `${day.weekday} ${day.hijriDay} ${day.hijriMonth} ${day.hijriYear} · تقديري · ${placeLabel()}` : placeLabel()}</p>
+        </div>
+        <span className="mock-icon-btn" aria-hidden="true"><IconClock /></span>
+      </header>
+
+      <div className="mob-seg">
+        <button type="button" className={`mob-seg-opt${tab === 'today' ? ' is-on' : ''}`} onClick={() => setTab('today')}>النهاردة</button>
+        <button type="button" className={`mob-seg-opt${tab === 'week' ? ' is-on' : ''}`} onClick={() => setTab('week')}>الأسبوع</button>
+      </div>
+
+      {tab === 'today' ? (
+        <>
+          <section className="mock-hero">
+            <div className="mock-hero-top"><span className="mock-label">الصلاة القادمة</span><span className="mock-hero-dot" aria-hidden="true" /></div>
+            <div className="mock-hero-main">
+              <div className="mock-hero-name">
+                <span className="mock-prayer">{next?.name ?? '—'}</span>
+                <span className="mock-prayer-time"><bdi className="mock-num">{nextClock?.time ?? '—:—'}</bdi><span className="mock-mer">{nextClock?.mer ?? ''}</span></span>
+              </div>
+              <div className="mock-count">
+                <span className="mock-count-label">باقي</span>
+                <span className="mock-count-num"><bdi className="mock-num">{leftMin}</bdi><span className="mob-unit">دقيقة</span></span>
+              </div>
+            </div>
+            <div className="mock-track" aria-hidden="true"><span style={{ width: `${next ? Math.round(next.progress * 100) : 0}%` }} /></div>
+          </section>
+
+          <div className="mob-rows">
+            {rows.map((r) => {
+              const c = clock(r.at);
+              const isNext = next ? r.name === next.name : false;
+              const past = r.at <= minute && !isNext;
+              return (
+                <div className={`mob-row${isNext ? ' is-next' : ''}${past ? ' is-past' : ''}`} key={r.key}>
+                  <div>
+                    <div className="mob-row-name">{r.name}</div>
+                    <div className="mob-row-note">{isNext ? `الصلاة الجاية · باقي ${leftMin} دقيقة` : !r.isPrayer ? 'مش صلاة — بيحدد آخر وقت الفجر' : past ? 'عدّت' : ''}</div>
+                  </div>
+                  <div className="mob-row-time"><bdi className="mock-num">{c.time}</bdi><span className="mock-mer">{c.mer}</span></div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="mob-sect"><h2>الأسبوع</h2><span>{week.length ? `${week[0].date.getDate()} – ${week[week.length - 1].date.getDate()} ديسمبر` : ''}</span></div>
+          <div className="mob-week">
+            <div className="mob-wrow is-head"><span>اليوم</span><span>الفجر</span><span>الظهر</span><span>العصر</span><span>المغرب</span><span>العشاء</span></div>
+            {week.map(({ date, day: d }, i) => (
+              <div className={`mob-wrow${i === 0 ? ' is-today' : ''}`} key={d.key}>
+                <span className="mob-wd">{d.weekday} <b><bdi className="mock-num">{date.getDate()}</bdi></b></span>
+                {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((k) => {
+                  const c = clock(d[k]);
+                  return <span key={k}><bdi className="mock-num">{c.time}</bdi></span>;
+                })}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      <AdhanCard variant="mob" />
+
+      <p className="mob-note">
+        طول النهار: <b>{Math.floor(daylight / 60)} س {daylight % 60} د</b><br />
+        {placeLabel()} · طريقة {methodLabel(place.tz)}.
+      </p>
+    </>
+  );
+}
+
+export default function TimesClient() {
+  return <AppShell active="/times" desktop={<TimesDesk />} mobile={<TimesMob />} />;
+}

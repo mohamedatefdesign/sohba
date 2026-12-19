@@ -1,0 +1,27 @@
+{
+ "source": "archive.org — الأسماء مأخوذة من عنوان العنصر نفسه، والتشغيل اتأكد (مدة + فك ترميز)",
+ "checked": "2026-12-19",
+ "voices": [
+  {
+   "id": "afasy",
+   "name": "مشاري راشد العفاسي",
+   "note": "أذان · تسجيل على archive.org",
+   "url": "https://archive.org/download/AdhanMisharyRashid/Adhan%20Mishary%20Rashid.mp3",
+   "sec": 182
+  },
+  {
+   "id": "surayhi",
+   "name": "الشيخ السريحي · المسجد النبوي",
+   "note": "أذان العصر · تسجيل ٢٠١٣",
+   "url": "https://archive.org/download/MadinahAsrAdhan2913SheikhSurayhi/Madinah%20Asr%20Adhan%202-9-13%20Sheikh%20Surayhi.mp3",
+   "sec": 210
+  },
+  {
+   "id": "nayf",
+   "name": "الشيخ نايف · الحرم المكي",
+   "note": "أذان العشاء · تسجيل ٢٠١٣",
+   "url": "https://archive.org/download/3913MakkahIshaAdhanSheikhNayf/3-9-13%20Makkah%20Isha%20Adhan%20Sheikh%20Nayf.mp3",
+   "sec": 224
+  }
+ ]
+}

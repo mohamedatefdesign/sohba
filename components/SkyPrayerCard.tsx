@@ -1,6 +1,7 @@
 'use client';
 import { APP } from '@/lib/config';
 import { clock, countdown, getDay, hijriLabel, nextPrayer, skyPhase, sunPosition } from '@/lib/prayer';
+import { placeLabel } from '@/lib/place';
 
 const DASH = '—:—';
 
@@ -61,7 +62,7 @@ export default function SkyPrayerCard({ now }: { now: Date | null }) {
           </div>
         </div>
         <div className="mock-track" aria-hidden="true"><span style={{ width: `${next ? Math.round(next.progress * 100) : 0}%` }} /></div>
-        <div className="hero-sky-date">{day ? `${hijriLabel(day)} · ${APP.city}` : `— · ${APP.city}`}</div>
+        <div className="hero-sky-date">{day ? `${hijriLabel(day)} · ${placeLabel()}` : `— · ${placeLabel()}`}</div>
       </div>
     </section>
   );

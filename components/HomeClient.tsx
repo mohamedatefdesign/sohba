@@ -11,6 +11,7 @@ import LiveCard from './LiveCard';
 import PrayerStrip from './PrayerStrip';
 import SkyPrayerCard from './SkyPrayerCard';
 import WirdCard from './WirdCard';
+import { placeLabel } from '@/lib/place';
 
 const HADITHS = hadithData.hadiths as Hadith[];
 
@@ -21,7 +22,7 @@ function HomeDesk() {
       <header className="desk-b-head">
         <div className="desk-b-head-text">
           <h1>{now ? `${greeting(now)}، ${APP.userName}` : `أهلاً، ${APP.userName}`}</h1>
-          <p>{APP.city}</p>
+          <p>{placeLabel()}</p>
         </div>
         <div className="desk-b-head-actions">
           <Link className="desk-avatar" href="/more" aria-label="المزيد">م</Link>
@@ -52,7 +53,7 @@ function HomeMobile() {
         <div className="mock-head-text">
           <p className="masthead"><span className="brand-name">{APP.name}</span><span className="brand-tag">{APP.tagline}</span></p>
           <h1 className="mock-greet">{now ? `${greeting(now)}، ${APP.userName}` : `أهلاً، ${APP.userName}`}</h1>
-          <p className="mock-hijri">{APP.city}</p>
+          <p className="mock-hijri">{placeLabel()}</p>
         </div>
         <Link className="mock-icon-btn" href="/more" aria-label="المزيد"><IconMore /></Link>
       </header>
