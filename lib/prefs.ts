@@ -39,6 +39,9 @@ export function loadPrefs() {
     if (m && METHOD_OPTIONS.some((o) => o.id === m)) method = m as MethodId;
     const f = localStorage.getItem(FONT_KEY);
     if (f === 'amiri' || f === 'plex') font = f;
+    // whoever is already rendered reads these on mount, before this load ran:
+    // tell them the stored values are in
+    emit();
   } catch {
     /* defaults stand */
   }
