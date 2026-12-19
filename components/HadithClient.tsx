@@ -118,7 +118,7 @@ function Body() {
                 <button type="button" className="adhkar-row" key={c.slug} onClick={() => { opened.current.add(c.slug); setSlug(c.slug); setOpen(null); setHits(null); setQ(''); }}>
                   <span>
                     {c.name}
-                    <i className="had-range"> · <bdi className="mock-num">{ar(c.chapters)}</bdi> بابًا · <bdi className="mock-num">{ar(Math.round(c.mb * 10) / 10)}</bdi> ميغا</i>
+                    <i className="had-range"> · <bdi className="mock-num">{ar(c.chapters)}</bdi> بابًا</i>
                   </span>
                   <span className="adhkar-row-n"><bdi className="mock-num">{ar(c.hadiths)}</bdi></span>
                 </button>
@@ -156,7 +156,7 @@ function Body() {
               <button type="button" className="adhkar-row" key={c.id} onClick={() => setOpen(c)}>
                 <span>
                   {c.ar ?? <span>الكتاب <bdi className="mock-num">{ar(Number(c.id))}</bdi></span>}
-                  <i className="had-range"> · الكتاب <bdi className="mock-num">{ar(Number(c.id))}</bdi> · أرقام <bdi className="mock-num">{ar(c.a)}</bdi>–<bdi className="mock-num">{ar(c.b)}</bdi></i>
+                  <i className="had-range"> · الكتاب <bdi className="mock-num">{ar(Number(c.id))}</bdi></i>
                 </span>
                 <span className="adhkar-row-n"><bdi className="mock-num">{ar(c.n)}</bdi></span>
               </button>
