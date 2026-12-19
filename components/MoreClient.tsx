@@ -6,10 +6,11 @@ import { IconAdhkar, IconClock, IconFriday, IconMore, IconQuran, IconRadio, Icon
 
 const ITEMS = [
   { href: '/wird', label: 'الورد', note: 'القرآن والأذكار والتسبيح وتقدّم اليوم', Icon: IconWird },
-  { href: '/adhkar', label: 'الأذكار', note: 'الصباح والمساء والنوم و٢٦٧ ذكرًا', Icon: IconAdhkar },
+  { href: '/adhkar', label: 'الأذكار', note: '١٣٢ بابًا من حصن المسلم', Icon: IconAdhkar },
   { href: '/sabha', label: 'السبحة', note: 'عدّاد التسبيح لوحده', Icon: IconWird },
   { href: '/quran', label: 'القرآن', note: 'المصحف كامل، ١١٤ سورة', Icon: IconQuran },
   { href: '/times', label: 'المواقيت', note: 'مواقيت الصلاة والأسبوع', Icon: IconClock },
+  { href: '/hadith', label: 'الحديث', note: 'الصحيحان كاملين بالبحث', Icon: IconFriday },
   { href: '/friday', label: 'يوم الجمعة', note: 'أحاديث الجمعة وأذكارها', Icon: IconFriday },
   { href: '/ramadan', label: 'رمضان', note: 'خُطة الشهر والتراويح', Icon: IconRamadan },
   { href: '/radio', label: 'البث الحي', note: 'قنوات مباشرة وإذاعات', Icon: IconRadio },

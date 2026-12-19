@@ -994,3 +994,13 @@ p { text-wrap: pretty; }
 }
 .adhkar-play svg { width: 12px; height: 12px; }
 .adhkar-play.is-on { background: rgba(255, 255, 255, 0.1); color: #f4f1e8; border-color: rgba(255, 255, 255, 0.18); }
+/* hadith: a search field over the text of the two Sahihs */
+.had-search { display: flex; gap: 8px; margin: 10px 0 14px; }
+.had-search input {
+  flex: 1; min-width: 0; padding: 10px 14px; border-radius: 12px; font-family: inherit; font-size: 13px;
+  color: #f4f1e8; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.had-search button {
+  flex: none; padding: 0 18px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 13px;
+  color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border: 1px solid rgba(216, 178, 106, 0.35);
+}

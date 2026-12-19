@@ -18,6 +18,7 @@ const NAV = [
   { href: '/sabha', label: 'السبحة', Icon: IconWird },
   { href: '/quran', label: 'القرآن', Icon: IconQuran },
   { href: '/times', label: 'المواقيت', Icon: IconClock },
+  { href: '/hadith', label: 'الحديث', Icon: IconFriday },
   { href: '/friday', label: 'الجمعة', Icon: IconFriday },
   { href: '/ramadan', label: 'رمضان', Icon: IconRamadan },
   { href: '/radio', label: 'البث الحي', Icon: IconRadio },
