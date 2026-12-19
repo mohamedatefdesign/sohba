@@ -1081,3 +1081,22 @@ p { text-wrap: pretty; }
   font-weight: 700; font-size: 15px; background: linear-gradient(180deg, #efd9a6, #d8b26a); color: #1b1608;
 }
 @media (max-width: 1024px) { .set-grid { grid-template-columns: 1fr; } }
+
+/* the live player inside the dashboard card, under the channel tiles */
+.live-inline {
+  position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; margin-top: 11px;
+  padding: 9px 10px; border-radius: 14px;
+  background: rgba(216, 178, 106, 0.12); border: 1px solid rgba(216, 178, 106, 0.26);
+}
+.live-inline-play {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; border: 0;
+  background: linear-gradient(180deg, #efd9a6, #d8b26a); color: #1b1608;
+}
+.live-inline-play svg { width: 12px; height: 12px; }
+.live-inline-play .i-pause { display: none; }
+.live-inline-play.is-playing .i-play { display: none; }
+.live-inline-play.is-playing .i-pause { display: block; }
+.live-inline-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.live-inline-text b { font-size: 12px; font-weight: 600; color: #f6e6c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-inline-text i { font-style: normal; font-size: 10.5px; color: rgba(244, 241, 232, 0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-inline-x { flex: none; background: none; border: 0; color: rgba(244, 241, 232, 0.45); font-size: 12px; cursor: pointer; padding: 4px; }

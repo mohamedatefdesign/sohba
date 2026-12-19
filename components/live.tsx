@@ -86,6 +86,9 @@ type LiveApi = {
   collapse: () => void;
   expand: () => void;
   stop: () => void;
+  /** the home dashboard shows the player inside its own card, so no floating one */
+  inlinePlayer: boolean;
+  setInlinePlayer: (v: boolean) => void;
   adhanOn: boolean;
   adhanName: string;
   adhanLoading: boolean;
@@ -116,6 +119,15 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const [now, setNow] = useState<Channel | null>(null);
   const [status, setStatus] = useState<Status>('idle');
   const [collapsed, setCollapsed] = useState(false);
+  const [inlinePlayer, setInlinePlayer] = useState(false);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1025px)');
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   // a surah read aloud is a queue of ayah files: the label follows the ayah
   // that is sounding, and the speed stays where he set it
   const [recit, setRecit] = useState<Recitation | null>(null);
@@ -572,7 +584,8 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => () => hlsRef.current?.destroy(), []);
 
-  const expanded = Boolean(now) && !collapsed;
+  const inline = inlinePlayer && wide;
+  const expanded = Boolean(now) && !collapsed && !inline;
   // a TV channel floats over the page instead of taking a block at the top:
   // he asked for the video to sit as an overlay, not push the site down
   const isVideo = Boolean(now?.hls);
@@ -612,9 +625,9 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ channels: CHANNELS, now, channel, channelId, playing, status, collapsed, recit, reciter, setReciter, rate, rateUp: () => stepRate(1), rateDown: () => stepRate(-1), playAyah, playPage, setEndGate, pageStop, clearPageStop, playSurah, play, playRadio, toggle, togglePlay, pause, collapse, expand, stop, adhanOn, adhanName, adhanLoading, playAdhan, stopAdhan, unlockAdhan }}
+      value={{ inlinePlayer, setInlinePlayer, channels: CHANNELS, now, channel, channelId, playing, status, collapsed, recit, reciter, setReciter, rate, rateUp: () => stepRate(1), rateDown: () => stepRate(-1), playAyah, playPage, setEndGate, pageStop, clearPageStop, playSurah, play, playRadio, toggle, togglePlay, pause, collapse, expand, stop, adhanOn, adhanName, adhanLoading, playAdhan, stopAdhan, unlockAdhan }}
     >
-      <div
+      {inline ? null : <div
         ref={boxRef}
         className={`live-overlay${expanded ? ' is-open' : ''}${isVideo ? ' is-float' : ''}${now && !isVideo ? ' is-sound' : ''}${recit ? ' is-recit' : ''}`}
         dir="rtl"
@@ -676,9 +689,9 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
             </div>
           </>
         )}
-      </div>
+      </div>}
 
-      {now && collapsed && (
+      {!inline && now && collapsed && (
         <div className={`mini-player${recit ? ' is-recit' : ''}`} dir="rtl">
           <button
             className={`mini-play${playing ? ' is-playing' : ''}${status === 'loading' ? ' is-loading' : ''}`}
