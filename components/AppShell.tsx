@@ -1,0 +1,105 @@
+'use client';
+import Link from 'next/link';
+import { APP } from '@/lib/config';
+import { clock, nextPrayer } from '@/lib/prayer';
+import { NowProvider, useNow } from '@/lib/useNow';
+import {
+  IconClock, IconFriday, IconHome, IconMoon, IconMore, IconQuran, IconRadio, IconRamadan, IconWird, IconWirdTab,
+} from './icons';
+import { LiveProvider } from './live';
+
+const NAV = [
+  { href: '/', label: 'الرئيسية', Icon: IconHome },
+  { href: '/wird', label: 'الورد', Icon: IconWird },
+  { href: '/quran', label: 'القرآن', Icon: IconQuran },
+  { href: '/times', label: 'المواقيت', Icon: IconClock },
+  { href: '/friday', label: 'الجمعة', Icon: IconFriday },
+  { href: '/ramadan', label: 'رمضان', Icon: IconRamadan },
+  { href: '/radio', label: 'الراديو', Icon: IconRadio },
+  { href: '/more', label: 'المزيد', Icon: IconMore },
+];
+
+const TABS = [
+  { href: '/', label: 'الرئيسية', Icon: IconHome },
+  { href: '/quran', label: 'القرآن', Icon: IconQuran },
+  { href: '/wird', label: 'الورد', Icon: IconWirdTab },
+  { href: '/times', label: 'المواقيت', Icon: IconClock },
+  { href: '/more', label: 'المزيد', Icon: IconMore },
+];
+
+function SidebarFoot() {
+  const now = useNow();
+  const next = now ? nextPrayer(now) : null;
+  const c = next ? clock(next.at) : null;
+  return (
+    <>
+      <span>الصلاة الجاية</span>
+      <b>{next?.name ?? '—'} <bdi className="mock-num">{c?.time ?? '—:—'}</bdi><span className="mock-mer">{c?.mer ?? ''}</span></b>
+    </>
+  );
+}
+
+export default function AppShell({
+  active,
+  desktop,
+  mobile,
+}: {
+  active: string;
+  desktop: React.ReactNode;
+  mobile: React.ReactNode;
+}) {
+  return (
+    <NowProvider>
+      <LiveProvider>
+        <div className="app-atmo" aria-hidden="true" />
+        <div className="app-grain" aria-hidden="true">
+          <svg><filter id="app-grain-f"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" /></filter><rect width="100%" height="100%" filter="url(#app-grain-f)" /></svg>
+        </div>
+
+        <div className="app-desk desk-b">
+          <aside className="desk-b-side">
+            <div className="desk-side-top">
+              <span className="desk-mark" aria-hidden="true"><IconMoon /></span>
+              <div className="brand-block">
+                <span className="brand-name">{APP.name}</span>
+                <span className="brand-tag">{APP.tagline}</span>
+              </div>
+            </div>
+
+            <nav className="desk-nav">
+              {NAV.map(({ href, label, Icon }) => (
+                <Link key={href} href={href} className={`desk-nav-item${active === href ? ' is-active' : ''}`}>
+                  <span className="desk-nav-ico"><Icon /></span>
+                  <span className="desk-nav-label">{label}</span>
+                </Link>
+              ))}
+            </nav>
+
+            <div className="desk-side-ayah">
+              <p className="desk-ayah-text">﴿وَاذْكُر رَّبَّكَ إِذَا نَسِيتَ﴾</p>
+              <span className="desk-ayah-src">الكهف · <bdi className="mock-num">24</bdi></span>
+            </div>
+
+            <div className="desk-side-foot"><SidebarFoot /></div>
+          </aside>
+
+          <main className="desk-b-main">{desktop}</main>
+        </div>
+
+        <div className="app-mobile mock-frame">
+          <div className="mock-screen" dir="rtl" lang="ar">
+            <div className="mock-body">{mobile}</div>
+            <nav className="mock-tabs">
+              {TABS.map(({ href, label, Icon }) => (
+                <Link key={href} href={href} className={`mock-tab${active === href ? ' is-active' : ''}`}>
+                  <span className="mock-tab-icon"><Icon /></span>
+                  <span className="mock-tab-label">{label}</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
+      </LiveProvider>
+    </NowProvider>
+  );
+}

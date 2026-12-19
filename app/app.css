@@ -1,0 +1,111 @@
+/* ============================================================
+   Sohba — the real app shell on top of the mockup design system.
+   design.css / responsive.css carry the visual system; this file
+   turns the fixed mock frames into a live, scrollable app.
+   ============================================================ */
+
+:root { color-scheme: dark; }
+html, body { height: auto; overflow: auto; }
+body {
+  margin: 0; background: #0b0e08; color: #f4f1e8;
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+* { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+
+/* atmosphere sits behind everything and stays put while the page scrolls */
+.app-atmo {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(58% 44% at 72% -10%, rgba(216, 178, 106, 0.30), rgba(216, 178, 106, 0) 64%),
+    radial-gradient(46% 40% at 50% 52%, rgba(216, 178, 106, 0.08), rgba(216, 178, 106, 0) 70%),
+    radial-gradient(50% 46% at 6% 106%, rgba(108, 128, 66, 0.20), rgba(108, 128, 66, 0) 70%),
+    linear-gradient(180deg, #13170e 0%, #0e110b 46%, #0a0d07 100%);
+}
+.app-grain { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.13; mix-blend-mode: overlay; }
+.app-grain svg { display: block; width: 100%; height: 100%; }
+
+/* ---------- brand ---------- */
+.brand-block { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.brand-name { font-size: 15px; font-weight: 600; letter-spacing: 0.2px; color: #f6efe0; }
+.brand-tag { font-size: 10.5px; color: rgba(232, 201, 140, 0.78); }
+.masthead { display: flex; align-items: baseline; gap: 7px; margin-bottom: 7px; }
+.masthead .brand-name { font-size: 12.5px; color: rgba(232, 201, 140, 0.95); }
+.masthead .brand-tag { font-size: 10px; color: rgba(244, 241, 232, 0.42); }
+
+/* ---------- sky phases beyond the two mockups ---------- */
+.sky--night .sky-photo { filter: brightness(0.40) saturate(0.68) hue-rotate(-10deg); }
+.sky--night .sky-haze {
+  background:
+    linear-gradient(180deg, rgba(10, 16, 30, 0.55) 0%, rgba(10, 16, 30, 0.22) 42%, rgba(8, 12, 20, 0.55) 100%),
+    radial-gradient(60% 40% at 78% 8%, rgba(180, 200, 240, 0.10), rgba(180, 200, 240, 0) 70%);
+}
+.sky--dawn .sky-photo { filter: brightness(0.78) saturate(0.85) hue-rotate(-14deg); }
+.sky--dawn .sky-haze {
+  background:
+    linear-gradient(180deg, rgba(120, 140, 190, 0.18) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, rgba(255, 196, 150, 0) 52%, rgba(255, 186, 140, 0.20) 78%, rgba(255, 170, 120, 0.28) 100%);
+}
+
+/* ---------- ticker geometry: each item fills the viewport, so -100% steps exactly one item ---------- */
+.ticker-track { height: 100%; }
+.ticker-item { flex: none; height: 100%; justify-content: center; }
+.app-desk .desk-b-col-side .ticker-viewport { height: 216px; }
+.app-mobile .mock-hadith.ticker-card .ticker { height: 168px; }
+
+/* ---------- links that wear card clothes ---------- */
+.desk-nav-item, .desk-wird-btn, .mock-wird, .mock-more { text-decoration: none; }
+.desk-nav-item { transition: background 160ms ease, color 160ms ease; }
+.desk-nav-item:hover { background: rgba(255, 255, 255, 0.04); color: rgba(244, 241, 232, 0.8); }
+.desk-nav-item.is-active:hover { background: linear-gradient(90deg, rgba(216, 178, 106, 0.16), rgba(216, 178, 106, 0.04)); }
+.desk-wird-btn { color: #14170e; }
+.mock-wird { color: inherit; }
+.mock-more { color: rgba(244, 241, 232, 0.45); font-size: 11px; }
+
+/* ---------- desktop shell ---------- */
+@media (min-width: 1025px) {
+  .app-mobile { display: none !important; }
+  .app-desk {
+    display: grid; grid-template-columns: 296px minmax(0, 1fr);
+    height: auto; min-height: 100dvh; overflow: visible;
+    position: relative; z-index: 1;
+  }
+  .app-desk .desk-b-side { position: sticky; top: 0; height: 100dvh; overflow-y: auto; }
+  .app-desk .desk-side-ayah { margin-top: 6px; }
+  .app-desk .desk-side-foot { margin-top: auto; }
+  .app-desk .desk-b-main { min-height: 100dvh; padding-bottom: 34px; }
+  .app-desk .desk-b-grid { align-items: start; }
+  .app-desk .desk-b-col-side { position: sticky; top: 34px; }
+}
+
+/* ---------- mobile shell ---------- */
+@media (max-width: 1024px) {
+  .app-desk { display: none !important; }
+  .app-mobile {
+    display: block; position: relative; z-index: 1;
+    width: 100%; height: auto; min-height: 100dvh;
+    border-radius: 0; box-shadow: none; overflow: visible; background: transparent;
+  }
+  .app-mobile .mock-screen { position: relative; inset: auto; min-height: 100dvh; }
+  .app-mobile .mock-island, .app-mobile .mock-home-bar, .app-mobile .mock-status { display: none; }
+  .app-mobile .mock-body {
+    padding: 14px 20px calc(92px + env(safe-area-inset-bottom));
+    overflow: visible;
+  }
+  .app-mobile .mock-body > * { flex: none; }
+  .app-mobile .mock-tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    height: calc(72px + env(safe-area-inset-bottom));
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- placeholder screens (filled in the next stages) ---------- */
+.stub {
+  display: flex; flex-direction: column; gap: 10px; padding: 26px 22px; border-radius: 26px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.stub h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.stub p { margin: 0; font-size: 12.5px; line-height: 1.9; color: rgba(244, 241, 232, 0.5); }
