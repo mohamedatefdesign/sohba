@@ -56,6 +56,9 @@ a { color: inherit; }
 .ticker-track.is-static { animation: none; overflow-y: auto; }
 @keyframes ticker-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 .ticker-card.is-paused .ticker-track { animation-play-state: paused; }
+.ticker-fade-top, .ticker-fade-bottom { height: 44px; }
+.ticker-fade-top { background: linear-gradient(180deg, #1b1f18 0%, rgba(27, 31, 24, 0.88) 42%, rgba(27, 31, 24, 0) 100%); }
+.ticker-fade-bottom { background: linear-gradient(0deg, #1b1f18 0%, rgba(27, 31, 24, 0.88) 42%, rgba(27, 31, 24, 0) 100%); }
 .app-desk .desk-b-col-side .ticker-viewport { height: 216px; }
 .app-mobile .mock-hadith.ticker-card .ticker { height: 168px; }
 
