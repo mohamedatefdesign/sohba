@@ -52,13 +52,16 @@ a { color: inherit; }
 
 /* ---------- ticker: the stream travels bottom to top at a steady speed, no per-item hold ---------- */
 .ticker-track { height: auto; animation: ticker-up linear infinite; }
-.ticker-item { flex: none; height: auto; padding: 13px 0; }
+.ticker-item { flex: none; height: auto; justify-content: flex-start; padding: 11px 0; gap: 6px; }
+.ticker-item .desk-hadith-text { font-size: 14px; line-height: 1.75; }
+.ticker-item .desk-hadith-src { font-size: 10.5px; }
 .ticker-track.is-static { animation: none; overflow-y: auto; }
 @keyframes ticker-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 .ticker-card.is-paused .ticker-track { animation-play-state: paused; }
-.ticker-fade-top, .ticker-fade-bottom { height: 44px; }
-.ticker-fade-top { background: linear-gradient(180deg, #1b1f18 0%, rgba(27, 31, 24, 0.88) 42%, rgba(27, 31, 24, 0) 100%); }
-.ticker-fade-bottom { background: linear-gradient(0deg, #1b1f18 0%, rgba(27, 31, 24, 0.88) 42%, rgba(27, 31, 24, 0) 100%); }
+.ticker-fade-top, .ticker-fade-bottom { height: 30px; }
+.ticker-fade-top { background: linear-gradient(180deg, rgba(27, 31, 24, 0.97) 0%, rgba(27, 31, 24, 0.6) 55%, rgba(27, 31, 24, 0) 100%); }
+.ticker-fade-bottom { background: linear-gradient(0deg, rgba(27, 31, 24, 0.97) 0%, rgba(27, 31, 24, 0.6) 55%, rgba(27, 31, 24, 0) 100%); }
+.app-mobile .mock-hadith.ticker-card .desk-hadith-text { font-size: 13.5px; line-height: 1.75; }
 .app-desk .desk-b-col-side .ticker-viewport { height: 216px; }
 .app-mobile .mock-hadith.ticker-card .ticker { height: 168px; }
 
