@@ -1049,6 +1049,7 @@ p { text-wrap: pretty; }
   border: 1px solid rgba(255, 255, 255, 0.07);
   box-shadow: 0 22px 44px -34px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
+.set-card { align-self: start; }
 .set-card h2 { margin: 0; font-size: 13.5px; font-weight: 600; color: #f6efe0; }
 .set-field { display: flex; flex-direction: column; gap: 8px; }
 .set-label { display: flex; flex-direction: column; gap: 3px; }

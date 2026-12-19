@@ -143,7 +143,6 @@ export default function SettingsClient() {
         <>
           <header className="desk-b-head">
             <div className="desk-b-head-text"><h1>الإعدادات</h1><p>{APP.name} · {APP.tagline}</p></div>
-            <div className="desk-b-head-actions"><Link className="desk-avatar" href="/" aria-label="الرئيسية"><IconMore /></Link></div>
           </header>
           <div className="set-grid">
             <section className="set-card">
