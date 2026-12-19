@@ -102,7 +102,7 @@ function Body() {
                 {notLoaded.length ? ` · لم يُبحث بعد (يُضاف عند فتحه): ${notLoaded.join('، ')}` : ''}
               </p>
               <div className="adhkar-items">
-                {hits.length === 0 ? <p className="adhkar-body">لا حديث فيه هذه الكلمة في المجموعات المفتوحة.</p> : hits.map((h) => (
+                {hits.length === 0 ? <p className="adhkar-body">لا حديث فيه هذه الكلمة في المجموعات المفتوحة.</p> : hits.filter((h) => h.t.trim()).map((h) => (
                   <article className="adhkar-card" key={`${h.slug}-${h.n}`}>
                     <p className="adhkar-body">{h.t}</p>
                     <div className="adhkar-foot">
@@ -134,7 +134,7 @@ function Body() {
             <span><bdi className="mock-num">{ar(open.n)}</bdi> حديثًا</span>
           </div>
           <div className="adhkar-items">
-            {hadiths === null ? <span className="adhkar-body">…</span> : hadiths.map((h) => (
+            {hadiths === null ? <span className="adhkar-body">…</span> : hadiths.filter((h) => h.t.trim()).map((h) => (
               <article className="adhkar-card" key={h.n}>
                 <p className="adhkar-body">{h.t}</p>
                 <div className="adhkar-foot">
@@ -180,7 +180,7 @@ export default function HadithClient() {
           <header className="desk-b-head">
             <div className="desk-b-head-text">
               <h1>الحديث</h1>
-              <p>٩ مجموعات · <bdi className="mock-num">{ar(36472)}</bdi> حديثًا · تُفتح المجموعة عند الطلب</p>
+              <p>٩ مجموعات · <bdi className="mock-num">{ar(36064)}</bdi> حديثًا · تُفتح المجموعة عند الطلب</p>
             </div>
           </header>
           <Body />
@@ -191,7 +191,7 @@ export default function HadithClient() {
           <header className="mock-head">
             <div className="mock-head-text">
               <h1 className="mob-title">الحديث</h1>
-              <p className="mob-sub">٩ مجموعات · <bdi className="mock-num">{ar(36472)}</bdi> حديثًا</p>
+              <p className="mob-sub">٩ مجموعات · <bdi className="mock-num">{ar(36064)}</bdi> حديثًا</p>
             </div>
           </header>
           <Body />
