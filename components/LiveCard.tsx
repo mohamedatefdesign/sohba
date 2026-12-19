@@ -1,11 +1,38 @@
 'use client';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import meta from '@/data/quran-meta.json';
 import { IconPause, IconPlay } from './icons';
 import { useLive } from './live';
+import ReciterPicker from './ReciterPicker';
+import SurahPicker from './SurahPicker';
+
+type Surah = { n: number; name: string; verses: number; meccan: boolean };
+const SURAHS: Surah[] = (meta.chapters as Surah[]).map((c) => ({
+  ...c,
+  name: c.name.replace(/[\u064B-\u0652]/g, '').replace(/\s+/g, ' ').trim(),
+}));
+const POS_KEY = 'sohba.quran.pos';
 
 export default function LiveCard({ variant }: { variant?: 'mobile' }) {
-  const { channels, now, channel, channelId, playing, status, play, toggle } = useLive();
+  const { channels, now, channel, channelId, playing, status, play, toggle, reciter, setReciter, recit, playSurah, pause } = useLive();
   const channelOn = now?.id === channel.id && playing;
+
+  // the surah starts where he left the reader
+  const [surahN, setSurahN] = useState(1);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(POS_KEY);
+      if (raw) {
+        const p = JSON.parse(raw) as { surah?: number };
+        if (p?.surah) setSurahN(p.surah);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const surah = SURAHS.find((s) => s.n === surahN) ?? SURAHS[0];
+  const quranPlaying = recit?.surah === surah.n && playing;
 
   return (
     <article className={`live-card${variant === 'mobile' ? ' mock-live' : ''}`}>
@@ -52,6 +79,33 @@ export default function LiveCard({ variant }: { variant?: 'mobile' }) {
           </button>
         ))}
       </div>
+
+      {variant !== 'mobile' ? (
+        <div className="live-quran">
+          <div className="live-quran-head">
+            <span className="live-quran-label">القرآن</span>
+            <ReciterPicker value={reciter} onChange={setReciter} variant="menu" />
+          </div>
+          <div className="live-quran-row">
+            <SurahPicker surahs={SURAHS} value={surah.n} onPick={setSurahN} />
+            <button
+              type="button"
+              className={`live-quran-play${quranPlaying ? ' is-playing' : ''}`}
+              aria-label={quranPlaying ? 'إيقاف التلاوة' : 'تشغيل التلاوة'}
+              aria-pressed={quranPlaying}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (quranPlaying) pause();
+                else playSurah({ surah: surah.n, surahName: surah.name, total: surah.verses });
+              }}
+            >
+              <IconPlay className="i-play" />
+              <IconPause className="i-pause" />
+            </button>
+          </div>
+        </div>
+      ) : null}
     </article>
   );
 }

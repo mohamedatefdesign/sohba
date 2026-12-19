@@ -53,7 +53,7 @@ a { color: inherit; }
 /* ---------- ticker: the stream travels bottom to top at a steady speed, no per-item hold ---------- */
 .ticker-track { height: auto; animation: ticker-up linear infinite; }
 .ticker-item { flex: none; height: auto; justify-content: flex-start; padding: 11px 0; gap: 6px; }
-.ticker-item .desk-hadith-text { font-size: 14px; line-height: 1.75; }
+.app-desk .desk-b-col-side .ticker-card .ticker-item .desk-hadith-text { font-size: 14px; line-height: 1.8; }
 .ticker-item .desk-hadith-src { font-size: 10.5px; }
 .ticker-track.is-static { animation: none; overflow-y: auto; }
 @keyframes ticker-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
@@ -62,7 +62,7 @@ a { color: inherit; }
 .ticker-fade-top { background: linear-gradient(180deg, rgba(27, 31, 24, 0.97) 0%, rgba(27, 31, 24, 0.6) 55%, rgba(27, 31, 24, 0) 100%); }
 .ticker-fade-bottom { background: linear-gradient(0deg, rgba(27, 31, 24, 0.97) 0%, rgba(27, 31, 24, 0.6) 55%, rgba(27, 31, 24, 0) 100%); }
 .app-mobile .mock-hadith.ticker-card .desk-hadith-text { font-size: 13.5px; line-height: 1.75; }
-.app-desk .desk-b-col-side .ticker-viewport { height: 216px; }
+.app-desk .desk-b-col-side .ticker-viewport { height: 272px; }
 .app-mobile .mock-hadith.ticker-card .ticker { height: 168px; }
 
 /* ---------- links that wear card clothes ---------- */
@@ -1022,3 +1022,21 @@ p { text-wrap: pretty; }
   .had-cols .adhkar-row { padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); }
   .had-cols .adhkar-row span:first-child { display: flex; flex-direction: column; gap: 4px; }
 }
+
+/* ---------- the live card carries a Quran player of its own ---------- */
+.live-quran { position: relative; z-index: 2; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.07); display: flex; flex-direction: column; gap: 9px; }
+.live-quran-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.live-quran-label { font-size: 11px; color: rgba(232, 201, 140, 0.85); }
+.live-quran-row { display: flex; align-items: center; gap: 8px; }
+.live-quran .surah-pick { flex: 1; min-width: 0; }
+.live-quran .surah-trigger { width: 100%; padding: 8px 11px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07); }
+.live-quran .surah-trigger h2 { font-size: 12.5px; font-weight: 600; color: #f4f1e8; margin: 0; }
+.live-quran-play {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: linear-gradient(180deg, #efd9a6, #d8b26a); color: #1b1608; border: 0;
+  box-shadow: 0 10px 20px -12px rgba(216, 178, 106, 0.9);
+}
+.live-quran-play svg { width: 14px; height: 14px; }
+.live-quran-play .i-pause { display: none; }
+.live-quran-play.is-playing .i-pause { display: block; }
+.live-quran-play.is-playing .i-play { display: none; }
