@@ -2,32 +2,35 @@
 import { useEffect, useRef, useState } from 'react';
 import AppShell from './AppShell';
 import { BASE_PATH } from '@/lib/config';
-import { IconFriday, IconMore } from './icons';
+import { IconFriday } from './icons';
 
-type Chapter = { id: number; name: string; n: number };
+type Collection = { slug: string; name: string; hadiths: number; chapters: number; mb: number };
+type Chapter = { id: string; a: number; b: number; n: number; en: string };
 type Hadith = { n: number; t: string };
-type Hit = { n: number; c: string; t: string };
-
-const BOOKS = [
-  { slug: 'bukhari', name: 'صحيح البخاري', chapters: 97, hadiths: 7277 },
-  { slug: 'muslim', name: 'صحيح مسلم', chapters: 57, hadiths: 7459 },
-] as const;
-type Slug = (typeof BOOKS)[number]['slug'];
+type Row = [number, string, string];
 
 const ar = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 const url = (p: string) => `${BASE_PATH}/data/hadith/${p}`;
+const plain = (s: string) => s.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 
-// the two Sahihs, bundled with the app: nothing here waits on a network call
-// to an outside service, and the numbering is the printed numbering of each book
+// every collection is bundled with the app and loaded only when it is opened;
+// the text is the printed text with the printed numbering, never rewritten
 function Body() {
-  const [slug, setSlug] = useState<Slug | null>(null);
+  const [cols, setCols] = useState<Collection[] | null>(null);
+  const [slug, setSlug] = useState<string | null>(null);
   const [chapters, setChapters] = useState<Chapter[] | null>(null);
   const [open, setOpen] = useState<Chapter | null>(null);
   const [hadiths, setHadiths] = useState<Hadith[] | null>(null);
   const [q, setQ] = useState('');
-  const [hits, setHits] = useState<Hit[] | null>(null);
-  const [searching, setSearching] = useState(false);
-  const cache = useRef<Record<string, Hit[]>>({});
+  const [hits, setHits] = useState<{ slug: string; n: number; sid: string; t: string }[] | null>(null);
+  const [searched, setSearched] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const opened = useRef<Set<string>>(new Set());
+  const cache = useRef<Record<string, Row[]>>({});
+
+  useEffect(() => {
+    fetch(url('collections.json')).then((r) => r.json()).then(setCols).catch(() => setCols([]));
+  }, []);
 
   useEffect(() => {
     if (!slug) return;
@@ -51,49 +54,80 @@ function Body() {
     return () => { live = false; };
   }, [slug, open]);
 
-  const runSearch = async (term: string) => {
-    if (!slug) return;
-    const needle = term.trim();
+  const search = async (term: string) => {
+    const needle = plain(term.trim());
     if (needle.length < 3) { setHits(null); return; }
-    setSearching(true);
-    try {
-      let all = cache.current[slug];
-      if (!all) {
-        all = await fetch(url(`${slug}-search.json`)).then((r) => r.json());
-        cache.current[slug] = all;
+    setBusy(true);
+    const list = cols ?? [];
+    const done: string[] = [];
+    const out: { slug: string; n: number; sid: string; t: string }[] = [];
+    for (const c of list) {
+      if (!opened.current.has(c.slug)) continue;
+      if (!cache.current[c.slug]) {
+        cache.current[c.slug] = await fetch(url(`${c.slug}-search.json`)).then((r) => r.json());
       }
-      const plain = (s: string) => s.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '');
-      const n = plain(needle);
-      setHits(all.filter((h) => plain(h.t).includes(n)).slice(0, 40));
-    } finally {
-      setSearching(false);
+      done.push(c.name);
+      for (const [n, sid, t] of cache.current[c.slug]) {
+        if (plain(t).includes(needle)) out.push({ slug: c.slug, n, sid, t });
+        if (out.length >= 60) break;
+      }
+      if (out.length >= 60) break;
     }
+    setSearched(done);
+    setHits(out.slice(0, 60));
+    setBusy(false);
   };
 
-  const book = BOOKS.find((b) => b.slug === slug) ?? null;
+  const col = (cols ?? []).find((c) => c.slug === slug) ?? null;
+  const notLoaded = (cols ?? []).filter((c) => !opened.current.has(c.slug)).map((c) => c.name);
 
   return (
     <div className="adhkar-wrap">
       {!slug ? (
         <>
-          <div className="adhkar-head">
-            <h2>الصحيحان</h2>
-            <span><bdi className="mock-num">{ar(154)}</bdi> بابًا · <bdi className="mock-num">{ar(14736)}</bdi> حديثًا</span>
+          <div className="had-search">
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') void search(q); }}
+              placeholder="ابحث في نص الأحاديث…"
+              aria-label="ابحث في نص الأحاديث"
+            />
+            <button type="button" onClick={() => void search(q)}>{busy ? '…' : 'بحث'}</button>
           </div>
-          <div className="adhkar-index">
-            {BOOKS.map((b) => (
-              <button type="button" className="adhkar-row" key={b.slug} onClick={() => { setSlug(b.slug); setOpen(null); setHits(null); setQ(''); }}>
-                <span>{b.name}</span>
-                <span className="adhkar-row-n"><bdi className="mock-num">{ar(b.hadiths)}</bdi></span>
-              </button>
-            ))}
-          </div>
+          {hits ? (
+            <>
+              <p className="had-note">
+                بحث في: {searched.length ? searched.join('، ') : 'لا شيء بعد'}
+                {notLoaded.length ? ` · لم يُبحث بعد (يُضاف عند فتحه): ${notLoaded.join('، ')}` : ''}
+              </p>
+              <div className="adhkar-items">
+                {hits.length === 0 ? <p className="adhkar-body">لا حديث فيه هذه الكلمة في المجموعات المفتوحة.</p> : hits.map((h) => (
+                  <article className="adhkar-card" key={`${h.slug}-${h.n}`}>
+                    <p className="adhkar-body">{h.t}</p>
+                    <div className="adhkar-foot">
+                      <span className="adhkar-rep">{(cols ?? []).find((c) => c.slug === h.slug)?.name} · <bdi className="mock-num">{ar(h.n)}</bdi></span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="adhkar-index">
+              {(cols ?? []).map((c) => (
+                <button type="button" className="adhkar-row" key={c.slug} onClick={() => { opened.current.add(c.slug); setSlug(c.slug); setOpen(null); setHits(null); setQ(''); }}>
+                  <span>{c.name}</span>
+                  <span className="adhkar-row-n"><bdi className="mock-num">{ar(c.hadiths)}</bdi></span>
+                </button>
+              ))}
+            </div>
+          )}
         </>
       ) : open ? (
         <>
           <button type="button" className="adhkar-back" onClick={() => { setOpen(null); setHadiths(null); }}>› رجوع للأبواب</button>
           <div className="adhkar-head">
-            <h2>{open.name}</h2>
+            <h2>{col?.name} · الكتاب <bdi className="mock-num">{ar(Number(open.id))}</bdi></h2>
             <span><bdi className="mock-num">{ar(open.n)}</bdi> حديثًا</span>
           </div>
           <div className="adhkar-items">
@@ -101,7 +135,7 @@ function Body() {
               <article className="adhkar-card" key={h.n}>
                 <p className="adhkar-body">{h.t}</p>
                 <div className="adhkar-foot">
-                  <span className="adhkar-rep">{book?.name} · <bdi className="mock-num">{ar(h.n)}</bdi></span>
+                  <span className="adhkar-rep">{col?.name} · <bdi className="mock-num">{ar(h.n)}</bdi></span>
                 </div>
               </article>
             ))}
@@ -109,46 +143,26 @@ function Body() {
         </>
       ) : (
         <>
-          <button type="button" className="adhkar-back" onClick={() => { setSlug(null); setChapters(null); setHits(null); setQ(''); }}>› رجوع للصحيحين</button>
+          <button type="button" className="adhkar-back" onClick={() => { setSlug(null); setChapters(null); }}>› رجوع للمجموعات</button>
           <div className="adhkar-head">
-            <h2>{book?.name}</h2>
-            <span><bdi className="mock-num">{ar(book?.chapters ?? 0)}</bdi> بابًا</span>
+            <h2>{col?.name}</h2>
+            <span><bdi className="mock-num">{ar(col?.hadiths ?? 0)}</bdi> حديثًا</span>
           </div>
-          <div className="had-search">
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') void runSearch(q); }}
-              placeholder="ابحث في نص الأحاديث…"
-              aria-label="ابحث في نص الأحاديث"
-            />
-            <button type="button" onClick={() => void runSearch(q)}>{searching ? '…' : 'بحث'}</button>
+          <div className="adhkar-index">
+            {(chapters ?? []).map((c) => (
+              <button type="button" className="adhkar-row" key={c.id} onClick={() => setOpen(c)}>
+                <span>
+                  الكتاب <bdi className="mock-num">{ar(Number(c.id))}</bdi>
+                  <i className="had-range"> · <bdi className="mock-num">{ar(c.a)}</bdi>–<bdi className="mock-num">{ar(c.b)}</bdi></i>
+                </span>
+                <span className="adhkar-row-n"><bdi className="mock-num">{ar(c.n)}</bdi></span>
+              </button>
+            ))}
           </div>
-          {hits ? (
-            <div className="adhkar-items">
-              {hits.length === 0 ? <p className="adhkar-body">لا حديث فيه هذه الكلمة.</p> : hits.map((h) => (
-                <article className="adhkar-card" key={`${h.c}-${h.n}`}>
-                  <p className="adhkar-body">{h.t}</p>
-                  <div className="adhkar-foot">
-                    <span className="adhkar-rep">{h.c} · <bdi className="mock-num">{ar(h.n)}</bdi></span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="adhkar-index">
-              {(chapters ?? []).map((c) => (
-                <button type="button" className="adhkar-row" key={c.id} onClick={() => setOpen(c)}>
-                  <span>{c.name}</span>
-                  <span className="adhkar-row-n"><bdi className="mock-num">{ar(c.n)}</bdi></span>
-                </button>
-              ))}
-            </div>
-          )}
         </>
       )}
       <p className="adhkar-src">
-        النصّ من صحيح البخاري وصحيح مسلم كما في مطبوعاتهما · البيانات مضمّنة داخل التطبيق ولا تُجلب من خدمة خارجية
+        النصّ العربي من مجموعات حديثية مضمّنة داخل التطبيق (fawazahmed0/hadith-api، رخصة Unlicense)، بأرقام كل كتاب كما في أصله، بلا دمج ولا إعادة صياغة
       </p>
     </div>
   );
@@ -163,7 +177,7 @@ export default function HadithClient() {
           <header className="desk-b-head">
             <div className="desk-b-head-text">
               <h1>الحديث</h1>
-              <p>الصحيحان · <bdi className="mock-num">{ar(154)}</bdi> بابًا · <bdi className="mock-num">{ar(14736)}</bdi> حديثًا</p>
+              <p>٩ مجموعات · <bdi className="mock-num">{ar(36472)}</bdi> حديثًا · تُفتح المجموعة عند الطلب</p>
             </div>
           </header>
           <Body />
@@ -174,7 +188,7 @@ export default function HadithClient() {
           <header className="mock-head">
             <div className="mock-head-text">
               <h1 className="mob-title">الحديث</h1>
-              <p className="mob-sub">الصحيحان · <bdi className="mock-num">{ar(14736)}</bdi> حديثًا</p>
+              <p className="mob-sub">٩ مجموعات · <bdi className="mock-num">{ar(36472)}</bdi> حديثًا</p>
             </div>
           </header>
           <Body />
