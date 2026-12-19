@@ -137,7 +137,7 @@ function Reader({
     <>
       <div className="desk-reader-head">
         <SurahPicker surahs={allSurahs} value={surah.n} onPick={onSurahPick} />
-        <span className="desk-reader-meta">{surah.meccan ? 'مكية' : 'مدنية'} · <Count n={surah.verses} forms={FORMS.ayah} /> · الجزء <bdi className="mock-num">{juz}</bdi></span>
+        <span className="desk-reader-meta">{surah.meccan ? 'مكية' : 'مدنية'} · <Count n={surah.verses} forms={FORMS.ayah} /> · الجزء <bdi className="mock-num">{arabicDigits(juz)}</bdi></span>
         <ReciterPicker value={reciter} onChange={setReciter} variant={variant} />
         {recit ? (
           <div className="reader-player" role="group" aria-label="المشغّل">
@@ -273,7 +273,7 @@ function QuranDesk() {
       <header className="desk-b-head">
         <div className="desk-b-head-text">
           <h1>المصحف</h1>
-          <p>سورة {surah.name} · الجزء <bdi className="mock-num">{juzOf(surah.n)}</bdi>{pos && pos.surah === surah.n ? <> · واقف عند الآية <bdi className="mock-num">{pos.ayah}</bdi></> : null}</p>
+          <p>سورة {surah.name} · الجزء <bdi className="mock-num">{arabicDigits(juzOf(surah.n))}</bdi>{pos && pos.surah === surah.n ? <> · واقف عند الآية <bdi className="mock-num">{pos.ayah}</bdi></> : null}</p>
         </div>
       </header>
       <div className="desk-quran-grid">
@@ -375,7 +375,7 @@ function QuranMob() {
       <header className="mock-head">
         <div className="mock-head-text">
           <h1 className="mob-title">المصحف</h1>
-          <p className="mob-sub">سورة {surah.name} · الجزء {juzOf(surah.n)}</p>
+          <p className="mob-sub">سورة {surah.name} · الجزء <bdi className="mock-num">{arabicDigits(juzOf(surah.n))}</bdi></p>
         </div>
         <div className="mock-head-acts">
           {recit?.surah !== surah.n && (
