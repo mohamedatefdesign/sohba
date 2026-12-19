@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Count, FORMS } from './Count';
 
 type Surah = { n: number; name: string; verses: number; meccan: boolean };
 
@@ -131,7 +132,7 @@ export default function SurahPicker({
               >
                 <span className="surah-row-n"><bdi className="mock-num">{ar(s.n)}</bdi></span>
                 <span className="surah-row-name">{s.name}</span>
-                <span className="surah-row-v"><bdi className="mock-num">{ar(s.verses)}</bdi></span>
+                <span className="surah-row-v"><Count n={s.verses} forms={FORMS.ayah} /></span>
               </button>
             ))}
             {list.length === 0 ? <p className="surah-none">مفيش سورة بالاسم ده</p> : null}

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import AppShell from './AppShell';
 import { BASE_PATH } from '@/lib/config';
 import { IconFriday } from './icons';
+import { Count, FORMS } from './Count';
 
 type Collection = { slug: string; name: string; hadiths: number; chapters: number; mb: number };
 type Chapter = { id: string; a: number; b: number; n: number; en: string; ar?: string };
@@ -118,9 +119,9 @@ function Body() {
                 <button type="button" className="adhkar-row" key={c.slug} onClick={() => { opened.current.add(c.slug); setSlug(c.slug); setOpen(null); setHits(null); setQ(''); }}>
                   <span>
                     {c.name}
-                    <i className="had-range"> · <bdi className="mock-num">{ar(c.chapters)}</bdi> بابًا</i>
+                    <i className="had-range"> · <Count n={c.chapters} forms={FORMS.bab} /></i>
                   </span>
-                  <span className="adhkar-row-n"><bdi className="mock-num">{ar(c.hadiths)}</bdi></span>
+                  <span className="adhkar-row-n"><Count n={c.hadiths} forms={FORMS.hadith} /></span>
                 </button>
               ))}
             </div>
@@ -131,7 +132,7 @@ function Body() {
           <button type="button" className="adhkar-back" onClick={() => { setOpen(null); setHadiths(null); }}>› رجوع للأبواب</button>
           <div className="adhkar-head">
             <h2>{open.ar ?? `${col?.name} · الكتاب ${ar(Number(open.id))}`}</h2>
-            <span><bdi className="mock-num">{ar(open.n)}</bdi> حديثًا</span>
+            <span><Count n={open.n} forms={FORMS.hadith} /></span>
           </div>
           <div className="adhkar-items">
             {hadiths === null ? <span className="adhkar-body">…</span> : hadiths.filter((h) => h.t.trim()).map((h) => (
@@ -149,7 +150,7 @@ function Body() {
           <button type="button" className="adhkar-back" onClick={() => { setSlug(null); setChapters(null); }}>› رجوع للمجموعات</button>
           <div className="adhkar-head">
             <h2>{col?.name}</h2>
-            <span><bdi className="mock-num">{ar(col?.hadiths ?? 0)}</bdi> حديثًا</span>
+            <span><Count n={col?.hadiths ?? 0} forms={FORMS.hadith} /></span>
           </div>
           <div className="adhkar-index">
             {(chapters ?? []).map((c) => (
@@ -158,7 +159,7 @@ function Body() {
                   {c.ar ?? <span>الكتاب <bdi className="mock-num">{ar(Number(c.id))}</bdi></span>}
                   <i className="had-range"> · الكتاب <bdi className="mock-num">{ar(Number(c.id))}</bdi></i>
                 </span>
-                <span className="adhkar-row-n"><bdi className="mock-num">{ar(c.n)}</bdi></span>
+                <span className="adhkar-row-n"><Count n={c.n} forms={FORMS.hadith} /></span>
               </button>
             ))}
           </div>

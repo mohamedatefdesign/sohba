@@ -6,6 +6,7 @@ import AppShell from './AppShell';
 import { IconAdhkar, IconMore, IconPlay, IconPause } from './icons';
 import { BASE_PATH } from '@/lib/config';
 import { useLive } from './live';
+import { Count, FORMS } from './Count';
 
 type Item = { text: string; count: number | null; audio?: string };
 // one sound for the whole tab: a dhikr and the Quran never play together
@@ -26,7 +27,7 @@ function Section({ cat, onBack, playing, onPlay }: { cat: Cat; onBack: () => voi
       <button type="button" className="adhkar-back" onClick={onBack}>› رجوع للأقسام</button>
       <div className="adhkar-head">
         <h2>{cat.name}</h2>
-        <span><bdi className="mock-num">{ar(cat.items.length)}</bdi> ذكر</span>
+        <span><Count n={cat.items.length} forms={FORMS.dhikr} /></span>
       </div>
       <div className="adhkar-items">
         {cat.items.map((it, i) => (
@@ -57,13 +58,13 @@ function Index({ onPick }: { onPick: (n: string) => void }) {
     <>
       <div className="adhkar-head adhkar-head-rest">
         <h2>الأبواب</h2>
-        <span><bdi className="mock-num">{ar(CATS.length)}</bdi> بابًا</span>
+        <span><Count n={CATS.length} forms={FORMS.bab} /></span>
       </div>
       <div className="adhkar-index">
         {CATS.map((c) => (
           <button type="button" className="adhkar-row" key={c.name} onClick={() => onPick(c.name)}>
             <span>{c.name}</span>
-            <span className="adhkar-row-n"><bdi className="mock-num">{ar(c.items.length)}</bdi></span>
+            <span className="adhkar-row-n"><Count n={c.items.length} forms={FORMS.dhikr} /></span>
           </button>
         ))}
       </div>

@@ -8,6 +8,7 @@ import { useLive } from './live';
 import ReciterPicker from './ReciterPicker';
 import MushafPageView, { pageOfAyah, pageOfSurah, lastAyahOfPage, firstAyahOfPage, TOTAL_PAGES } from './MushafPage';
 import SurahPicker from './SurahPicker';
+import { Count, FORMS } from './Count';
 
 type Surah = { n: number; name: string; verses: number; meccan: boolean };
 const SURAHS: Surah[] = (meta.chapters as { n: number; name: string; verses: number; meccan: boolean }[]).map((c) => ({
@@ -136,7 +137,7 @@ function Reader({
     <>
       <div className="desk-reader-head">
         <SurahPicker surahs={allSurahs} value={surah.n} onPick={onSurahPick} />
-        <span className="desk-reader-meta">{surah.meccan ? 'مكية' : 'مدنية'} · <bdi className="mock-num">{surah.verses}</bdi> آية · الجزء <bdi className="mock-num">{juz}</bdi></span>
+        <span className="desk-reader-meta">{surah.meccan ? 'مكية' : 'مدنية'} · <Count n={surah.verses} forms={FORMS.ayah} /> · الجزء <bdi className="mock-num">{juz}</bdi></span>
         <ReciterPicker value={reciter} onChange={setReciter} variant={variant} />
         {recit ? (
           <div className="reader-player" role="group" aria-label="المشغّل">
@@ -407,7 +408,7 @@ function QuranMob() {
         <div className="desk-surah-list" style={{ maxHeight: 320 }}>
           {SURAHS.map((s) => (
             <span key={s.n} className={`desk-surah${s.n === current ? ' is-on' : ''}`} onClick={() => { setCurrent(s.n); setPage(pageOfSurah(s.n)); setListOpen(false); }} role="button" tabIndex={0}>
-              {s.name}<span><bdi className="mock-num">{s.verses}</bdi></span>
+              {s.name}<span><Count n={s.verses} forms={FORMS.ayah} /></span>
             </span>
           ))}
         </div>
