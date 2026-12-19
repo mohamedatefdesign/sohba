@@ -1,7 +1,7 @@
 'use client';
 import { APP } from '@/lib/config';
 import { clock, countdown, getDay, hijriLabel, nextPrayer, skyPhase, sunPosition } from '@/lib/prayer';
-import { placeLabel } from '@/lib/place';
+import { getPlace, placeLabel } from '@/lib/place';
 
 const DASH = '—:—';
 
@@ -14,6 +14,20 @@ export default function SkyPrayerCard({ now }: { now: Date | null }) {
   const minute = now ? now.getHours() * 60 + now.getMinutes() : 0;
   const left = next ? (next.tomorrow ? next.at + 1440 - minute : next.at - minute) : 0;
   const nextClock = next ? clock(next.at) : null;
+  // seconds included: the countdown ticks, it does not wait a minute to move
+  const secsLeft = next && now
+    ? Math.max(0, Math.round(next.at * 60 - (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds())) + (next.tomorrow ? 86400 : 0))
+    : 0;
+  const hms = (s: number) => {
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const ss = s % 60;
+    const d = (v: number) => String(v).replace(/\d/g, (x) => '٠١٢٣٤٥٦٧٨٩'[Number(x)]);
+    return `${d(h)}:${d(m).padStart(2, '٠')}:${d(ss).padStart(2, '٠')}`;
+  };
+  const gregorian = now
+    ? now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: getPlace().tz })
+    : null;
   const rise = day ? clock(day.sunrise) : null;
   const set = day ? clock(day.maghrib) : null;
 
@@ -58,11 +72,11 @@ export default function SkyPrayerCard({ now }: { now: Date | null }) {
           </div>
           <div className="mock-count">
             <span className="mock-count-label">باقي</span>
-            <span className="mock-count-num"><bdi className="mock-num">{next ? countdown(left) : DASH}</bdi></span>
+            <span className="mock-count-num"><bdi className="mock-num">{next ? hms(secsLeft) : DASH}</bdi></span>
           </div>
         </div>
         <div className="mock-track" aria-hidden="true"><span style={{ width: `${next ? Math.round(next.progress * 100) : 0}%` }} /></div>
-        <div className="hero-sky-date">{day ? `${hijriLabel(day)} · ${placeLabel()}` : `— · ${placeLabel()}`}</div>
+        <div className="hero-sky-date">{day ? `${hijriLabel(day)} · ${gregorian ?? '—'} · ${placeLabel()}` : `— · ${placeLabel()}`}</div>
       </div>
     </section>
   );

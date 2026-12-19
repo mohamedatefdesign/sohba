@@ -18,8 +18,10 @@ export default function PrayerStrip({ now }: { now: Date | null }) {
   }
   const minute = now!.getHours() * 60 + now!.getMinutes();
   const slots = slotsFor(day);
-  const started = slots.filter((s) => s.at <= minute);
-  const activeKey = started.length ? started[started.length - 1].key : slots[slots.length - 1].key;
+  // the cell that lights up is the next prayer, not the one that just passed:
+  // after العشاء the next one is tomorrow's الفجر, so the strip rolls over midnight
+  const upcoming = slots.find((s) => s.at > minute);
+  const activeKey = upcoming ? upcoming.key : slots[0].key;
 
   return (
     <section className="mock-strip">
