@@ -5,7 +5,7 @@ import { BASE_PATH } from '@/lib/config';
 import { IconFriday } from './icons';
 
 type Collection = { slug: string; name: string; hadiths: number; chapters: number; mb: number };
-type Chapter = { id: string; a: number; b: number; n: number; en: string };
+type Chapter = { id: string; a: number; b: number; n: number; en: string; ar?: string };
 type Hadith = { n: number; t: string };
 type Row = [number, string, string];
 
@@ -113,10 +113,13 @@ function Body() {
               </div>
             </>
           ) : (
-            <div className="adhkar-index">
+            <div className="adhkar-index had-cols">
               {(cols ?? []).map((c) => (
                 <button type="button" className="adhkar-row" key={c.slug} onClick={() => { opened.current.add(c.slug); setSlug(c.slug); setOpen(null); setHits(null); setQ(''); }}>
-                  <span>{c.name}</span>
+                  <span>
+                    {c.name}
+                    <i className="had-range"> · <bdi className="mock-num">{ar(c.chapters)}</bdi> بابًا · <bdi className="mock-num">{ar(Math.round(c.mb * 10) / 10)}</bdi> ميغا</i>
+                  </span>
                   <span className="adhkar-row-n"><bdi className="mock-num">{ar(c.hadiths)}</bdi></span>
                 </button>
               ))}
@@ -127,7 +130,7 @@ function Body() {
         <>
           <button type="button" className="adhkar-back" onClick={() => { setOpen(null); setHadiths(null); }}>› رجوع للأبواب</button>
           <div className="adhkar-head">
-            <h2>{col?.name} · الكتاب <bdi className="mock-num">{ar(Number(open.id))}</bdi></h2>
+            <h2>{open.ar ?? `${col?.name} · الكتاب ${ar(Number(open.id))}`}</h2>
             <span><bdi className="mock-num">{ar(open.n)}</bdi> حديثًا</span>
           </div>
           <div className="adhkar-items">
@@ -152,8 +155,8 @@ function Body() {
             {(chapters ?? []).map((c) => (
               <button type="button" className="adhkar-row" key={c.id} onClick={() => setOpen(c)}>
                 <span>
-                  الكتاب <bdi className="mock-num">{ar(Number(c.id))}</bdi>
-                  <i className="had-range"> · <bdi className="mock-num">{ar(c.a)}</bdi>–<bdi className="mock-num">{ar(c.b)}</bdi></i>
+                  {c.ar ?? <span>الكتاب <bdi className="mock-num">{ar(Number(c.id))}</bdi></span>}
+                  <i className="had-range"> · الكتاب <bdi className="mock-num">{ar(Number(c.id))}</bdi> · <bdi className="mock-num">{ar(c.a)}</bdi>–<bdi className="mock-num">{ar(c.b)}</bdi></i>
                 </span>
                 <span className="adhkar-row-n"><bdi className="mock-num">{ar(c.n)}</bdi></span>
               </button>
