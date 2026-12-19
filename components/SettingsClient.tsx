@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { APP } from '@/lib/config';
 import { CITIES, usePlace, setPlace } from '@/lib/place';
-import { METHOD_OPTIONS, useMethodId, setMethodId, useName, setName } from '@/lib/prefs';
+import { FONT_OPTIONS, METHOD_OPTIONS, useFontId, setFontId, useMethodId, setMethodId, useName, setName } from '@/lib/prefs';
 import { ADHAN_VOICES, getAdhanPrefs, setAdhanPrefs, type AdhanPrefs } from '@/lib/adhan';
 import { RECITERS, useLive } from './live';
 import AppShell from './AppShell';
@@ -115,6 +115,30 @@ function AdhanField() {
   );
 }
 
+function FontField() {
+  const id = useFontId();
+  return (
+    <div className="set-field">
+      <span className="set-label"><b>الخط</b><i>للي بيجد الخط الحالي صعب في القراءة</i></span>
+      <div className="set-fonts">
+        {FONT_OPTIONS.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            className={`set-font${id === o.id ? ' is-on' : ''}${o.id === 'amiri' ? ' is-amiri' : ''}`}
+            aria-pressed={id === o.id}
+            onClick={() => setFontId(o.id)}
+          >
+            <b>{o.label}</b>
+            <i>{o.note}</i>
+            <span className="set-font-demo">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ · ٢٤ ذكرًا</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Fields() {
   return (
     <>
@@ -123,6 +147,7 @@ function Fields() {
       <MethodField />
       <ReciterField />
       <AdhanField />
+      <FontField />
     </>
   );
 }
@@ -159,6 +184,10 @@ export default function SettingsClient() {
               <h2>القرآن والأذان</h2>
               <ReciterField />
               <AdhanField />
+            </section>
+            <section className="set-card">
+              <h2>الخط</h2>
+              <FontField />
             </section>
             <section className="set-card">
               <h2>عن التطبيق</h2>

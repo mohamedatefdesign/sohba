@@ -18,7 +18,7 @@ body { background: var(--ds-page); }
 .mock-frame {
   position: relative; width: 390px; height: 844px; border-radius: 44px; overflow: hidden;
   background: #0e110b; color: #f4f1e8;
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.5);
 }
@@ -306,7 +306,7 @@ body { background: var(--ds-page); }
 .desk-frame {
   position: relative; width: 100%; height: 100%; overflow: hidden;
   background: #0b0e08; color: #f4f1e8;
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 .desk-frame *, .desk-frame *::before, .desk-frame *::after { box-sizing: border-box; }
@@ -502,11 +502,11 @@ body { background: var(--ds-page); }
 
 /* ---------- Arabic type for the page itself ---------- */
 .file-title {
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif;
   font-size: 30px; font-weight: 600; line-height: 1.45; letter-spacing: 0;
 }
 .file-fact, .file-intro, .file-group-heading, .file-closing, .mock-caption {
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif;
 }
 .file-fact { font-size: 13px; }
 .file-intro { font-size: 15px; line-height: 1.95; }

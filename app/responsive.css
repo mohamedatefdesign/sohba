@@ -67,7 +67,7 @@
   text-align: justify; padding: 5px 0; }
 .mob-ayah-num { display: inline-grid; place-items: center; min-width: 21px; height: 21px; margin: 0 5px;
   border-radius: 50%; border: 1px solid rgba(216, 178, 106, 0.45); color: rgba(232, 201, 140, 0.95);
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 10px; vertical-align: 3px; }
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif; font-size: 10px; vertical-align: 3px; }
 .mob-cut { display: flex; align-items: center; gap: 8px; margin: 12px 0; font-size: 10.5px; color: rgba(232, 201, 140, 0.85); }
 .mob-cut::before, .mob-cut::after { content: ''; flex: 1; height: 1px;
   background: linear-gradient(90deg, rgba(216, 178, 106, 0), rgba(216, 178, 106, 0.45)); }

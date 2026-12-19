@@ -86,6 +86,9 @@ type LiveApi = {
   collapse: () => void;
   expand: () => void;
   stop: () => void;
+  /** a whole surah that reached its end, waiting for the countdown on the dashboard */
+  surahEnd: Recitation | null;
+  clearSurahEnd: () => void;
   /** the home dashboard shows the player inside its own card, so no floating one */
   inlinePlayer: boolean;
   setInlinePlayer: (v: boolean) => void;
@@ -120,6 +123,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<Status>('idle');
   const [collapsed, setCollapsed] = useState(false);
   const [inlinePlayer, setInlinePlayer] = useState(false);
+  const [surahEnd, setSurahEnd] = useState<Recitation | null>(null);
   const [wide, setWide] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1025px)');
@@ -491,6 +495,16 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         setPageStop(r);
         return;
       }
+      // a whole surah played as one file: it ends there, and the dashboard
+      // offers the next surah on a countdown instead of starting it unasked
+      if (r.mode === 'surah' && r.ayah === 0) {
+        wantPlay.current = false;
+        setStatus('idle');
+        setNow(null);
+        setRecit(null);
+        setSurahEnd(r);
+        return;
+      }
       // a single tapped ayah ends there: it does not walk on by itself
       if (r.mode !== 'surah' || r.ayah >= r.total) {
         wantPlay.current = false;
@@ -625,7 +639,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ inlinePlayer, setInlinePlayer, channels: CHANNELS, now, channel, channelId, playing, status, collapsed, recit, reciter, setReciter, rate, rateUp: () => stepRate(1), rateDown: () => stepRate(-1), playAyah, playPage, setEndGate, pageStop, clearPageStop, playSurah, play, playRadio, toggle, togglePlay, pause, collapse, expand, stop, adhanOn, adhanName, adhanLoading, playAdhan, stopAdhan, unlockAdhan }}
+      value={{ surahEnd, clearSurahEnd: () => setSurahEnd(null), inlinePlayer, setInlinePlayer, channels: CHANNELS, now, channel, channelId, playing, status, collapsed, recit, reciter, setReciter, rate, rateUp: () => stepRate(1), rateDown: () => stepRate(-1), playAyah, playPage, setEndGate, pageStop, clearPageStop, playSurah, play, playRadio, toggle, togglePlay, pause, collapse, expand, stop, adhanOn, adhanName, adhanLoading, playAdhan, stopAdhan, unlockAdhan }}
     >
       {inline ? null : <div
         ref={boxRef}

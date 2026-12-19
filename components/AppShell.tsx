@@ -9,7 +9,7 @@ import {
   IconAdhkar, IconClock, IconFriday, IconHome, IconMoon, IconMore, IconQuran, IconRadio, IconRamadan, IconWird, IconWirdTab,
 } from './icons';
 import { loadPlace, usePlace } from '@/lib/place';
-import { loadPrefs, useMethodId, useName } from '@/lib/prefs';
+import { loadPrefs, useFontId, useMethodId } from '@/lib/prefs';
 import { IconSettings } from './icons';
 import { PlaceBar } from './PlaceBar';
 
@@ -59,11 +59,15 @@ export default function AppShell({
   const pathname = usePathname();
   const place = usePlace();
   const methodId = useMethodId();
+  const fontId = useFontId();
   useEffect(() => {
     loadPlace();
     loadPrefs();
   }, []);
-  const placeKey = `${place.id}:${place.lat},${place.lon}:${methodId}`;
+  useEffect(() => {
+    document.body.classList.toggle('font-amiri', fontId === 'amiri');
+  }, [fontId]);
+  const placeKey = `${place.id}:${place.lat},${place.lon}:${methodId}:${fontId}`;
   return (
     <NowProvider>
         <div className="app-atmo" aria-hidden="true" />

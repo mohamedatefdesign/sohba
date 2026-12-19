@@ -15,7 +15,7 @@ const SURAHS: Surah[] = (meta.chapters as Surah[]).map((c) => ({
 const POS_KEY = 'sohba.quran.pos';
 
 export default function LiveCard({ variant }: { variant?: 'mobile' }) {
-  const { channels, now, channel, channelId, playing, status, play, toggle, reciter, setReciter, recit, playSurah, pause, stop, setInlinePlayer } = useLive();
+  const { channels, now, channel, channelId, playing, status, play, toggle, reciter, setReciter, recit, playSurah, pause, stop, setInlinePlayer, surahEnd, clearSurahEnd } = useLive();
   const channelOn = now?.id === channel.id && playing;
 
   // the surah starts where he left the reader
@@ -33,6 +33,25 @@ export default function LiveCard({ variant }: { variant?: 'mobile' }) {
   }, []);
   const surah = SURAHS.find((s) => s.n === surahN) ?? SURAHS[0];
   const quranPlaying = recit?.surah === surah.n && playing;
+
+  // the surah that just finished: five seconds, then the next one, unless he stops it
+  const [left, setLeft] = useState(5);
+  useEffect(() => {
+    if (!surahEnd) return;
+    setLeft(5);
+    const tick = setInterval(() => setLeft((n) => n - 1), 1000);
+    return () => clearInterval(tick);
+  }, [surahEnd]);
+  useEffect(() => {
+    if (!surahEnd || left > 0) return;
+    const nextN = surahEnd.surah >= 114 ? 1 : surahEnd.surah + 1;
+    const nxt = SURAHS.find((s) => s.n === nextN);
+    clearSurahEnd();
+    if (nxt) {
+      setSurahN(nxt.n);
+      playSurah({ surah: nxt.n, surahName: nxt.name, total: nxt.verses });
+    }
+  }, [left, surahEnd, clearSurahEnd, playSurah]);
 
   // on the desktop dashboard the player lives inside this card, so the shell
   // hides its floating window here
@@ -89,26 +108,33 @@ export default function LiveCard({ variant }: { variant?: 'mobile' }) {
         ))}
       </div>
 
-      {variant !== 'mobile' && now ? (
-        <div className="live-inline">
-          <button
-            className={`live-inline-play${playing ? ' is-playing' : ''}${status === 'loading' ? ' is-loading' : ''}`}
-            type="button"
-            aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}
-            aria-pressed={playing}
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (playing) pause(); else play(channelId); }}
-          >
-            <IconPlay className="i-play" /><IconPause className="i-pause" />
-          </button>
-          <span className="live-inline-text">
-            <b>{now.name}</b>
-            <i>{status === 'error' ? 'تعذّر التشغيل' : now.sub}</i>
-          </span>
+      <div className={`live-inline${now ? ' is-on' : ''}`}>
+        <button
+          className={`live-inline-play${playing ? ' is-playing' : ''}${status === 'loading' ? ' is-loading' : ''}`}
+          type="button"
+          aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}
+          aria-pressed={playing}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (playing) pause(); else play(channelId); }}
+        >
+          <IconPlay className="i-play" /><IconPause className="i-pause" />
+        </button>
+        <span className="live-inline-text">
+          <b>{(now ?? channel).name}</b>
+          <i>{status === 'error' ? 'تعذّر التشغيل' : (now ?? channel).sub}</i>
+        </span>
+        {now ? (
           <button className="live-inline-x" type="button" aria-label="إغلاق البث" onClick={(e) => { e.preventDefault(); e.stopPropagation(); stop(); }}>✕</button>
+        ) : null}
+      </div>
+
+      {surahEnd ? (
+        <div className="live-count">
+          <span>السورة التالية بعد <bdi className="mock-num">{'٠١٢٣٤٥٦٧٨٩'[Math.max(0, left)]}</bdi> ثوانٍ</span>
+          <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); clearSurahEnd(); }}>إيقاف العدّ</button>
         </div>
       ) : null}
 
-      {variant !== 'mobile' ? (
+      {(
         <div className="live-quran">
           <div className="live-quran-head">
             <span className="live-quran-label">القرآن</span>
@@ -133,7 +159,7 @@ export default function LiveCard({ variant }: { variant?: 'mobile' }) {
             </button>
           </div>
         </div>
-      ) : null}
+      )}
     </article>
   );
 }

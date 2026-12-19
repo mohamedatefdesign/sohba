@@ -10,7 +10,7 @@
 html, body { height: auto; overflow-x: clip; overflow-y: visible; }
 body {
   margin: 0; background: #0b0e08; color: #f4f1e8;
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 * { -webkit-tap-highlight-color: transparent; }
@@ -238,7 +238,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
   padding: 12px 14px;
   background: #0a0d07;
   border-bottom: 1px solid rgba(216, 178, 106, 0.18);
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; color: #f4f1e8;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif; color: #f4f1e8;
 }
 .live-overlay.is-open { display: flex; }
 .live-overlay > * { width: 100%; max-width: 760px; margin-inline: auto; }
@@ -288,7 +288,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
   position: relative; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
   margin: 0 auto; padding: 12px 16px; max-width: 1100px;
   background: rgba(216, 178, 106, 0.09); border-bottom: 1px solid rgba(216, 178, 106, 0.22);
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; color: #f4f1e8;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif; color: #f4f1e8;
 }
 .place-bar-text { display: flex; flex-direction: column; gap: 2px; min-width: 200px; flex: 1; }
 .place-bar-text b { font-size: 13.5px; font-weight: 600; }
@@ -313,7 +313,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 .place-mini {
   position: relative; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   margin: 0 auto; padding: 6px 16px; max-width: 1100px;
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 11.5px;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif; font-size: 11.5px;
   color: rgba(244, 241, 232, 0.55); border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 .place-mini b { color: #f0dcb4; font-weight: 600; }
@@ -420,7 +420,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
   border: 1px solid rgba(216, 178, 106, 0.28);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(14px);
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; color: #f4f1e8;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif; color: #f4f1e8;
 }
 .mini-play {
   flex: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
@@ -699,7 +699,7 @@ body.has-player .player-page {
   padding: 16px; border-radius: 18px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(216, 178, 106, 0.22);
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif;
 }
 .adhan-card.is-mob { margin: 14px 0 0; padding: 14px; }
 .adhan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -746,7 +746,7 @@ body.has-player .player-page {
   border-radius: 16px; color: #f4f1e8;
   background: rgba(16, 20, 12, 0.97); border: 1px solid rgba(216, 178, 106, 0.4);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif;
 }
 .adhan-banner-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .adhan-banner-text b { font-size: 13.5px; font-weight: 600; }
@@ -1100,3 +1100,25 @@ p { text-wrap: pretty; }
 .live-inline-text b { font-size: 12px; font-weight: 600; color: #f6e6c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-inline-text i { font-style: normal; font-size: 10.5px; color: rgba(244, 241, 232, 0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-inline-x { flex: none; background: none; border: 0; color: rgba(244, 241, 232, 0.45); font-size: 12px; cursor: pointer; padding: 4px; }
+
+/* the font the reader picks for the interface */
+body.font-amiri { --ui-font: 'Amiri', 'IBM Plex Sans Arabic', serif; }
+.app-mobile .live-inline { display: none; }
+.live-inline.is-on { background: rgba(216, 178, 106, 0.12); border-color: rgba(216, 178, 106, 0.26); }
+.live-inline { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.07); }
+.live-count {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px;
+  padding: 8px 11px; border-radius: 12px; font-size: 11.5px; color: #f6e6c4;
+  background: rgba(216, 178, 106, 0.16); border: 1px solid rgba(216, 178, 106, 0.3);
+}
+.live-count button { background: none; border: 0; color: rgba(244, 241, 232, 0.7); font-family: inherit; font-size: 11px; cursor: pointer; }
+.set-fonts { display: flex; flex-direction: column; gap: 8px; }
+.set-font {
+  text-align: start; display: flex; flex-direction: column; gap: 4px; padding: 11px 13px; border-radius: 14px; cursor: pointer;
+  font-family: inherit; color: #f4f1e8; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.set-font.is-on { background: rgba(216, 178, 106, 0.16); border-color: rgba(216, 178, 106, 0.4); }
+.set-font b { font-size: 12.5px; font-weight: 600; }
+.set-font i { font-style: normal; font-size: 10.5px; color: rgba(244, 241, 232, 0.45); }
+.set-font-demo { font-size: 13px; color: rgba(246, 240, 228, 0.85); }
+.set-font.is-amiri .set-font-demo, .set-font.is-amiri b { font-family: 'Amiri', serif; }

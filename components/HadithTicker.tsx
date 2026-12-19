@@ -37,6 +37,11 @@ export default function HadithTicker({ items, variant }: { items: TickerItem[]; 
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
+      onClick={(e) => {
+        // a phone has no hover: a tap stops it where it is, another tap carries on
+        if ((e.target as HTMLElement).closest('a')) return;
+        setPaused((p) => !p);
+      }}
     >
       <div className={variant === 'desk' ? 'desk-hadith-head' : 'mock-hadith-head'}>{head}</div>
       <div className="ticker">
