@@ -291,7 +291,7 @@ export default function MushafPageView({
         )}
         <div className="pg-bar">
           <button type="button" className="pg-nav" onClick={() => onPage(Math.max(1, page - 1))} disabled={page <= 1} aria-label="الصفحة السابقة">
-            ›
+            ‹
           </button>
           <span className="pg-count">
             صفحة <bdi className="mock-num">{arabicDigits(page)}</bdi> من <bdi className="mock-num">٦٠٤</bdi>
@@ -303,7 +303,7 @@ export default function MushafPageView({
             disabled={page >= TOTAL_PAGES}
             aria-label="الصفحة التالية"
           >
-            ‹
+            ›
           </button>
         </div>
         <p className="pg-credit">
