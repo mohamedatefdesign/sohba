@@ -1,0 +1,190 @@
+'use client';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { APP } from '@/lib/config';
+import { CITIES, usePlace, setPlace } from '@/lib/place';
+import { METHOD_OPTIONS, useMethodId, setMethodId, useName, setName } from '@/lib/prefs';
+import { ADHAN_VOICES, getAdhanPrefs, setAdhanPrefs, type AdhanPrefs } from '@/lib/adhan';
+import { RECITERS, useLive } from './live';
+import AppShell from './AppShell';
+import { IconMore } from './icons';
+
+function Avatar({ size }: { size: number }) {
+  const name = useName();
+  const letter = name.trim() ? name.trim()[0] : 'م';
+  return <span className="set-avatar" style={{ width: size, height: size, fontSize: size * 0.42 }} aria-hidden="true">{letter}</span>;
+}
+
+function NameField() {
+  const name = useName();
+  const [v, setV] = useState('');
+  useEffect(() => setV(name), [name]);
+  return (
+    <div className="set-field">
+      <label className="set-label" htmlFor="set-name"><b>الاسم</b><i>تظهر به التحية وعلى دائرة الحساب، ويُحفظ على جهازك فقط</i></label>
+      <div className="set-name-row">
+        <Avatar size={38} />
+        <input
+          id="set-name"
+          className="set-input"
+          value={v}
+          onChange={(e) => { setV(e.target.value); setName(e.target.value); }}
+          placeholder="اكتب اسمك"
+          maxLength={40}
+          autoComplete="off"
+        />
+      </div>
+    </div>
+  );
+}
+
+function CityField() {
+  const place = usePlace();
+  const known = CITIES.some((c) => c.id === place.id);
+  return (
+    <div className="set-field">
+      <label className="set-label" htmlFor="set-city"><b>المدينة</b><i>مواقيت الصلاة تُحسب لها على الجهاز</i></label>
+      <select
+        id="set-city"
+        className="set-select"
+        value={known ? place.id : 'current'}
+        onChange={(e) => {
+          const c = CITIES.find((x) => x.id === e.target.value);
+          if (c) setPlace({ ...c, source: 'manual' });
+        }}
+      >
+        {known ? null : <option value="current">{place.label}</option>}
+        {CITIES.map((c) => (
+          <option key={c.id} value={c.id}>{c.label}</option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+function MethodField() {
+  const id = useMethodId();
+  return (
+    <div className="set-field">
+      <label className="set-label" htmlFor="set-method"><b>طريقة الحساب</b><i>«تلقائي» يختار طريقة المدينة، والمواقيت تُحسب على جهازك</i></label>
+      <select id="set-method" className="set-select" value={id} onChange={(e) => setMethodId(e.target.value as typeof id)}>
+        {METHOD_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+      </select>
+    </div>
+  );
+}
+
+function ReciterField() {
+  const { reciter, setReciter } = useLive();
+  return (
+    <div className="set-field">
+      <label className="set-label" htmlFor="set-reciter"><b>المقرئ الافتراضي</b><i>يُفتح به القارئ والتلاوة في الداخل</i></label>
+      <select id="set-reciter" className="set-select" value={reciter} onChange={(e) => setReciter(e.target.value)}>
+        {RECITERS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+      </select>
+    </div>
+  );
+}
+
+function AdhanField() {
+  const [prefs, setPrefs] = useState<AdhanPrefs | null>(null);
+  useEffect(() => setPrefs(getAdhanPrefs()), []);
+  if (!prefs) return null;
+  const patch = (p: Partial<AdhanPrefs>) => setPrefs(setAdhanPrefs(p));
+  return (
+    <div className="set-field">
+      <span className="set-label"><b>تنبيه الأذان</b><i>يُشغَّل على الجهاز عند دخول الوقت</i></span>
+      <div className="set-inline">
+        <button
+          type="button"
+          className={`set-toggle${prefs.on ? ' is-on' : ''}`}
+          aria-pressed={prefs.on}
+          onClick={() => patch({ on: !prefs.on })}
+        >
+          <span className="set-toggle-dot" aria-hidden="true" />
+          {prefs.on ? 'مُشغَّل' : 'مُوقَف'}
+        </button>
+        <select className="set-select set-select-sm" value={prefs.voice} onChange={(e) => patch({ voice: e.target.value })} aria-label="صوت المؤذن">
+          {ADHAN_VOICES.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+        </select>
+        <select className="set-select set-select-sm" value={prefs.offset} onChange={(e) => patch({ offset: Number(e.target.value) })} aria-label="التنبيه قبل الأذان">
+          {[0, 5, 10, 15].map((m) => <option key={m} value={m}>{m === 0 ? 'بلا تنبيه مسبق' : `قبل الأذان بـ ${m} دقائق`}</option>)}
+        </select>
+      </div>
+    </div>
+  );
+}
+
+function Fields() {
+  return (
+    <>
+      <NameField />
+      <CityField />
+      <MethodField />
+      <ReciterField />
+      <AdhanField />
+    </>
+  );
+}
+
+function Note() {
+  return (
+    <p className="set-note">
+      كل ما في هذه الصفحة محفوظ على جهازك وحده — لا حساب ولا سيرفر. مسح بيانات المتصفح يمسحه.
+    </p>
+  );
+}
+
+export default function SettingsClient() {
+  return (
+    <AppShell
+      active="/settings"
+      desktop={
+        <>
+          <header className="desk-b-head">
+            <div className="desk-b-head-text"><h1>الإعدادات</h1><p>{APP.name} · {APP.tagline}</p></div>
+            <div className="desk-b-head-actions"><Link className="desk-avatar" href="/" aria-label="الرئيسية"><IconMore /></Link></div>
+          </header>
+          <div className="set-grid">
+            <section className="set-card">
+              <h2>حسابك</h2>
+              <NameField />
+              <Note />
+            </section>
+            <section className="set-card">
+              <h2>المواقيت</h2>
+              <CityField />
+              <MethodField />
+            </section>
+            <section className="set-card">
+              <h2>القرآن والأذان</h2>
+              <ReciterField />
+              <AdhanField />
+            </section>
+            <section className="set-card">
+              <h2>عن التطبيق</h2>
+              <p className="set-about">
+                مواقيت الصلاة تُحسب على جهازك · المصحف بالرسم العثماني · الأذكار من حصن المسلم · الحديث من مجموعات مضمّنة · البث من mp3quran وmisrquran.
+              </p>
+            </section>
+          </div>
+        </>
+      }
+      mobile={
+        <>
+          <header className="mock-head">
+            <div className="mock-head-text">
+              <h1 className="mob-title">الإعدادات</h1>
+              <p className="mock-hijri">{APP.name} · {APP.tagline}</p>
+            </div>
+            <Link className="mock-icon-btn" href="/" aria-label="الرئيسية"><IconMore /></Link>
+          </header>
+          <div className="set-mob">
+            <Fields />
+            <Note />
+          </div>
+        </>
+      }
+    />
+  );
+}

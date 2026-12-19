@@ -13,6 +13,7 @@ import PrayerStrip from './PrayerStrip';
 import SkyPrayerCard from './SkyPrayerCard';
 import WirdCard from './WirdCard';
 import { placeLabel } from '@/lib/place';
+import { useName } from '@/lib/prefs';
 
 const HADITHS: TickerItem[] = (hadithData.hadiths as { number: number; text: string; source: string }[]).map((h) => ({
   id: `h${h.number}`,
@@ -30,17 +31,23 @@ const DHIKR: TickerItem[] = (MORNING?.items ?? [])
 // one stream: a hadith, then a dhikr, then a hadith…
 const TICKER: TickerItem[] = HADITHS.flatMap((h, i) => (DHIKR[i] ? [h, DHIKR[i]] : [h]));
 
+function greetingFor(now: Date | null, name: string) {
+  const base = now ? greeting(now) : 'أهلاً';
+  return name ? `${base} يا ${name}` : base;
+}
+
 function HomeDesk() {
   const now = useNow();
+  const name = useName();
   return (
     <>
       <header className="desk-b-head">
         <div className="desk-b-head-text">
-          <h1>{now ? `${greeting(now)}، ${APP.userName}` : `أهلاً، ${APP.userName}`}</h1>
+          <h1>{greetingFor(now, name)}</h1>
           <p>{placeLabel()}</p>
         </div>
         <div className="desk-b-head-actions">
-          <Link className="desk-avatar" href="/more" aria-label="المزيد">م</Link>
+          <Link className="desk-avatar" href="/settings" aria-label="الإعدادات">{name.trim() ? name.trim()[0] : 'م'}</Link>
         </div>
       </header>
 
@@ -61,15 +68,16 @@ function HomeDesk() {
 
 function HomeMobile() {
   const now = useNow();
+  const name = useName();
   return (
     <>
       <header className="mock-head">
         <div className="mock-head-text">
           <p className="masthead"><span className="brand-name">{APP.name}</span><span className="brand-tag">{APP.tagline}</span></p>
-          <h1 className="mock-greet">{now ? `${greeting(now)}، ${APP.userName}` : `أهلاً، ${APP.userName}`}</h1>
+          <h1 className="mock-greet">{greetingFor(now, name)}</h1>
           <p className="mock-hijri">{placeLabel()}</p>
         </div>
-        <Link className="mock-icon-btn" href="/more" aria-label="المزيد"><IconMore /></Link>
+        <Link className="mock-avatar" href="/settings" aria-label="الإعدادات">{name.trim() ? name.trim()[0] : 'م'}</Link>
       </header>
 
       <SkyPrayerCard now={now} />

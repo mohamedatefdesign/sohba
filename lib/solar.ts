@@ -4,6 +4,8 @@
    Method: Egyptian General Authority of Survey (Fajr 19.5°, Isha 17.5°),
    the method the app has always shown, Asr on the Shafi'i shadow factor. */
 
+import { getMethodId } from './prefs';
+
 export type Method = { fajr: number; isha: number; asrFactor: number; maghribMinutes: number };
 
 export const EGYPTIAN: Method = { fajr: 19.5, isha: 17.5, asrFactor: 1, maghribMinutes: 0 };
@@ -14,12 +16,30 @@ export const KARACHI: Method = { fajr: 18, isha: 18, asrFactor: 1, maghribMinute
 
 /** The name of the convention, for the line under the times. */
 export function methodLabel(tz: string): string {
-  const m = methodFor(tz);
+  const m = methodById(getMethodId(), tz);
   if (m === UMM_AL_QURA) return 'أم القرى';
   if (m === EGYPTIAN) return 'الهيئة المصرية العامة للمساحة';
   if (m === KARACHI) return 'جامعة العلوم الإسلامية بكراتشي';
   if (m === ISNA) return 'الجمعية الإسلامية لأمريكا الشمالية';
   return 'رابطة العالم الإسلامي';
+}
+
+/** The convention actually used: the person's choice, or the one its city implies. */
+export function methodById(id: string, tz: string): Method {
+  switch (id) {
+    case 'egypt':
+      return EGYPTIAN;
+    case 'umm':
+      return UMM_AL_QURA;
+    case 'mwl':
+      return MWL;
+    case 'isna':
+      return ISNA;
+    case 'karachi':
+      return KARACHI;
+    default:
+      return methodFor(tz);
+  }
 }
 
 /** The convention each place is normally calculated with, chosen from its time zone. */

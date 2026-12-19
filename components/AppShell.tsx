@@ -9,6 +9,8 @@ import {
   IconAdhkar, IconClock, IconFriday, IconHome, IconMoon, IconMore, IconQuran, IconRadio, IconRamadan, IconWird, IconWirdTab,
 } from './icons';
 import { loadPlace, usePlace } from '@/lib/place';
+import { loadPrefs, useMethodId, useName } from '@/lib/prefs';
+import { IconSettings } from './icons';
 import { PlaceBar } from './PlaceBar';
 
 const NAV = [
@@ -22,7 +24,7 @@ const NAV = [
   { href: '/friday', label: 'الجمعة', Icon: IconFriday },
   { href: '/ramadan', label: 'رمضان', Icon: IconRamadan },
   { href: '/radio', label: 'البث الحي', Icon: IconRadio },
-  { href: '/more', label: 'المزيد', Icon: IconMore },
+  { href: '/settings', label: 'الإعدادات', Icon: IconSettings },
 ];
 
 const TABS = [
@@ -56,10 +58,12 @@ export default function AppShell({
 }) {
   const pathname = usePathname();
   const place = usePlace();
+  const methodId = useMethodId();
   useEffect(() => {
     loadPlace();
+    loadPrefs();
   }, []);
-  const placeKey = `${place.id}:${place.lat},${place.lon}`;
+  const placeKey = `${place.id}:${place.lat},${place.lon}:${methodId}`;
   return (
     <NowProvider>
         <div className="app-atmo" aria-hidden="true" />

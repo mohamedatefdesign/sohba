@@ -1,5 +1,6 @@
 import { getPlace } from './place';
-import { hijri, methodFor, offsetHoursFor, prayerTimes } from './solar';
+import { hijri, methodById, offsetHoursFor, prayerTimes } from './solar';
+import { getMethodId } from './prefs';
 
 export type Day = {
   key: string;
@@ -33,7 +34,7 @@ export function getDay(d: Date): Day | null {
   const place = getPlace();
   const key = dateKey(d);
   const offset = offsetHoursFor(place.tz, d);
-  const t = prayerTimes(d, place.lat, place.lon, offset, methodFor(place.tz));
+  const t = prayerTimes(d, place.lat, place.lon, offset, methodById(getMethodId(), place.tz));
   const h = hijri(d, place.tz);
   let weekday = '';
   try {
