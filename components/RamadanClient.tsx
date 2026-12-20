@@ -158,9 +158,9 @@ function RamMob() {
 }
 
 function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day }; n: number; onClose: () => void }) {
+  // imsak is the fajr time itself (the page legend says so), so one row carries it
   const rows: { label: string; at: number }[] = [
-    { label: 'الإمساك', at: day.day.fajr },
-    { label: 'الفجر', at: day.day.fajr },
+    { label: 'الفجر · الإمساك', at: day.day.fajr },
     { label: 'الشروق', at: day.day.sunrise },
     { label: 'الظهر', at: day.day.dhuhr },
     { label: 'العصر', at: day.day.asr },
@@ -174,6 +174,7 @@ function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day
           <span>اليوم <bdi className="mock-num">{arNum(n)}</bdi> من رمضان · <bdi className="mock-num">{fmtDate(day.date)}</bdi></span>
           <button type="button" onClick={onClose} aria-label="إغلاق">✕</button>
         </div>
+        <p className="day-sheet-hint">الفجر هو آخر وقت الإمساك، والمغرب هو الإفطار.</p>
         <div className="day-sheet-times">
           {rows.map((r) => {
             const c = clock(r.at);
