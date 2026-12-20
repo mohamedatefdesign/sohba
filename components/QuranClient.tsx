@@ -10,11 +10,7 @@ import MushafPageView, { pageOfAyah, pageOfSurah, lastAyahOfPage, firstAyahOfPag
 import SurahPicker from './SurahPicker';
 import { Count, FORMS } from './Count';
 
-type Surah = { n: number; name: string; verses: number; meccan: boolean };
-const SURAHS: Surah[] = (meta.chapters as { n: number; name: string; verses: number; meccan: boolean }[]).map((c) => ({
-  ...c,
-  name: c.name.replace(/[\u064B-\u0652]/g, '').replace(/\s+/g, ' ').trim(),
-}));
+import { SURAHS, type Surah } from '@/lib/surahs';
 const JUZS = meta.juzs as unknown as Record<string, { parts: { chapter: number; from: number; to: number }[] }>;
 
 const arabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);

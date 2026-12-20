@@ -1,14 +1,12 @@
 import meta from '@/data/quran-meta.json';
 import adhkarData from '@/data/adhkar.json';
 import type { Plan } from './wird';
+import { SURAHS, surahName } from './surahs';
 
-export const CHAPTERS = (meta.chapters as { n: number; name: string; verses: number }[]).map((c) => ({
-  ...c,
-  name: c.name.replace(/[\u064B-\u0652]/g, '').replace(/\s+/g, ' ').trim(),
-}));
+export const CHAPTERS = SURAHS;
 const JUZS = meta.juzs as unknown as Record<string, { count: number; pages: [number, number]; parts: { chapter: number; from: number; to: number }[] }>;
 
-export const surahName = (n: number) => CHAPTERS.find((c) => c.n === n)?.name ?? '';
+export { surahName };
 
 export type Chunk = { key: number; label: string; sub: string };
 

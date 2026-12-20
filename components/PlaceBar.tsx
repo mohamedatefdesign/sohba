@@ -6,7 +6,6 @@ import { CITIES, decline, hasChosen, placeFromCoords, setPlace, usePlace } from 
 export function PlaceBar() {
   const place = usePlace();
   const [ready, setReady] = useState(true);
-  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
@@ -14,14 +13,9 @@ export function PlaceBar() {
     setReady(hasChosen());
   }, [place]);
 
-  if (ready && !editing) {
-    return (
-      <div className="place-mini" dir="rtl">
-        <span>المواقيت محسوبة لـ <b>{place.label}</b></span>
-        <button type="button" className="place-btn" onClick={() => setEditing(true)}>تغيير المدينة</button>
-      </div>
-    );
-  }
+  // asked once, and never again: once a city is chosen the strip is gone and
+  // the page starts at its content. changing the city lives in الإعدادات
+  if (ready) return null;
 
   const ask = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -86,9 +80,6 @@ export function PlaceBar() {
           ))}
         </select>
       </div>
-      {editing ? (
-        <button type="button" className="place-btn" onClick={() => setEditing(false)}>قفل</button>
-      ) : null}
       {note ? <p className="place-note">{note}</p> : null}
     </div>
   );

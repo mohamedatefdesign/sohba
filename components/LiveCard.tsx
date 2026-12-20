@@ -7,11 +7,7 @@ import { useLive } from './live';
 import ReciterPicker from './ReciterPicker';
 import SurahPicker from './SurahPicker';
 
-type Surah = { n: number; name: string; verses: number; meccan: boolean };
-const SURAHS: Surah[] = (meta.chapters as Surah[]).map((c) => ({
-  ...c,
-  name: c.name.replace(/[\u064B-\u0652]/g, '').replace(/\s+/g, ' ').trim(),
-}));
+import { SURAHS } from '@/lib/surahs';
 const POS_KEY = 'sohba.quran.pos';
 
 export default function LiveCard({ variant }: { variant?: 'mobile' }) {
