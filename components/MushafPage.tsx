@@ -347,8 +347,12 @@ export default function MushafPageView({
             صفحة <bdi className="mock-num">{arabicDigits(page)}</bdi> من <bdi className="mock-num">٦٠٤</bdi>
           </span>
           {onPlayPage && (
+            /* the small icon sat one thumb-width from the arrows and a tap that
+               landed a few pixels off turned the page instead of playing, so the
+               control says what it does and stands clear of its neighbours */
             <button type="button" className="pg-nav pg-play" onClick={onPlayPage} aria-label="اسمع هذه الصفحة">
               <IconPlay />
+              <span>اسمع الصفحة</span>
             </button>
           )}
           <button
