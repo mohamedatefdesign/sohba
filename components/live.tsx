@@ -121,7 +121,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const [now, setNow] = useState<Channel | null>(null);
   const [status, setStatus] = useState<Status>('idle');
   const [surahEnd, setSurahEnd] = useState<Recitation | null>(null);
-  const [videoWin, setVideoWin] = useState(true);
+  const [videoWin, setVideoWin] = useState(false);
   // a surah read aloud is a queue of ayah files: the label follows the ayah
   // that is sounding, and the speed stays where he set it
   const [recit, setRecit] = useState<Recitation | null>(null);
@@ -625,8 +625,9 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   };
   const dragEnd = () => { dragRef.current = null; };
   useEffect(() => { if (!isVideo) setPos(null); }, [isVideo, channelId]);
-  // a new video opens its picture; closing the window keeps the sound running
-  useEffect(() => { if (isVideo) setVideoWin(true); }, [isVideo, now?.id]);
+  // the picture starts closed: the bar's maximise button opens it, and closing
+  // it again leaves the sound running
+  useEffect(() => { setVideoWin(false); }, [now?.id]);
 
   // an audio stream keeps the bar at the top of the page; a video channel floats,
   // so the page keeps its full height and stays usable underneath

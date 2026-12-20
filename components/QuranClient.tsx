@@ -139,34 +139,6 @@ function Reader({
         <SurahPicker surahs={allSurahs} value={surah.n} onPick={onSurahPick} />
         <span className="desk-reader-meta">{surah.meccan ? 'مكية' : 'مدنية'} · <Count n={surah.verses} forms={FORMS.ayah} /> · الجزء <bdi className="mock-num">{arabicDigits(juz)}</bdi></span>
         <ReciterPicker value={reciter} onChange={setReciter} variant={variant} />
-        {recit ? (
-          <div className="reader-player" role="group" aria-label="المشغّل">
-            <button type="button" className="rp-btn rp-play" onClick={togglePlay} aria-pressed={playing} aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}>
-              {playing ? <IconPause /> : <IconPlay />}
-            </button>
-            <button type="button" className="rp-btn" onClick={rateDown} aria-label="أبطأ">−</button>
-            <b className="rp-rate">{rate}×</b>
-            <button type="button" className="rp-btn" onClick={rateUp} aria-label="أسرع">+</button>
-            <button type="button" className="rp-btn rp-stop" onClick={stop} aria-label="إيقاف">✕</button>
-          </div>
-        ) : (
-          <button
-            className="reader-play"
-            type="button"
-            aria-label={wide ? 'اسمع هذه الصفحة' : `اسمع سورة ${surah.name}`}
-            onClick={() => {
-              // on the page itself the button reads the page aloud, gaplessly, so the
-              // page can hand over to the next one when its last ayah is done
-              const f = wide ? firstAyahOfPage[page] : null;
-              const l = wide ? lastAyahOfPage[page] : null;
-              if (!f || !l) { playSurah({ surah: surah.n, surahName: surah.name, total: surah.verses }); return; }
-              const target = allSurahs.find((x) => x.n === f.s) ?? surah;
-              playPage({ surah: target.n, surahName: target.name, from: f.a, to: l.a, total: target.verses });
-            }}
-          >
-            <IconPlay className="i-play" /><IconPause className="i-pause" />
-          </button>
-        )}
       </div>
       {wide && pageStop && !mob ? (
         <div className="pg-turn" role="status">
@@ -378,16 +350,6 @@ function QuranMob() {
           <p className="mob-sub">سورة {surah.name} · الجزء <bdi className="mock-num">{arabicDigits(juzOf(surah.n))}</bdi></p>
         </div>
         <div className="mock-head-acts">
-          {recit?.surah !== surah.n && (
-            <button
-              className="reader-play"
-              type="button"
-              aria-label="اسمع هذه الصفحة"
-              onClick={playThisPage}
-            >
-              <IconPlay className="i-play" /><IconPause className="i-pause" />
-            </button>
-          )}
           <span className="mock-icon-btn" onClick={() => setListOpen(!listOpen)} role="button" tabIndex={0} aria-label="كل السور">
             <bdi className="mock-num">١١٤</bdi>
           </span>
