@@ -1096,8 +1096,12 @@ p { text-wrap: pretty; }
 @media (min-width: 1025px) {
   body.quran-fs .desk-b-side, body.quran-fs .desk-b-head { display: none; }
   body.quran-fs .app-desk { grid-template-columns: 1fr; }
-  body.quran-fs .desk-b-main { padding: 8px 24px 84px; }
-  body.quran-fs .pg-stage { height: calc(100dvh - 150px); }
+  body.quran-fs .desk-b-main { padding: 0 10px 76px; }
+  body.quran-fs.has-bar .desk-b-main { padding-bottom: 100px; }
+  /* the reader card is the frame on the web view; in full screen the page floats */
+  body.quran-fs .desk-reader { border-radius: 0; background: none; box-shadow: none; border-color: transparent; }
+  body.quran-fs .pg-stage { height: calc(100dvh - 132px); }
+  body.quran-fs.has-bar .pg-stage { height: calc(100dvh - 172px); }
 }
 
 /* ===== ramadan: a day opens its own card ===== */
