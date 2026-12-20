@@ -270,9 +270,9 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 
 /* ---------- one player bar, at the foot of the page, over everything ---------- */
 .player-bar {
-  position: fixed; z-index: 80; bottom: 16px; inset-inline: 16px;
+  position: fixed; z-index: 80; bottom: 10px; inset-inline: 16px;
   margin-inline: auto; width: min(720px, calc(100vw - 32px));
-  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  display: flex; align-items: center; gap: 10px; padding: 6px 10px;
   border-radius: 16px; background: rgba(14, 18, 10, 0.97);
   border: 1px solid rgba(216, 178, 106, 0.28);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
@@ -280,7 +280,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
   font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif; color: #f4f1e8;
 }
 .pb-play {
-  flex: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
+  flex: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
   color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border: none;
 }
 .pb-play svg { width: 15px; height: 15px; }
@@ -302,7 +302,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 .pb-x { color: rgba(244, 241, 232, 0.6); }
 @media (max-width: 1024px) {
   .player-bar {
-    inset-inline: 8px; width: auto; bottom: calc(78px + env(safe-area-inset-bottom));
+    inset-inline: 8px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom));
     padding: 6px 8px; gap: 8px;
   }
   .pb-play { width: 36px; height: 36px; }
