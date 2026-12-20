@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import data from '@/data/adhkar-full.json';
 import AppShell from './AppShell';
@@ -9,12 +9,6 @@ import { useLive } from './live';
 import { Count, FORMS } from './Count';
 
 type Item = { text: string; count: number | null; audio?: string };
-// one sound for the whole tab: a dhikr and the Quran never play together
-let EL: HTMLAudioElement | null = null;
-const el = () => {
-  if (!EL) EL = new Audio();
-  return EL;
-};
 type Cat = { name: string; items: Item[] };
 const CATS = (data as unknown as { source: string; categories: Cat[] }).categories;
 const byName = (n: string) => CATS.find((c) => c.name === n) ?? null;
@@ -74,28 +68,17 @@ function Index({ onPick }: { onPick: (n: string) => void }) {
 
 function Body() {
   const [open, setOpen] = useState<string | null>(null);
-  const [playing, setPlaying] = useState<string | null>(null);
-  const { stop, recit } = useLive();
+  const { now, playing: sounding, playDhikr, pause } = useLive();
   const cat = open ? byName(open) : null;
-  // the Quran player wins the sound: a dhikr never talks over a recitation
-  useEffect(() => {
-    if (!recit) return;
-    el().pause();
-    setPlaying(null);
-  }, [recit]);
-  useEffect(() => () => { el().pause(); }, []);
+  // the dhikr's own sound reports into the same bottom bar as the Quran and the
+  // radios, so whichever screen it started from, one bar controls it
+  const playing = now?.kind === 'ذكر' && sounding && now.id.startsWith('dhikr-') ? now.id.slice(6) : null;
   const onPlay = (key: string, src: string) => {
-    const a = el();
     if (playing === key) {
-      a.pause();
-      setPlaying(null);
+      pause();
       return;
     }
-    stop();
-    a.onended = () => setPlaying(null);
-    a.src = src;
-    setPlaying(key);
-    void a.play().catch(() => setPlaying(null));
+    playDhikr({ key, label: cat?.name ?? 'ذكر', sub: 'ذكر · حصن المسلم', src });
   };
   return (
     <div className="adhkar-wrap">

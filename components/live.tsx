@@ -65,7 +65,6 @@ type LiveApi = {
   channelId: string;
   playing: boolean;
   status: Status;
-  collapsed: boolean;
   recit: Recitation | null;
   reciter: string;
   setReciter: (id: string) => void;
@@ -83,15 +82,15 @@ type LiveApi = {
   toggle: (id?: string) => void;
   togglePlay: () => void;
   pause: () => void;
-  collapse: () => void;
-  expand: () => void;
   stop: () => void;
   /** a whole surah that reached its end, waiting for the countdown on the dashboard */
   surahEnd: Recitation | null;
   clearSurahEnd: () => void;
-  /** the home dashboard shows the player inside its own card, so no floating one */
-  inlinePlayer: boolean;
-  setInlinePlayer: (v: boolean) => void;
+  /** a dhikr's own sound: it reports into the same bar as everything else */
+  playDhikr: (d: { key: string; label: string; sub: string; src: string }) => void;
+  /** the picture window for a live channel, opened from the bar */
+  videoWin: boolean;
+  setVideoWin: (v: boolean) => void;
   adhanOn: boolean;
   adhanName: string;
   adhanLoading: boolean;
@@ -121,17 +120,8 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   // it lives up here in the shell so a page change never stops the sound
   const [now, setNow] = useState<Channel | null>(null);
   const [status, setStatus] = useState<Status>('idle');
-  const [collapsed, setCollapsed] = useState(false);
-  const [inlinePlayer, setInlinePlayer] = useState(false);
   const [surahEnd, setSurahEnd] = useState<Recitation | null>(null);
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1025px)');
-    const on = () => setWide(mq.matches);
-    on();
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
+  const [videoWin, setVideoWin] = useState(true);
   // a surah read aloud is a queue of ayah files: the label follows the ayah
   // that is sounding, and the speed stays where he set it
   const [recit, setRecit] = useState<Recitation | null>(null);
@@ -237,7 +227,6 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     setNow(null);
     // a stopped recitation is over: its ayah control goes with it
     setRecit(null);
-    setCollapsed(false);
   }, []);
 
   const stopAdhan = useCallback(() => {
@@ -288,7 +277,6 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     stopAdhan();
     wantPlay.current = true;
     tries.current = 0;
-    setCollapsed(false);
     setStatus('loading');
     setRecit(null);
     setChannelId(target.id);
@@ -315,10 +303,23 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     };
     wantPlay.current = true;
     tries.current = 0;
-    setCollapsed(false);
     setStatus('loading');
     setRecit(null);
     setNow(item);
+  }, [stopAdhan]);
+
+  // a dhikr plays on the same element as the radios: one sound at a time,
+  // one bar controlling it, whichever screen it was started from
+  const playDhikr = useCallback((d: { key: string; label: string; sub: string; src: string }) => {
+    stopAdhan();
+    gaplessRef.current?.stop();
+    gaplessRef.current = null;
+    setPageStop(null);
+    setRecit(null);
+    wantPlay.current = true;
+    tries.current = 0;
+    setStatus('loading');
+    setNow({ id: `dhikr-${d.key}`, name: d.label, sub: d.sub, kind: 'ذكر', tile: 'ذكر', stream: d.src, hls: false });
   }, [stopAdhan]);
 
   const gateRef = useRef<((r: Recitation) => boolean) | null>(null);
@@ -337,7 +338,6 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     audioRef.current?.pause();
     videoRef.current?.pause();
     gaplessRef.current?.stop();
-    setCollapsed(false);
     setStatus('playing');
     setRecit({ surah: p.surah, surahName: p.surahName, ayah: p.from, total: p.total, mode: 'surah' });
     setNow({
@@ -369,7 +369,6 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     setRecit({ ...r, mode: r.mode ?? 'ayah' });
     wantPlay.current = true;
     tries.current = 0;
-    setCollapsed(false);
     setStatus('loading');
     setNow({
       id: `recite-${r.surah}`,
@@ -391,7 +390,6 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     const full = surahUrl(s.surah, rec);
     wantPlay.current = true;
     tries.current = 0;
-    setCollapsed(false);
     setStatus('loading');
     if (full) {
       setRecit({ surah: s.surah, surahName: s.surahName, ayah: 0, total: s.total, mode: 'surah' });
@@ -505,6 +503,13 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         setSurahEnd(r);
         return;
       }
+      // a dhikr is one short sound: it ends, and the bar leaves with it
+      if (nowRef.current?.kind === 'ذكر') {
+        wantPlay.current = false;
+        setStatus('idle');
+        setNow(null);
+        return;
+      }
       // a single tapped ayah ends there: it does not walk on by itself
       if (r.mode !== 'surah' || r.ayah >= r.total) {
         wantPlay.current = false;
@@ -516,9 +521,6 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     el.addEventListener('ended', onEnded);
     return () => el.removeEventListener('ended', onEnded);
   }, [playAyah]);
-
-  const collapse = useCallback(() => setCollapsed(true), []);
-  const expand = useCallback(() => setCollapsed(false), []);
 
   // a new item: attach its stream, then play as soon as the element is ready
   useEffect(() => {
@@ -598,10 +600,8 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => () => hlsRef.current?.destroy(), []);
 
-  const inline = inlinePlayer && wide;
-  const expanded = Boolean(now) && !collapsed && !inline;
-  // a TV channel floats over the page instead of taking a block at the top:
-  // he asked for the video to sit as an overlay, not push the site down
+  // a TV channel shows its picture in a window that floats over the page; the
+  // bar underneath carries the controls for every kind of sound
   const isVideo = Boolean(now?.hls);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -625,102 +625,82 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   };
   const dragEnd = () => { dragRef.current = null; };
   useEffect(() => { if (!isVideo) setPos(null); }, [isVideo, channelId]);
+  // a new video opens its picture; closing the window keeps the sound running
+  useEffect(() => { if (isVideo) setVideoWin(true); }, [isVideo, now?.id]);
 
   // an audio stream keeps the bar at the top of the page; a video channel floats,
   // so the page keeps its full height and stays usable underneath
+  // the bar is fixed over the page, so the page keeps room for it at the foot
   useEffect(() => {
-    document.body.classList.toggle('has-player', expanded && !isVideo);
-    document.body.classList.toggle('has-mini', Boolean(now && collapsed));
-    return () => {
-      document.body.classList.remove('has-player');
-      document.body.classList.remove('has-mini');
-    };
-  }, [expanded, now, collapsed, isVideo]);
+    document.body.classList.toggle('has-bar', Boolean(now));
+    return () => document.body.classList.remove('has-bar');
+  }, [now]);
 
   return (
     <Ctx.Provider
-      value={{ surahEnd, clearSurahEnd: () => setSurahEnd(null), inlinePlayer, setInlinePlayer, channels: CHANNELS, now, channel, channelId, playing, status, collapsed, recit, reciter, setReciter, rate, rateUp: () => stepRate(1), rateDown: () => stepRate(-1), playAyah, playPage, setEndGate, pageStop, clearPageStop, playSurah, play, playRadio, toggle, togglePlay, pause, collapse, expand, stop, adhanOn, adhanName, adhanLoading, playAdhan, stopAdhan, unlockAdhan }}
+      value={{ surahEnd, clearSurahEnd: () => setSurahEnd(null), playDhikr, videoWin, setVideoWin, channels: CHANNELS, now, channel, channelId, playing, status, recit, reciter, setReciter, rate, rateUp: () => stepRate(1), rateDown: () => stepRate(-1), playAyah, playPage, setEndGate, pageStop, clearPageStop, playSurah, play, playRadio, toggle, togglePlay, pause, stop, adhanOn, adhanName, adhanLoading, playAdhan, stopAdhan, unlockAdhan }}
     >
-      {inline ? null : <div
-        ref={boxRef}
-        className={`live-overlay${expanded ? ' is-open' : ''}${isVideo ? ' is-float' : ''}${now && !isVideo ? ' is-sound' : ''}${recit ? ' is-recit' : ''}`}
-        dir="rtl"
-        aria-hidden={!expanded}
-        style={isVideo && pos ? { top: pos.y, left: pos.x, right: 'auto', bottom: 'auto' } : undefined}
-      >
-        {now && (
-          <>
-            {isVideo && (
-              <div className="live-overlay-top" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd} style={{ cursor: 'grab', touchAction: 'none' }}>
-                <span className="live-badge"><i className="live-dot" aria-hidden="true" />بث مباشر</span>
-                <div className="live-overlay-acts">
-                  <button className="live-overlay-btn" type="button" onClick={collapse} aria-label="صغّر المشغّل">▾</button>
-                  <button className="live-overlay-btn" type="button" onClick={stop} aria-label="إغلاق البث">✕</button>
-                </div>
-              </div>
+      {isVideo && (
+        <div
+          ref={boxRef}
+          className={`video-win${videoWin ? '' : ' is-off'}${pos ? ' is-moved' : ''}`}
+          dir="rtl"
+          style={pos ? { top: pos.y, left: pos.x, right: 'auto', bottom: 'auto' } : undefined}
+          aria-hidden={!videoWin}
+        >
+          <div className="video-win-top" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd} style={{ cursor: 'grab', touchAction: 'none' }}>
+            <span className="live-badge"><i className="live-dot" aria-hidden="true" />بث مباشر</span>
+            <div className="live-overlay-acts">
+              <button className="live-overlay-btn" type="button" onClick={() => setVideoWin(false)} aria-label="صغّر النافذة">▾</button>
+              <button className="live-overlay-btn" type="button" onClick={stop} aria-label="إغلاق البث">✕</button>
+            </div>
+          </div>
+          <div className="video-win-stage">
+            <video ref={videoRef} className="live-video" playsInline preload="auto" controls={false} />
+            {status === 'loading' && (
+              <div className="live-overlay-wait"><span className="live-spin" aria-hidden="true" />بيبدأ البث…</div>
             )}
-            <div className={`live-overlay-stage${now.hls ? '' : ' is-audio'}`}>
-              <video ref={videoRef} className="live-video" playsInline preload="auto" controls={false} />
-              {now.hls && status === 'loading' && (
-                <div className="live-overlay-wait"><span className="live-spin" aria-hidden="true" />بيبدأ البث…</div>
-              )}
-              {now.hls && status === 'error' && (
-                <div className="live-overlay-wait">مش قادر أشغّل البث دلوقتي · جرّب تاني</div>
-              )}
-            </div>
-            <div className="live-overlay-foot">
-              <div className="live-overlay-name">
-                <b>{now.name}</b>
-                <span>{!now.hls && status === 'loading' ? 'بيبدأ…' : !now.hls && status === 'error' ? 'مش قادر أشغّل دلوقتي · جرّب تاني' : now.sub}</span>
-              </div>
-              <button
-                className={`live-play live-overlay-play${playing ? ' is-playing' : ''}${status === 'loading' ? ' is-loading' : ''}`}
-                type="button"
-                aria-pressed={playing}
-                aria-label={playing ? 'إيقاف البث' : 'تشغيل البث'}
-                onClick={togglePlay}
-              >
-                <IconPlay className="i-play" /><IconPause className="i-pause" /><span className="live-spin live-play-spin" aria-hidden="true" />
-              </button>
-              {recit && (
-                <div className="live-rate" role="group" aria-label="سرعة التلاوة">
-                  <button type="button" onClick={() => stepRate(-1)} aria-label="أبطأ">−</button>
-                  <b>{rate}×</b>
-                  <button type="button" onClick={() => stepRate(1)} aria-label="أسرع">+</button>
-                </div>
-              )}
-              <div className="live-overlay-switch">
-                {CHANNELS.map((c) => (
-                  <button key={c.id} className={`live-chip${now.id === c.id ? ' is-on' : ''}`} type="button" onClick={() => play(c.id)}>{c.tile}</button>
-                ))}
-              </div>
-              {!isVideo && (
-                <div className="live-overlay-acts">
-                  <button className="live-overlay-btn" type="button" onClick={collapse} aria-label="صغّر المشغّل">▾</button>
-                  <button className="live-overlay-btn" type="button" onClick={stop} aria-label="إغلاق البث">✕</button>
-                </div>
-              )}
-            </div>
-          </>
-        )}
-      </div>}
+            {status === 'error' && (
+              <div className="live-overlay-wait">مش قادر أشغّل البث دلوقتي · جرّب تاني</div>
+            )}
+          </div>
+        </div>
+      )}
 
-      {!inline && now && collapsed && (
-        <div className={`mini-player${recit ? ' is-recit' : ''}`} dir="rtl">
+      {now && (
+        <div className="player-bar" dir="rtl">
           <button
-            className={`mini-play${playing ? ' is-playing' : ''}${status === 'loading' ? ' is-loading' : ''}`}
+            className={`pb-play${playing ? ' is-playing' : ''}${status === 'loading' ? ' is-loading' : ''}`}
             type="button"
-            aria-label={playing ? 'إيقاف البث' : 'تشغيل البث'}
+            aria-pressed={playing}
+            aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}
             onClick={togglePlay}
           >
-            <IconPlay className="i-play" /><IconPause className="i-pause" /><span className="live-spin mini-spin" aria-hidden="true" />
+            <IconPlay className="i-play" /><IconPause className="i-pause" /><span className="live-spin pb-spin" aria-hidden="true" />
           </button>
-          <button className="mini-text" type="button" onClick={expand} aria-label="كبّر المشغّل">
+          <span className="pb-text">
             <b>{now.name}</b>
-            <span>{status === 'error' ? 'تعذّر التشغيل' : now.sub}</span>
-          </button>
-          <button className="mini-btn" type="button" onClick={expand} aria-label="كبّر المشغّل">▴</button>
-          <button className="mini-btn" type="button" onClick={stop} aria-label="إغلاق البث">✕</button>
+            <i>{status === 'error' ? 'تعذّر التشغيل، جرّب تاني' : now.sub}</i>
+          </span>
+          {recit && (
+            <span className="live-rate pb-rate" role="group" aria-label="سرعة التلاوة">
+              <button type="button" onClick={() => stepRate(-1)} aria-label="أبطأ">−</button>
+              <b>{rate}×</b>
+              <button type="button" onClick={() => stepRate(1)} aria-label="أسرع">+</button>
+            </span>
+          )}
+          {isVideo && (
+            <button
+              className="pb-btn"
+              type="button"
+              aria-pressed={videoWin}
+              aria-label={videoWin ? 'صغّر الصورة' : 'كبّر الصورة'}
+              onClick={() => setVideoWin(!videoWin)}
+            >
+              {videoWin ? '▾' : '⤢'}
+            </button>
+          )}
+          <button className="pb-btn pb-x" type="button" onClick={stop} aria-label="إغلاق المشغّل">✕</button>
         </div>
       )}
 

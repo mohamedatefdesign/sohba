@@ -15,7 +15,7 @@ const SURAHS: Surah[] = (meta.chapters as Surah[]).map((c) => ({
 const POS_KEY = 'sohba.quran.pos';
 
 export default function LiveCard({ variant }: { variant?: 'mobile' }) {
-  const { channels, now, channel, channelId, playing, status, play, toggle, reciter, setReciter, recit, playSurah, pause, stop, setInlinePlayer, surahEnd, clearSurahEnd } = useLive();
+  const { channels, now, channel, channelId, playing, status, play, toggle, reciter, setReciter, recit, playSurah, pause, surahEnd, clearSurahEnd } = useLive();
   const channelOn = now?.id === channel.id && playing;
 
   // the surah starts where he left the reader
@@ -52,15 +52,6 @@ export default function LiveCard({ variant }: { variant?: 'mobile' }) {
       playSurah({ surah: nxt.n, surahName: nxt.name, total: nxt.verses });
     }
   }, [left, surahEnd, clearSurahEnd, playSurah]);
-
-  // on the desktop dashboard the player lives inside this card, so the shell
-  // hides its floating window here
-  const inline = variant !== 'mobile';
-  useEffect(() => {
-    if (!inline) return;
-    setInlinePlayer(true);
-    return () => setInlinePlayer(false);
-  }, [inline, setInlinePlayer]);
 
   return (
     <article className={`live-card${variant === 'mobile' ? ' mock-live' : ''}`}>
@@ -106,25 +97,6 @@ export default function LiveCard({ variant }: { variant?: 'mobile' }) {
             {c.tile}
           </button>
         ))}
-      </div>
-
-      <div className={`live-inline${now ? ' is-on' : ''}`}>
-        <button
-          className={`live-inline-play${playing ? ' is-playing' : ''}${status === 'loading' ? ' is-loading' : ''}`}
-          type="button"
-          aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}
-          aria-pressed={playing}
-          onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (playing) pause(); else play(channelId); }}
-        >
-          <IconPlay className="i-play" /><IconPause className="i-pause" />
-        </button>
-        <span className="live-inline-text">
-          <b>{(now ?? channel).name}</b>
-          <i>{status === 'error' ? 'تعذّر التشغيل' : (now ?? channel).sub}</i>
-        </span>
-        {now ? (
-          <button className="live-inline-x" type="button" aria-label="إغلاق البث" onClick={(e) => { e.preventDefault(); e.stopPropagation(); stop(); }}>✕</button>
-        ) : null}
       </div>
 
       {surahEnd ? (
