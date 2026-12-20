@@ -40,11 +40,15 @@ export default function Menu({
       const w = Math.round(Math.min(Math.max(width ?? r.width + 120, 250), Math.min(380, vw - 24)));
       // the menu hangs from the trigger's own edge, and never leaves the screen
       const right = Math.round(Math.min(Math.max(12, vw - r.right), Math.max(12, vw - w - 12)));
-      const below = Math.round(vh - r.bottom - 12);
-      const above = Math.round(r.top - 12);
+      // a trigger can sit partly or wholly off-screen; measure against the screen
+      const t0 = Math.max(0, Math.min(vh, r.top));
+      const b0 = Math.max(0, Math.min(vh, r.bottom));
+      const below = Math.round(vh - b0 - 12);
+      const above = Math.round(t0 - 12);
       const belowEnough = below >= 300;
       const maxH = Math.max(180, Math.min(420, belowEnough ? below : above));
-      const top = belowEnough ? Math.round(r.bottom + 8) : Math.max(12, Math.round(r.top - 8 - maxH));
+      const wanted = belowEnough ? Math.round(b0 + 8) : Math.round(t0 - 8 - maxH);
+      const top = Math.max(12, Math.min(wanted, vh - maxH - 12));
       setBox({ top, right, width: w, maxH });
     };
     place();
