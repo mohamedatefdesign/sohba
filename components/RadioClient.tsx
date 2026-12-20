@@ -46,7 +46,7 @@ function RadioDesk() {
             {channels.map((c) => (
               <div className={`mob-row${now?.id === c.id ? ' is-next' : ''}`} key={c.id} onClick={() => play(c.id)} role="button" tabIndex={0}>
                 <div><div className="mob-row-name">{c.name}</div><div className="mob-row-note">{c.sub}</div></div>
-                <div className="mob-row-time">{now?.id === c.id && status === 'loading' ? 'بيبدأ…' : now?.id === c.id && playing ? 'شغّال' : 'شغّل'}</div>
+                <div className="mob-row-time">{now?.id === c.id && status === 'loading' ? 'جاري التحميل…' : now?.id === c.id && status === 'error' ? 'تعذّر' : now?.id === c.id && playing ? 'شغّال' : 'شغّل'}</div>
               </div>
             ))}
           </div>
@@ -58,7 +58,7 @@ function RadioDesk() {
             {RADIOS.map((r) => (
               <div className={`mob-row${isOn(r) ? ' is-next' : ''}`} key={r.id} onClick={() => pick(r)} role="button" tabIndex={0}>
                 <div><div className="mob-row-name">{r.name}</div><div className="mob-row-note">{r.category}</div></div>
-                <div className="mob-row-time">{isOn(r) ? 'إيقاف' : now?.id === String(r.id) && status === 'loading' ? 'بيبدأ…' : 'شغّل'}</div>
+                <div className="mob-row-time">{isOn(r) ? 'إيقاف' : now?.id === String(r.id) && status === 'loading' ? 'جاري التحميل…' : now?.id === String(r.id) && status === 'error' ? 'تعذّر' : 'شغّل'}</div>
               </div>
             ))}
           </div>

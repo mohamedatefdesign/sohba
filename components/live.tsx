@@ -325,6 +325,13 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     setNow({ id: `dhikr-${d.key}`, name: d.label, sub: d.sub, kind: 'ذكر', tile: 'ذكر', stream: d.src, hls: false });
   }, [stopAdhan]);
 
+  // nothing may sit on «جاري التحميل» forever: a stall becomes a failure
+  useEffect(() => {
+    if (status !== 'loading') return;
+    const t = window.setTimeout(() => setStatus((s) => (s === 'loading' ? 'error' : s)), 25000);
+    return () => window.clearTimeout(t);
+  }, [status]);
+
   const gateRef = useRef<((r: Recitation) => boolean) | null>(null);
   const gaplessRef = useRef<Gapless | null>(null);
   const rateRef = useRef(1);
@@ -341,7 +348,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     audioRef.current?.pause();
     videoRef.current?.pause();
     gaplessRef.current?.stop();
-    setStatus('playing');
+    setStatus('loading');
     setRecit({ surah: p.surah, surahName: p.surahName, ayah: p.from, total: p.total, mode: 'surah' });
     setNow({
       id: `recite-${p.surah}`,
@@ -355,7 +362,11 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     const g = new Gapless(
       { surah: p.surah, from: p.from, to: p.to, rate: rateRef.current, urlOf: (a) => ayahUrl(p.surah, a, reciterRef.current) },
       {
-        onAyah: (a) => setRecit((r) => (r ? { ...r, ayah: a } : r)),
+        onAyah: (a) => {
+          setRecit((r) => (r ? { ...r, ayah: a } : r));
+          // the first ayah sounding is the moment the wait is over
+          setStatus('playing');
+        },
         onEnd: (last) => {
           setStatus('idle');
           setPageStop({ surah: p.surah, surahName: p.surahName, ayah: last, total: p.total, mode: 'surah' });
@@ -663,7 +674,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
           <div className="video-win-stage">
             <video ref={videoRef} className="live-video" playsInline preload="auto" controls={false} />
             {status === 'loading' && (
-              <div className="live-overlay-wait"><span className="live-spin" aria-hidden="true" />بيبدأ البث…</div>
+              <div className="live-overlay-wait"><span className="live-spin" aria-hidden="true" />جاري التحميل…</div>
             )}
             {status === 'error' && (
               <div className="live-overlay-wait">مش قادر أشغّل البث دلوقتي · جرّب تاني</div>
@@ -684,7 +695,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
           </button>
           <span className="pb-text">
             <b>{now.name}</b>
-            <i>{status === 'error' ? 'تعذّر التشغيل، جرّب تاني' : now.sub}</i>
+            <i>{status === 'error' ? 'تعذّر التشغيل، جرّب تاني' : status === 'loading' ? 'جاري التحميل…' : now.sub}</i>
           </span>
           {recit && (
             <span className="live-rate pb-rate" role="group" aria-label="سرعة التلاوة">
