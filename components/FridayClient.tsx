@@ -6,6 +6,7 @@ import { useNow } from '@/lib/useNow';
 import { useEffect, useState } from 'react';
 import AppShell from './AppShell';
 import { IconCheck } from './icons';
+import { arNum, dayPhrase, dayUnit } from './Count';
 import { placeLabel } from '@/lib/place';
 
 type Hadith = { book: string; number: number; text: string; source: string };
@@ -159,7 +160,7 @@ function FridayMob() {
       <header className="mock-head">
         <div className="mock-head-text">
           <h1 className="mob-title">يوم الجمعة</h1>
-          <p className="mob-sub">{f ? `${f.days === 0 ? 'النهاردة' : `باقي ${f.days} أيام`} · الظهر ${khutba?.time} ${khutba?.mer} محسوب` : placeLabel()}</p>
+          <p className="mob-sub">{f ? `${f.days === 0 ? 'النهاردة' : `باقي ${dayPhrase(f.days)}`} · الظهر ${khutba?.time} ${khutba?.mer} محسوب` : placeLabel()}</p>
         </div>
       </header>
 
@@ -172,7 +173,7 @@ function FridayMob() {
           </div>
           <div className="mock-count">
             <span className="mock-count-label">باقي</span>
-            <span className="mock-count-num"><bdi className="mock-num">{f ? f.days : '—'}</bdi><span className="mob-unit">أيام</span></span>
+            <span className="mock-count-num">{f && f.days === 2 ? 'يومان' : <><bdi className="mock-num">{f ? arNum(f.days) : '—'}</bdi><span className="mob-unit">{f ? dayUnit(f.days) : 'يوم'}</span></>}</span>
           </div>
         </div>
         <div className="mock-track" aria-hidden="true"><span style={{ width: `${f ? ((7 - f.days) / 7) * 100 : 0}%` }} /></div>

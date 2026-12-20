@@ -13,6 +13,7 @@ export const FORMS = {
   ayah: { one: 'آية واحدة', two: 'آيتان', few: 'آيات', many: 'آية' },
   bab: { one: 'باب واحد', two: 'بابان', few: 'أبواب', many: 'بابًا' },
   surah: { one: 'سورة واحدة', two: 'سورتان', few: 'سور', many: 'سورة' },
+  day: { one: 'يوم واحد', two: 'يومان', few: 'أيام', many: 'يومًا' },
 } satisfies Record<string, CountForms>;
 
 export function Count({ n, forms }: { n: number; forms: CountForms }) {
@@ -24,3 +25,8 @@ export function Count({ n, forms }: { n: number; forms: CountForms }) {
     </>
   );
 }
+
+/** the unit alone, for a place that already prints the numeral in big type */
+export const dayUnit = (n: number) => (n === 1 ? 'يوم' : n === 2 ? 'يومان' : n >= 3 && n <= 10 ? 'أيام' : 'يومًا');
+/** a whole day count as one phrase: «يوم واحد»، «يومان»، «٥ أيام»، «٥١ يومًا» */
+export const dayPhrase = (n: number) => (n === 2 ? 'يومان' : `${arNum(n)} ${dayUnit(n)}`);

@@ -1,9 +1,11 @@
 'use client';
+import { useState } from 'react';
 import { APP } from '@/lib/config';
-import { clock, daysInHijriMonth, dateKey, getDay } from '@/lib/prayer';
+import { clock, daysInHijriMonth, dateKey, type Day } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
 import AppShell from './AppShell';
 import { IconRamadan } from './icons';
+import { arNum, dayPhrase, dayUnit } from './Count';
 import { placeLabel } from '@/lib/place';
 
 function useRamadan(now: Date | null) {
@@ -45,7 +47,7 @@ function Table() {
         const isha = clock(d.day.isha);
         return (
           <div className={`desk-wrow${r.inMonth?.key === d.key ? ' is-today' : ''}`} key={d.key}>
-            <span className="desk-wday"><bdi className="mock-num">{i + 1}</bdi>{r.inMonth?.key === d.key ? <b className="desk-wtag">اليوم</b> : null}</span>
+            <span className="desk-wday"><bdi className="mock-num">{arNum(i + 1)}</bdi>{r.inMonth?.key === d.key ? <b className="desk-wtag">اليوم</b> : null}</span>
             <span className="desk-wtime">{fmtDate(d.date)}</span>
             <span className="desk-wtime"><bdi className="mock-num">{f.time}</bdi><span className="mock-mer">{f.mer}</span></span>
             <span className="desk-wtime"><bdi className="mock-num">{f.time}</bdi><span className="mock-mer">{f.mer}</span></span>
@@ -70,12 +72,12 @@ function RamDesk() {
           <p>{r ? `رمضان ${r.first.day.hijriYear} · ${fmtDate(r.first.date)} – ${fmtDate(r.last.date)} · تقديري · ${placeLabel()}` : placeLabel()}</p>
         </div>
         <div className="desk-b-head-actions">
-          <span className="desk-b-chip">{r ? (r.inMonth ? `اليوم ${r.index} من رمضان` : `باقي ${r.daysToGo} يوم تقديري`) : ''}</span>
+          <span className="desk-b-chip">{r ? (r.inMonth ? `اليوم ${arNum(r.index)} من رمضان` : `باقي ${dayPhrase(r.daysToGo)} تقديري`) : ''}</span>
         </div>
       </header>
       <section className="desk-card desk-week">
         <div className="desk-week-head">
-          <h2>الشهر · {r ? `${r.days.length} يوم تقديري` : ''}</h2>
+          <h2>الشهر · {r ? `${dayPhrase(r.days.length)} تقديري` : ''}</h2>
           <span className="desk-week-legend">الإمساك = الفجر · الإفطار = المغرب</span>
         </div>
         <p className="calc-note">بداية رمضان ونهايته تقديرية، وبتتأكد بإعلان دار الإفتاء بعد رؤية الهلال. الإمساك والإفطار أوقات صلاة محسوبة.</p>
@@ -88,12 +90,14 @@ function RamDesk() {
 function RamMob() {
   const now = useNow();
   const r = useRamadan(now);
+  // a day opens its own card: the five times, sunrise and the length of the fast
+  const [sel, setSel] = useState<string | null>(null);
   return (
     <>
       <header className="mock-head">
         <div className="mock-head-text">
           <h1 className="mob-title ram-title"><IconRamadan aria-hidden="true" />رمضان</h1>
-          <p className="mob-sub">{r ? `رمضان ${r.first.day.hijriYear} · ${r.days.length} يوم تقديري` : placeLabel()}</p>
+          <p className="mob-sub">{r ? `رمضان ${arNum(Number(r.first.day.hijriYear))} · ${dayPhrase(r.days.length)} تقديري` : placeLabel()}</p>
         </div>
       </header>
 
@@ -101,12 +105,19 @@ function RamMob() {
         <div className="mock-hero-top"><span className="mock-label">{r?.inMonth ? 'انت في رمضان' : 'باقي على رمضان · تقديري'}</span><span className="mock-hero-dot" aria-hidden="true" /></div>
         <div className="mock-hero-main">
           <div className="mock-hero-name">
-            <span className="mock-prayer">{r?.inMonth ? `اليوم ${r.index}` : 'رمضان'}</span>
+            <span className="mock-prayer">{r?.inMonth ? `اليوم ${arNum(r.index)}` : 'رمضان'}</span>
             <span className="mock-prayer-time"><bdi className="mock-num">{r ? fmtDate(r.first.date) : '—'}</bdi></span>
           </div>
           <div className="mock-count">
             <span className="mock-count-label">باقي</span>
-            <span className="mock-count-num"><bdi className="mock-num">{r && !r.inMonth ? r.daysToGo : r?.days.length ?? 0}</bdi><span className="mob-unit">{r?.inMonth ? 'يوم' : 'أيام'}</span></span>
+            {(() => {
+              const n = r ? (r.inMonth ? r.days.length : r.daysToGo) : 0;
+              return (
+                <span className="mock-count-num">
+                  {n === 2 ? 'يومان' : <><bdi className="mock-num">{arNum(n)}</bdi><span className="mob-unit">{dayUnit(n)}</span></>}
+                </span>
+              );
+            })()}
           </div>
         </div>
       </section>
@@ -118,17 +129,65 @@ function RamMob() {
           const f = clock(d.day.fajr);
           const m = clock(d.day.maghrib);
           return (
-            <div className={`mob-row${r.inMonth?.key === d.key ? ' is-next' : ''}`} key={d.key}>
+            <button
+              type="button"
+              className={`mob-row${r.inMonth?.key === d.key ? ' is-next' : ''}`}
+              key={d.key}
+              onClick={() => setSel(d.key)}
+              aria-label={`مواعيد اليوم ${i + 1} من رمضان`}
+            >
               <div>
-                <div className="mob-row-name">اليوم {i + 1} · {fmtDate(d.date)}</div>
-                <div className="mob-row-note">الإمساك {f.time} {f.mer} · الإفطار {m.time} {m.mer} · {fastLen(d.day)}</div>
+                <div className="mob-row-name">اليوم {arNum(i + 1)} · {fmtDate(d.date)}</div>
+                <div className="mob-row-note">الإمساك {f.time} {f.mer} · الإفطار {m.time} {m.mer}</div>
               </div>
-              <div className="mob-row-time"><bdi className="mock-num">{fastLen(d.day)}</bdi></div>
-            </div>
+              <div className="mob-row-time">
+                <span className="mob-row-time-label">طول الصيام</span>
+                <bdi className="mock-num">{fastLen(d.day)}</bdi>
+              </div>
+            </button>
           );
         })}
       </div>
+      {(() => {
+        const idx = r?.days.findIndex((d) => d.key === sel) ?? -1;
+        const d = idx >= 0 ? r?.days[idx] : null;
+        return d ? <DayCard day={d} n={idx + 1} onClose={() => setSel(null)} /> : null;
+      })()}
     </>
+  );
+}
+
+function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day }; n: number; onClose: () => void }) {
+  const rows: { label: string; at: number }[] = [
+    { label: 'الإمساك', at: day.day.fajr },
+    { label: 'الفجر', at: day.day.fajr },
+    { label: 'الشروق', at: day.day.sunrise },
+    { label: 'الظهر', at: day.day.dhuhr },
+    { label: 'العصر', at: day.day.asr },
+    { label: 'المغرب · الإفطار', at: day.day.maghrib },
+    { label: 'العشاء', at: day.day.isha },
+  ];
+  return (
+    <div className="day-sheet-wrap" role="presentation" onClick={onClose}>
+      <div className="day-sheet" role="dialog" aria-modal="true" aria-label={`مواعيد اليوم ${n} من رمضان`} onClick={(e) => e.stopPropagation()}>
+        <div className="day-sheet-head">
+          <span>اليوم <bdi className="mock-num">{arNum(n)}</bdi> من رمضان · <bdi className="mock-num">{fmtDate(day.date)}</bdi></span>
+          <button type="button" onClick={onClose} aria-label="إغلاق">✕</button>
+        </div>
+        <div className="day-sheet-times">
+          {rows.map((r) => {
+            const c = clock(r.at);
+            return (
+              <div className="day-sheet-row" key={r.label}>
+                <span>{r.label}</span>
+                <b><bdi className="mock-num">{c.time}</bdi><i className="mock-mer">{c.mer}</i></b>
+              </div>
+            );
+          })}
+        </div>
+        <p className="day-sheet-note">طول الصيام <bdi className="mock-num">{fastLen(day.day)}</bdi> · {placeLabel()} · المواعيد محسوبة على الجهاز وتقديرية</p>
+      </div>
+    </div>
   );
 }
 

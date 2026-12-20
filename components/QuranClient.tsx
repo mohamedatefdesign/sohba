@@ -89,11 +89,12 @@ function useSurah(n: number) {
 }
 
 function Reader({
-  surah, pos, onPick, variant, wide, page, onPage, onAyahTap, onSurah, onSurahPick, allSurahs, mob,
+  surah, pos, onPick, variant, wide, page, onPage, onAyahTap, onSurah, onSurahPick, allSurahs, mob, fs, onFs,
 }: {
   surah: Surah; pos: Pos | null; onPick: (a: number) => void; variant: 'menu' | 'inline';
   wide: boolean; page: number; onPage: (p: number) => void; onAyahTap: (s: number, a: number) => void; onSurah: (n: number) => void;
   onSurahPick: (n: number) => void; allSurahs: Surah[]; mob?: boolean;
+  fs?: boolean; onFs?: () => void;
 }) {
   const verses = useSurah(surah.n);
   const { recit, playing, playAyah, playPage, playSurah, togglePlay, reciter, setReciter, rate, rateUp, rateDown, stop, setEndGate, pageStop, clearPageStop } = useLive();
@@ -161,7 +162,7 @@ function Reader({
         </div>
       ) : null}
       {wide ? (
-        <MushafPageView page={page} pos={pos} onPage={onPage} onAyah={onAyahTap} onSurah={onSurah} onPlayPage={playThisPage} />
+        <MushafPageView page={page} pos={pos} onPage={onPage} onAyah={onAyahTap} onSurah={onSurah} onPlayPage={playThisPage} fs={fs} onFs={onFs} />
       ) : (
       <div className="desk-reader-scroll">
         {surah.n !== 1 && surah.n !== 9 ? <p className="desk-basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p> : null}
@@ -192,6 +193,14 @@ function Reader({
   );
 }
 
+/** reading mode: one class on <body> hides the shell and grows the page */
+function useFullScreen(on: boolean) {
+  useEffect(() => {
+    document.body.classList.toggle('quran-fs', on);
+    return () => document.body.classList.remove('quran-fs');
+  }, [on]);
+}
+
 function QuranDesk() {
   const variant = useReciterVariant();
   const wide = useWide();
@@ -199,6 +208,8 @@ function QuranDesk() {
   const [pos, setPos] = useState<Pos | null>(null);
   const [current, setCurrent] = useState(1);
   const [page, setPage] = useState(1);
+  const [fs, setFs] = useState(false);
+  useFullScreen(fs);
   useEffect(() => {
     const p = readPos();
     setPos(p);
@@ -273,7 +284,7 @@ function QuranDesk() {
       <div className="desk-quran-grid">
 
         <section className="desk-reader">
-          <Reader surah={surah} pos={pos} onPick={pick} variant={variant} wide={wide} page={page} onPage={setPage} onAyahTap={tapAyah} onSurah={onSurahOnPage} onSurahPick={openSurah} allSurahs={SURAHS} />
+          <Reader surah={surah} pos={pos} onPick={pick} variant={variant} wide={wide} page={page} onPage={setPage} onAyahTap={tapAyah} onSurah={onSurahOnPage} onSurahPick={openSurah} allSurahs={SURAHS} fs={fs} onFs={() => setFs((v) => !v)} />
         </section>
       </div>
     </>
@@ -287,6 +298,8 @@ function QuranMob() {
   const [pos, setPos] = useState<Pos | null>(null);
   const [current, setCurrent] = useState(1);
   const [page, setPage] = useState(1);
+  const [fs, setFs] = useState(false);
+  useFullScreen(fs);
   useEffect(() => {
     const p = readPos();
     setPos(p);
@@ -392,7 +405,7 @@ function QuranMob() {
             </div>
           ) : null}
           <div className="desk-reader">
-            <Reader surah={surah} pos={pos} onPick={pick} variant={variant} wide={!wide} mob page={page} onPage={setPage} onAyahTap={tapAyah} onSurah={onSurahOnPage} onSurahPick={openSurah} allSurahs={SURAHS} />
+            <Reader surah={surah} pos={pos} onPick={pick} variant={variant} wide={!wide} mob page={page} onPage={setPage} onAyahTap={tapAyah} onSurah={onSurahOnPage} onSurahPick={openSurah} allSurahs={SURAHS} fs={fs} onFs={() => setFs((v) => !v)} />
           </div>
         </section>
     </>

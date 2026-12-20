@@ -1076,3 +1076,48 @@ p { text-wrap: pretty; }
 .set-font i { font-style: normal; font-size: 10.5px; color: rgba(244, 241, 232, 0.45); }
 .set-font-demo { font-size: 13px; color: rgba(246, 240, 228, 0.85); }
 .set-font.is-amiri .set-font-demo, .set-font.is-amiri b { font-family: 'Amiri', serif; }
+
+/* ===== the mushaf in full screen =====
+   the shell steps aside (header, surah chips, reciter row, tab bar) and the page
+   takes the screen. the page row stays, so the way out is the same row that
+   took you in, and the player bar stays when something is playing. */
+.pg-fs { font-size: 13px; }
+.pg-fs.is-on { color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: rgba(216, 178, 106, 0.35); }
+@media (max-width: 1024px) {
+  body.quran-fs .app-mobile .mock-head,
+  body.quran-fs .app-mobile .mob-chips,
+  body.quran-fs .app-mobile .listen-row,
+  body.quran-fs .app-mobile .mock-tabs,
+  body.quran-fs .app-mobile .mob-place { display: none; }
+  body.quran-fs .app-mobile .mock-body { padding-top: 6px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body.quran-fs .pg-stage { height: calc(100dvh - 196px); }
+  body.quran-fs.has-bar .pg-stage { height: calc(100dvh - 256px); }
+}
+@media (min-width: 1025px) {
+  body.quran-fs .desk-b-side, body.quran-fs .desk-b-head { display: none; }
+  body.quran-fs .app-desk { grid-template-columns: 1fr; }
+  body.quran-fs .desk-b-main { padding: 8px 24px 84px; }
+  body.quran-fs .pg-stage { height: calc(100dvh - 150px); }
+}
+
+/* ===== ramadan: a day opens its own card ===== */
+.day-sheet-wrap {
+  position: fixed; inset: 0; z-index: 96; display: flex; align-items: flex-end;
+  background: rgba(6, 9, 5, 0.55); backdrop-filter: blur(2px);
+}
+.day-sheet {
+  width: 100%; box-sizing: border-box; padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0; background: #12160d;
+  border-top: 1px solid rgba(216, 178, 106, 0.22);
+  box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.45);
+}
+.day-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 14px; font-weight: 600; color: #f6efe0; }
+.day-sheet-head button { width: 30px; height: 30px; border-radius: 10px; cursor: pointer; font-family: inherit;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08); color: #f4f1e8; font-size: 13px; }
+.day-sheet-times { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 12px; }
+.day-sheet-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding: 7px 10px; border-radius: 11px; background: rgba(255, 255, 255, 0.04);
+  font-size: 12.5px; color: rgba(244, 241, 232, 0.72); }
+.day-sheet-row b { font-size: 14px; font-weight: 600; color: #f0dcb4; }
+.day-sheet-note { margin: 10px 0 0; font-size: 10.5px; color: rgba(244, 241, 232, 0.4); }

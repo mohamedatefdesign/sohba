@@ -247,6 +247,8 @@ export default function MushafPageView({
   onAyah,
   onSurah,
   onPlayPage,
+  fs,
+  onFs,
 }: {
   page: number;
   pos: { surah: number; ayah: number } | null;
@@ -255,6 +257,9 @@ export default function MushafPageView({
   onSurah?: (n: number) => void;
   /** the page row carries the start; the bar carries the control once it plays */
   onPlayPage?: () => void;
+  /** reading mode: the page fills the screen and only the page row stays */
+  fs?: boolean;
+  onFs?: () => void;
 }) {
   const [data, setData] = useState<PageData | null>(pages.get(page) ?? null);
   const [ready, setReady] = useState(false);
@@ -313,6 +318,18 @@ export default function MushafPageView({
           >
             ›
           </button>
+          {onFs && (
+            <button
+              type="button"
+              className={`pg-nav pg-fs${fs ? ' is-on' : ''}`}
+              onClick={onFs}
+              aria-pressed={fs}
+              aria-label={fs ? 'خروج من ملء الشاشة' : 'المصحف في ملء الشاشة'}
+              title={fs ? 'خروج من ملء الشاشة' : 'ملء الشاشة'}
+            >
+              {fs ? '⤡' : '⤢'}
+            </button>
+          )}
         </div>
         <p className="pg-credit">
           تخطيط الصفحات وخطوطها: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: quran.com
