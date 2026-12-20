@@ -387,12 +387,6 @@ function QuranMob() {
         </div>
       </header>
 
-      <div className="mob-chips">
-        {SURAHS.slice(Math.max(0, surah.n - 3), Math.max(6, surah.n + 2)).map((s) => (
-          <span key={s.n} className={`mob-chip${s.n === current ? ' is-on' : ''}`} onClick={() => { setCurrent(s.n); setPage(pageOfSurah(s.n)); }} role="button" tabIndex={0}>{s.name}</span>
-        ))}
-      </div>
-
       <div className="listen-row">
         <ReciterPicker value={reciter} onChange={setReciter} variant={variant} />
       </div>

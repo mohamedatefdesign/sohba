@@ -1085,7 +1085,6 @@ p { text-wrap: pretty; }
 .pg-fs.is-on { color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: rgba(216, 178, 106, 0.35); }
 @media (max-width: 1024px) {
   body.quran-fs .app-mobile .mock-head,
-  body.quran-fs .app-mobile .mob-chips,
   body.quran-fs .app-mobile .listen-row,
   body.quran-fs .app-mobile .mock-tabs,
   body.quran-fs .app-mobile .mob-place { display: none; }
