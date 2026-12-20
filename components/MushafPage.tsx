@@ -149,7 +149,10 @@ function Sheet({
     return () => ro.disconnect();
   }, []);
 
-  const em = col.p === page.page && col.em > 0 ? col.em : LINE_EM;
+  // the frame keeps one size from page to page: the column is never narrower
+  // than the standard page, so a short page does not blow its type up
+  const pageEm = col.p === page.page && col.em > 0 ? col.em : LINE_EM;
+  const em = Math.max(LINE_EM, pageEm);
   // the width is the hard limit: the column is the page's own, so a glyph may
   // never leave it. the height is filled with what the width allows, and the
   // leftover is the page's own margin
@@ -168,7 +171,7 @@ function Sheet({
       if (w > widest) widest = w;
     });
     if (!widest) return;
-    const next = Math.min(18, Math.max(14, widest / fs));
+    const next = Math.min(18, Math.max(8, widest / fs));
     if (Math.abs(next - (col.p === page.page ? col.em : 0)) > 0.01) setCol({ p: page.page, em: next });
   }, [fs, page.page, col]);
 
