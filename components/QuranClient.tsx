@@ -133,6 +133,15 @@ function Reader({
   // into the play/stop badge, so nothing ever sits over the verse text
   const soundingAyah = surahOn && recit.ayah > 0 ? recit.ayah : null;
 
+  // the page row carries the start; the bar carries the control once it plays
+  const playThisPage = () => {
+    const f = firstAyahOfPage[page];
+    const l = lastAyahOfPage[page];
+    if (!f || !l) { playSurah({ surah: surah.n, surahName: surah.name, total: surah.verses }); return; }
+    const target = allSurahs.find((x) => x.n === f.s) ?? surah;
+    playPage({ surah: target.n, surahName: target.name, from: f.a, to: l.a, total: target.verses });
+  };
+
   return (
     <>
       <div className="desk-reader-head">
@@ -147,7 +156,7 @@ function Reader({
         </div>
       ) : null}
       {wide ? (
-        <MushafPageView page={page} pos={pos} onPage={onPage} onAyah={onAyahTap} onSurah={onSurah} />
+        <MushafPageView page={page} pos={pos} onPage={onPage} onAyah={onAyahTap} onSurah={onSurah} onPlayPage={playThisPage} />
       ) : (
       <div className="desk-reader-scroll">
         {surah.n !== 1 && surah.n !== 9 ? <p className="desk-basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p> : null}
@@ -312,13 +321,6 @@ function QuranMob() {
     return () => setEndGate(null);
   }, [lastOfPage, setEndGate]);
   const [left, setLeft] = useState(5);
-  const playThisPage = () => {
-    const f = firstAyahOfPage[page];
-    const l = lastAyahOfPage[page];
-    if (!f || !l) { playSurah({ surah: surah.n, surahName: surah.name, total: surah.verses }); return; }
-    const target = SURAHS.find((x) => x.n === f.s) ?? surah;
-    playPage({ surah: target.n, surahName: target.name, from: f.a, to: l.a, total: target.verses });
-  };
   useEffect(() => {
     if (!pageStop) return;
     let n = 5;

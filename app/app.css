@@ -796,6 +796,9 @@ p { text-wrap: pretty; }
   color: #f4f1e8; font-size: 15px; line-height: 1; font-family: inherit;
 }
 .pg-nav:disabled { opacity: 0.3; cursor: default; }
+.pg-play { display: grid; place-items: center; width: 34px; height: 30px; border-radius: 10px;
+  color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: rgba(216, 178, 106, 0.35); }
+.pg-play svg { width: 12px; height: 12px; }
 .pg-next { font-size: 11.5px; color: rgba(244, 241, 232, 0.6); }
 .pg-count .mock-num { color: #e8c98c; }
 .pg-credit { margin: 0; padding: 4px 0 0; text-align: center; font-size: 10.5px; color: rgba(244, 241, 232, 0.3); }

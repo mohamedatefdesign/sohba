@@ -246,12 +246,15 @@ export default function MushafPageView({
   onPage,
   onAyah,
   onSurah,
+  onPlayPage,
 }: {
   page: number;
   pos: { surah: number; ayah: number } | null;
   onPage: (p: number) => void;
   onAyah: (s: number, a: number) => void;
   onSurah?: (n: number) => void;
+  /** the page row carries the start; the bar carries the control once it plays */
+  onPlayPage?: () => void;
 }) {
   const [data, setData] = useState<PageData | null>(pages.get(page) ?? null);
   const [ready, setReady] = useState(false);
@@ -296,6 +299,11 @@ export default function MushafPageView({
           <span className="pg-count">
             صفحة <bdi className="mock-num">{arabicDigits(page)}</bdi> من <bdi className="mock-num">٦٠٤</bdi>
           </span>
+          {onPlayPage && (
+            <button type="button" className="pg-nav pg-play" onClick={onPlayPage} aria-label="اسمع هذه الصفحة">
+              <IconPlay />
+            </button>
+          )}
           <button
             type="button"
             className="pg-nav"
