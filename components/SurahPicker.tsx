@@ -66,13 +66,18 @@ export default function SurahPicker({
       const el = trigger.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const right = Math.max(12, Math.round(window.innerWidth - r.right));
+      const width = Math.max(260, Math.min(360, Math.round(r.width) + 120));
+      // the list never leaves the screen, whichever edge its trigger sits on
+      const right = Math.min(
+        Math.max(12, Math.round(window.innerWidth - r.right)),
+        Math.max(12, Math.round(window.innerWidth - width - 12))
+      );
       const below = Math.round(window.innerHeight - r.bottom - 16);
       const above = Math.round(r.top - 24);
       const belowEnough = below >= 380;
       const top = belowEnough ? Math.round(r.bottom + 8) : Math.max(12, r.top - 8 - Math.min(380, above));
       const maxH = Math.max(180, Math.min(380, belowEnough ? below : above));
-      setPos({ top, right, maxH, width: Math.max(260, Math.min(360, Math.round(r.width) + 120)) });
+      setPos({ top, right, maxH, width });
     };
     place();
     window.addEventListener('resize', place);
