@@ -3,6 +3,7 @@ import { APP } from '@/lib/config';
 import { clock, daysInHijriMonth, dateKey, getDay } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
 import AppShell from './AppShell';
+import { IconRamadan } from './icons';
 import { placeLabel } from '@/lib/place';
 
 function useRamadan(now: Date | null) {
@@ -65,7 +66,7 @@ function RamDesk() {
     <>
       <header className="desk-b-head">
         <div className="desk-b-head-text">
-          <h1>رمضان</h1>
+          <h1 className="ram-title"><IconRamadan aria-hidden="true" />رمضان</h1>
           <p>{r ? `رمضان ${r.first.day.hijriYear} · ${fmtDate(r.first.date)} – ${fmtDate(r.last.date)} · تقديري · ${placeLabel()}` : placeLabel()}</p>
         </div>
         <div className="desk-b-head-actions">
@@ -91,7 +92,7 @@ function RamMob() {
     <>
       <header className="mock-head">
         <div className="mock-head-text">
-          <h1 className="mob-title">رمضان</h1>
+          <h1 className="mob-title ram-title"><IconRamadan aria-hidden="true" />رمضان</h1>
           <p className="mob-sub">{r ? `رمضان ${r.first.day.hijriYear} · ${r.days.length} يوم تقديري` : placeLabel()}</p>
         </div>
       </header>

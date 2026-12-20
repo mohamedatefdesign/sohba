@@ -225,6 +225,16 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 @media (max-width: 1024px) {
   .mock-part .desk-part-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .app-mobile .mock-body { overflow-x: clip; }
+  /* the sections of adhkar and hadith read as rounded buttons, two to a row */
+  .app-mobile .adhkar-index { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .app-mobile .adhkar-row {
+    flex-direction: column; align-items: stretch; justify-content: space-between; gap: 8px;
+    min-height: 86px; padding: 13px 14px; border-radius: 16px; font-size: 13px; line-height: 1.55;
+    background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(246, 240, 228, 0.9);
+  }
+  .app-mobile .adhkar-row-n { font-size: 11.5px; color: #e8c98c; }
+  .app-mobile .had-range { display: block; font-style: normal; font-size: 11px; color: rgba(244, 241, 232, 0.5); margin-top: 2px; }
   .app-mobile .adhkar-list { max-height: none; overflow: visible; }
   .app-mobile .adhkar-text { display: block; -webkit-line-clamp: unset; overflow: visible; }
   .app-mobile .adhkar-item { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
@@ -861,6 +871,10 @@ p { text-wrap: pretty; }
 .adhkar-head span { font-size: 11.5px; color: rgba(244, 241, 232, 0.45); }
 .adhkar-head-rest { margin-top: 10px; }
 .adhkar-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px; }
+/* a crescent beside the month's name */
+.ram-title { display: inline-flex; align-items: center; gap: 9px; }
+.ram-title svg { width: 23px; height: 23px; color: #e8c98c; flex: none; }
+@media (max-width: 1024px) { .ram-title svg { width: 21px; height: 21px; } }
 .adhkar-row {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 9px 12px; border-radius: 10px; cursor: pointer; font-family: inherit;

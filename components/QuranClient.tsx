@@ -287,7 +287,6 @@ function QuranMob() {
   const [pos, setPos] = useState<Pos | null>(null);
   const [current, setCurrent] = useState(1);
   const [page, setPage] = useState(1);
-  const [listOpen, setListOpen] = useState(false);
   useEffect(() => {
     const p = readPos();
     setPos(p);
@@ -367,12 +366,11 @@ function QuranMob() {
       <header className="mock-head">
         <div className="mock-head-text">
           <h1 className="mob-title">المصحف</h1>
-          <p className="mob-sub">سورة {surah.name} · الجزء <bdi className="mock-num">{arabicDigits(juzOfAyah(pageOpens?.s ?? surah.n, pageOpens?.a ?? 1))}</bdi></p>
+          <p className="mob-sub">الجزء <bdi className="mock-num">{arabicDigits(juzOfAyah(pageOpens?.s ?? surah.n, pageOpens?.a ?? 1))}</bdi> · <Count n={surah.verses} forms={FORMS.ayah} /></p>
         </div>
         <div className="mock-head-acts">
-          <span className="mock-icon-btn mock-icon-surahs" onClick={() => setListOpen(!listOpen)} role="button" tabIndex={0} aria-label="كل السور">
-            <bdi className="mock-num">١١٤</bdi> سورة
-          </span>
+          {/* the same surah dropdown the web view carries, not a list that takes the page */}
+          <SurahPicker surahs={SURAHS} value={surah.n} onPick={openSurah} />
         </div>
       </header>
 
@@ -386,16 +384,7 @@ function QuranMob() {
         <ReciterPicker value={reciter} onChange={setReciter} variant={variant} />
       </div>
 
-      {listOpen ? (
-        <div className="desk-surah-list" style={{ maxHeight: 320 }}>
-          {SURAHS.map((s) => (
-            <span key={s.n} className={`desk-surah${s.n === current ? ' is-on' : ''}`} onClick={() => { setCurrent(s.n); setPage(pageOfSurah(s.n)); setListOpen(false); }} role="button" tabIndex={0}>
-              {s.name}<span><Count n={s.verses} forms={FORMS.ayah} /></span>
-            </span>
-          ))}
-        </div>
-      ) : (
-        <section className="mob-reader">
+      <section className="mob-reader">
           {pageStop ? (
             <div className="pg-turn pg-turn-mob" role="status">
               <span>الصفحة التالية بعد <bdi className="mock-num">{arabicDigits(Math.max(left, 0))}</bdi> ثوانٍ</span>
@@ -406,7 +395,6 @@ function QuranMob() {
             <Reader surah={surah} pos={pos} onPick={pick} variant={variant} wide={!wide} mob page={page} onPage={setPage} onAyahTap={tapAyah} onSurah={onSurahOnPage} onSurahPick={openSurah} allSurahs={SURAHS} />
           </div>
         </section>
-      )}
     </>
   );
 }
