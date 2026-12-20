@@ -12,6 +12,7 @@ export const FORMS = {
   hadith: { one: 'حديث واحد', two: 'حديثان', few: 'أحاديث', many: 'حديثًا' },
   ayah: { one: 'آية واحدة', two: 'آيتان', few: 'آيات', many: 'آية' },
   bab: { one: 'باب واحد', two: 'بابان', few: 'أبواب', many: 'بابًا' },
+  surah: { one: 'سورة واحدة', two: 'سورتان', few: 'سور', many: 'سورة' },
 } satisfies Record<string, CountForms>;
 
 export function Count({ n, forms }: { n: number; forms: CountForms }) {

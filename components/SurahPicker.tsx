@@ -118,7 +118,7 @@ export default function SurahPicker({
               placeholder="اكتب اسم السورة أو رقمها"
               aria-label="ابحث عن سورة"
             />
-            <span className="surah-count"><bdi className="mock-num">{ar(list.length)}</bdi></span>
+            <span className="surah-count"><Count n={list.length} forms={FORMS.surah} /></span>
           </div>
           <div className="surah-list">
             {list.map((s) => (
