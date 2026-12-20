@@ -63,6 +63,15 @@ function juzOf(surah: number) {
   return 1;
 }
 
+// the juz of a page, from the ayah the page opens with: a surah can span
+// several juz, so the surah number alone does not answer it
+function juzOfAyah(surah: number, ayah: number) {
+  for (const [j, data] of Object.entries(JUZS)) {
+    if (data.parts.some((p) => p.chapter === surah && ayah >= p.from && ayah <= p.to)) return Number(j);
+  }
+  return juzOf(surah);
+}
+
 function useSurah(n: number) {
   const [verses, setVerses] = useState<string[] | null>(null);
   useEffect(() => {
@@ -203,6 +212,14 @@ function QuranDesk() {
     }
   }, []);
   const surah = SURAHS.find((s) => s.n === current) ?? SURAHS[0];
+  const pageOpens = firstAyahOfPage[page];
+
+  // the header speaks for the page the reader is on: an arrow, a swipe or a
+  // direct page link moves the surah name with it
+  useEffect(() => {
+    const f = firstAyahOfPage[page];
+    if (f && f.s !== current) setCurrent(f.s);
+  }, [page]);
 
   // while a recitation runs the page follows it, so the badge never sits on a
   // page the reader has already left
@@ -254,7 +271,7 @@ function QuranDesk() {
       <header className="desk-b-head">
         <div className="desk-b-head-text">
           <h1>المصحف</h1>
-          <p>سورة {surah.name} · الجزء <bdi className="mock-num">{arabicDigits(juzOf(surah.n))}</bdi>{pos && pos.surah === surah.n ? <> · واقف عند الآية <bdi className="mock-num">{pos.ayah}</bdi></> : null}</p>
+          <p>سورة {surah.name} · الجزء <bdi className="mock-num">{arabicDigits(juzOfAyah(pageOpens?.s ?? surah.n, pageOpens?.a ?? 1))}</bdi>{pos && pos.surah === surah.n ? <> · واقف عند الآية <bdi className="mock-num">{pos.ayah}</bdi></> : null}</p>
         </div>
       </header>
       <div className="desk-quran-grid">
@@ -284,6 +301,11 @@ function QuranMob() {
     }
   }, []);
   const surah = SURAHS.find((s) => s.n === current) ?? SURAHS[0];
+  const pageOpens = firstAyahOfPage[page];
+  useEffect(() => {
+    const f = firstAyahOfPage[page];
+    if (f && f.s !== current) setCurrent(f.s);
+  }, [page]);
   const pick = (a: number) => {
     const next = { surah: current, ayah: a };
     setPos(next);
@@ -349,11 +371,11 @@ function QuranMob() {
       <header className="mock-head">
         <div className="mock-head-text">
           <h1 className="mob-title">المصحف</h1>
-          <p className="mob-sub">سورة {surah.name} · الجزء <bdi className="mock-num">{arabicDigits(juzOf(surah.n))}</bdi></p>
+          <p className="mob-sub">سورة {surah.name} · الجزء <bdi className="mock-num">{arabicDigits(juzOfAyah(pageOpens?.s ?? surah.n, pageOpens?.a ?? 1))}</bdi></p>
         </div>
         <div className="mock-head-acts">
-          <span className="mock-icon-btn" onClick={() => setListOpen(!listOpen)} role="button" tabIndex={0} aria-label="كل السور">
-            <bdi className="mock-num">١١٤</bdi>
+          <span className="mock-icon-btn mock-icon-surahs" onClick={() => setListOpen(!listOpen)} role="button" tabIndex={0} aria-label="كل السور">
+            <bdi className="mock-num">١١٤</bdi> سورة
           </span>
         </div>
       </header>
