@@ -811,7 +811,7 @@ p { text-wrap: pretty; }
     background: rgba(14, 18, 10, 0.95); border: 1px solid rgba(216, 178, 106, 0.18);
     backdrop-filter: blur(12px);
   }
-  body.has-bar .pg-bar { bottom: calc(132px + env(safe-area-inset-bottom)); }
+  body.has-bar .pg-bar { bottom: calc(138px + env(safe-area-inset-bottom)); }
 }
 .pg-next { font-size: 11.5px; color: rgba(244, 241, 232, 0.6); }
 .pg-count .mock-num { color: #e8c98c; }
