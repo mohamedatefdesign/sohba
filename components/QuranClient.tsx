@@ -267,7 +267,7 @@ function QuranDesk() {
       <header className="desk-b-head">
         <div className="desk-b-head-text">
           <h1>المصحف</h1>
-          <p>سورة {surah.name} · الجزء <bdi className="mock-num">{arabicDigits(juzOfAyah(pageOpens?.s ?? surah.n, pageOpens?.a ?? 1))}</bdi>{pos && pos.surah === surah.n ? <> · واقف عند الآية <bdi className="mock-num">{pos.ayah}</bdi></> : null}</p>
+          <p>سورة {surah.name} · الجزء <bdi className="mock-num">{arabicDigits(juzOfAyah(pageOpens?.s ?? surah.n, pageOpens?.a ?? 1))}</bdi>{pos && pos.surah === surah.n ? <> · واقف عند الآية <bdi className="mock-num">{arabicDigits(pos.ayah)}</bdi></> : null}</p>
         </div>
       </header>
       <div className="desk-quran-grid">
