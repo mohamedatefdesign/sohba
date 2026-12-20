@@ -1074,9 +1074,13 @@ p { text-wrap: pretty; }
   body.quran-fs .app-mobile .listen-row,
   body.quran-fs .app-mobile .mock-tabs,
   body.quran-fs .app-mobile .mob-place { display: none; }
-  body.quran-fs .app-mobile .mock-body { padding-top: 6px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  body.quran-fs .pg-stage { height: calc(100dvh - 196px); }
-  body.quran-fs.has-bar .pg-stage { height: calc(100dvh - 256px); }
+  /* the header, the chips and the tab bar are gone here, so the page owns the
+     whole height: the stage runs from the top edge to the page row, the row sits
+     against the foot (just above the player when it is up) and nothing is left
+     over at the bottom */
+  body.quran-fs .app-mobile .mock-body { padding-top: 6px; padding-bottom: 0; }
+  body.quran-fs[data-route="/quran"] .pg-stage { height: calc(100dvh - 62px); }
+  body.quran-fs[data-route="/quran"].has-bar .pg-stage { height: calc(100dvh - 112px); }
 }
 @media (min-width: 1025px) {
   body.quran-fs .desk-b-side, body.quran-fs .desk-b-head { display: none; }
