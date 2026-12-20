@@ -335,8 +335,8 @@ export default function MushafPageView({
         {data && ready ? (
           <Sheet page={data} pos={pos} onAyah={onAyah} onPage={onPage} />
         ) : (
-          <div className="pg-stage pg-loading">
-            <span>…</span>
+          <div className="pg-stage pg-loading" role="status" aria-live="polite">
+            <span className="sr-only">بنجهّز الصفحة</span>
           </div>
         )}
         <div className="pg-bar">
