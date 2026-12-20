@@ -169,6 +169,9 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     const v = videoRef.current;
     const a = audioRef.current;
     if (!v || !a) return;
+    // a page read aloud has no single file: its ayahs are scheduled on the Web
+    // Audio clock, so there is nothing to attach here
+    if (!item.stream) return;
     if (item.hls) {
       if (!a.paused) a.pause();
       a.removeAttribute('src');
