@@ -70,7 +70,8 @@ export default function AppShell({
   }, [fontId]);
   // some pages own the bottom of the screen: the mushaf keeps the player there
   useEffect(() => {
-    document.body.dataset.route = pathname ?? '';
+    // static export hands back '/quran/'; the stylesheet asks for '/quran'
+    document.body.dataset.route = (pathname ?? '/').replace(/\/+$/, '') || '/';
     return () => { delete document.body.dataset.route; };
   }, [pathname]);
   const placeKey = `${place.id}:${place.lat},${place.lon}:${methodId}:${fontId}`;
