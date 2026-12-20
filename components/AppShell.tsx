@@ -33,7 +33,6 @@ const TABS = [
   { href: '/quran', label: 'القرآن', Icon: IconQuran },
   { href: '/wird', label: 'الورد', Icon: IconWirdTab },
   { href: '/times', label: 'المواقيت', Icon: IconClock },
-  { href: '/sources', label: 'مصادر', Icon: IconSources },
   { href: '/more', label: 'المزيد', Icon: IconMore },
 ];
 
@@ -69,6 +68,11 @@ export default function AppShell({
   useEffect(() => {
     document.body.classList.toggle('font-amiri', fontId === 'amiri');
   }, [fontId]);
+  // some pages own the bottom of the screen: the mushaf keeps the player there
+  useEffect(() => {
+    document.body.dataset.route = pathname ?? '';
+    return () => { delete document.body.dataset.route; };
+  }, [pathname]);
   const placeKey = `${place.id}:${place.lat},${place.lon}:${methodId}:${fontId}`;
   return (
     <NowProvider>

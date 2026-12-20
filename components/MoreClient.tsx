@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { APP } from '@/lib/config';
 import AppShell from './AppShell';
-import { IconAdhkar, IconClock, IconFriday, IconMore, IconQuran, IconRadio, IconRamadan, IconWird } from './icons';
+import { IconAdhkar, IconClock, IconFriday, IconMore, IconQuran, IconRadio, IconRamadan, IconSources, IconWird } from './icons';
 
 const ITEMS = [
   { href: '/wird', label: 'الورد', note: 'القرآن والأذكار والتسبيح وتقدّم اليوم', Icon: IconWird },
@@ -14,6 +14,7 @@ const ITEMS = [
   { href: '/friday', label: 'يوم الجمعة', note: 'أحاديث الجمعة وأذكارها', Icon: IconFriday },
   { href: '/ramadan', label: 'رمضان', note: 'خُطة الشهر والتراويح', Icon: IconRamadan },
   { href: '/radio', label: 'البث الحي', note: 'قنوات مباشرة وإذاعات', Icon: IconRadio },
+  { href: '/sources', label: 'مصادر دينية', note: 'sunnah.com وويكي مصدر وquran.com والشاملة', Icon: IconSources },
 ];
 
 function List() {

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import meta from '@/data/quran-meta.json';
 import { BASE_PATH } from '@/lib/config';
+import Link from 'next/link';
 import AppShell from './AppShell';
 import { IconPlay, IconPause } from './icons';
 import { useLive } from './live';
@@ -377,6 +378,9 @@ function QuranMob() {
   return (
     <>
       <header className="mock-head">
+        <Link href="/" className="mob-back" aria-label="رجوع للرئيسية">
+          <span aria-hidden="true">›</span>
+        </Link>
         <div className="mock-head-text">
           <h1 className="mob-title">المصحف</h1>
           <p className="mob-sub">الجزء <bdi className="mock-num">{arabicDigits(juzOfAyah(pageOpens?.s ?? surah.n, pageOpens?.a ?? 1))}</bdi> · <Count n={surah.verses} forms={FORMS.ayah} /></p>
