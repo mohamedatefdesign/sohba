@@ -128,8 +128,13 @@ function Sheet({
 }) {
   const { recit, playing, togglePlay } = useLive();
   const stageRef = useRef<HTMLDivElement>(null);
-  const [fs, setFs] = useState(0);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
+  // how wide this page's column really is, in em: the widest line of the page
+  // measured after it renders. pages are not all the same width (some run a few
+  // percent wider), so the size follows the page rather than a guess, and no
+  // letter is ever left outside the column
+  const [col, setCol] = useState({ p: 0, em: 0 });
   // turning the page the way a mushaf is turned: a swipe left brings the next
   // page, a swipe right goes back
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -137,28 +142,40 @@ function Sheet({
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const fit = () => {
-      const w = el.clientWidth;
-      const h = el.clientHeight;
-      if (!w || !h) return;
-      // the width is the hard limit: the lines are justified to the full
-      // column, so a glyph may never leave it. the height is filled with what
-      // the width allows, and the leftover is the page's own margin
-      const byW = (w - GUT * 2) / LINE_EM;
-      const byH = h / (LINES * PITCH);
-      setFs(Math.max(8, Math.min(byW, byH)));
-      setBox({ w, h });
-    };
+    const fit = () => setBox({ w: el.clientWidth, h: el.clientHeight });
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
+  const em = col.p === page.page && col.em > 0 ? col.em : LINE_EM;
+  // the width is the hard limit: the column is the page's own, so a glyph may
+  // never leave it. the height is filled with what the width allows, and the
+  // leftover is the page's own margin
+  const byW = box.w ? (box.w - GUT * 2) / em : 0;
+  const byH = box.h ? box.h / (LINES * PITCH) : 0;
+  const fs = byW && byH ? Math.max(8, Math.min(byW, byH)) : 0;
+
+  useLayoutEffect(() => {
+    const sh = sheetRef.current;
+    if (!sh || !fs) return;
+    const rng = document.createRange();
+    let widest = 0;
+    sh.querySelectorAll('.pg-line').forEach((l) => {
+      rng.selectNodeContents(l);
+      const w = rng.getBoundingClientRect().width;
+      if (w > widest) widest = w;
+    });
+    if (!widest) return;
+    const next = Math.min(18, Math.max(14, widest / fs));
+    if (Math.abs(next - (col.p === page.page ? col.em : 0)) > 0.01) setCol({ p: page.page, em: next });
+  }, [fs, page.page, col]);
+
   const sounding = recit && recit.ayah > 0 ? `${recit.surah}:${recit.ayah}` : null;
   const here = pos ? `${pos.surah}:${pos.ayah}` : null;
   const fam = fontFam(page.page);
-  const textW = fs * LINE_EM;
+  const textW = fs * em;
   const textH = fs * LINES * PITCH;
   const vPad = Math.max(0, Math.min(fs * PAD, (box.h - textH) / 2));
   const sheetW = box.w ? Math.min(box.w, textW + GUT * 2) : textW;
@@ -187,6 +204,7 @@ function Sheet({
     >
       {fs > 0 ? (
         <div
+          ref={sheetRef}
           className={`pg-sheet${short ? ' is-short' : ''}`}
           style={{ width: sheetW, height: sheetH, paddingBlock: vPad, paddingInline: GUT, fontSize: fs, lineHeight: `${fs * PITCH}px` }}
         >
