@@ -1079,8 +1079,14 @@ p { text-wrap: pretty; }
      against the foot (just above the player when it is up) and nothing is left
      over at the bottom */
   body.quran-fs .app-mobile .mock-body { padding-top: 6px; padding-bottom: 0; }
-  body.quran-fs[data-route="/quran"] .pg-stage { height: calc(100dvh - 62px); }
-  body.quran-fs[data-route="/quran"].has-bar .pg-stage { height: calc(100dvh - 112px); }
+  /* in full screen the player rides at the top: it belongs at the head of a
+     reading screen, and it takes the place the header left instead of the page
+     stretching into empty space */
+  body.quran-fs[data-route="/quran"] .player-bar { top: 0; bottom: auto; border-radius: 0 0 16px 16px; }
+  body.quran-fs[data-route="/quran"].has-bar .app-mobile .mock-body { padding-top: 56px; }
+  body.quran-fs[data-route="/quran"] .pg-bar { bottom: calc(8px + env(safe-area-inset-bottom)); }
+  body.quran-fs[data-route="/quran"] .pg-stage { height: calc(100dvh - 70px); }
+  body.quran-fs[data-route="/quran"].has-bar .pg-stage { height: calc(100dvh - 120px); }
 }
 @media (min-width: 1025px) {
   body.quran-fs .desk-b-side, body.quran-fs .desk-b-head { display: none; }

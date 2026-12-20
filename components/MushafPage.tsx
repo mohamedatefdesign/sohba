@@ -81,6 +81,9 @@ const arabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤�
 // widest line came out at 16.001em), and a line box is 1.644em tall
 const LINE_EM = 16.03;
 const PITCH = 1.644;
+// the leading opens up to fill the frame, but only this far: past it the page
+// stops reading as a mushaf page and starts looking like loose lines
+const PITCH_MAX = 2.2;
 const PAD = 0.95;
 const LINES = 15;
 // the page fills the frame instead of sitting inside it, so it carries no side
@@ -159,6 +162,13 @@ function Sheet({
   const byW = box.w ? (box.w - GUT * 2) / em : 0;
   const byH = box.h ? box.h / (LINES * PITCH) : 0;
   const fs = byW && byH ? Math.max(8, Math.min(byW, byH)) : 0;
+  // the leading takes the height the frame has: the glyphs are set by the width,
+  // and the space between the lines closes what is left, up to the cap. every
+  // page gets the same leading for the same frame, so turning a page is not a
+  // change of spacing
+  const heads = page.lines.filter((l) => l.type === 'surah-header').length;
+  const headExtra = heads * (0.24 * fs + 2);
+  const pitch = fs ? Math.min(PITCH_MAX, Math.max(PITCH, (box.h - headExtra) / (LINES * fs))) : PITCH;
 
   useLayoutEffect(() => {
     const sh = sheetRef.current;
@@ -179,10 +189,9 @@ function Sheet({
   const here = pos ? `${pos.surah}:${pos.ayah}` : null;
   const fam = fontFam(page.page);
   const textW = fs * em;
-  const textH = fs * LINES * PITCH;
-  const vPad = Math.max(0, Math.min(fs * PAD, (box.h - textH) / 2));
+  const textH = fs * LINES * pitch + headExtra;
   const sheetW = box.w ? Math.min(box.w, textW + GUT * 2) : textW;
-  const sheetH = box.h ? Math.min(box.h, textH + vPad * 2) : textH;
+  const sheetH = box.h ? Math.min(box.h, textH) : textH;
   const short = page.lines.length < LINES;
 
   return (
@@ -209,7 +218,7 @@ function Sheet({
         <div
           ref={sheetRef}
           className={`pg-sheet${short ? ' is-short' : ''}`}
-          style={{ width: sheetW, height: sheetH, paddingBlock: vPad, paddingInline: GUT, fontSize: fs, lineHeight: `${fs * PITCH}px` }}
+          style={{ width: sheetW, height: sheetH, paddingInline: GUT, fontSize: fs, lineHeight: `${fs * pitch}px` }}
         >
           {page.lines.map((ln, i) => {
             if (ln.type === 'surah-header') {
