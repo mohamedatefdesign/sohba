@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ADHAN_VOICES, getAdhanPrefs, primeChime, setAdhanPrefs, voiceById, type AdhanPrefs } from '@/lib/adhan';
+import { ADHAN_VOICES, DEFAULT_PREFS, getAdhanPrefs, primeChime, setAdhanPrefs, voiceById, type AdhanPrefs } from '@/lib/adhan';
 import { useLive } from './live';
 
 const OFFSETS = [0, 5, 10, 15];
@@ -8,17 +8,20 @@ const OFFSETS = [0, 5, 10, 15];
 // where the adhan is set up: which muezzin, how long before, and a way to hear it
 export default function AdhanCard({ variant }: { variant: 'desk' | 'mob' }) {
   const live = useLive();
-  const [prefs, setPrefs] = useState<AdhanPrefs>(() => getAdhanPrefs());
+  // the first render is the prerendered one: it cannot know the saved prefs or
+  // the browser's notification permission, so both arrive after mount. reading
+  // them here instead is what threw React #418 on /times/ at every width.
+  const [prefs, setPrefs] = useState<AdhanPrefs>(DEFAULT_PREFS);
   const [note, setNote] = useState('');
+  const [permission, setPermission] = useState<string>('none');
 
   useEffect(() => {
+    setPrefs(getAdhanPrefs());
+    setPermission(typeof Notification === 'undefined' ? 'none' : Notification.permission);
     const sync = () => setPrefs(getAdhanPrefs());
     window.addEventListener('sohba-adhan', sync);
     return () => window.removeEventListener('sohba-adhan', sync);
   }, []);
-
-  const permission =
-    typeof Notification === 'undefined' ? 'none' : Notification.permission;
 
   const enable = () => {
     // this tap is what lets the browser start a sound later, at prayer time
