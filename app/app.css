@@ -1085,7 +1085,8 @@ p { text-wrap: pretty; }
      stretching into empty space */
   body.quran-fs[data-route="/quran"] .player-bar { top: 0; bottom: auto; border-radius: 0 0 16px 16px; }
   body.quran-fs[data-route="/quran"].has-bar .app-mobile .mock-body { padding-top: 56px; }
-  body.quran-fs[data-route="/quran"] .pg-bar { bottom: calc(8px + env(safe-area-inset-bottom)); }
+  body.quran-fs[data-route="/quran"] .pg-bar,
+  body.quran-fs[data-route="/quran"].has-bar .pg-bar { bottom: calc(8px + env(safe-area-inset-bottom)); }
   body.quran-fs[data-route="/quran"] .pg-stage { height: calc(100dvh - 70px); }
   body.quran-fs[data-route="/quran"].has-bar .pg-stage { height: calc(100dvh - 120px); }
 }
