@@ -6,7 +6,7 @@ import { APP } from '@/lib/config';
 import { clock, nextPrayer } from '@/lib/prayer';
 import { NowProvider, useNow } from '@/lib/useNow';
 import {
-  IconAdhkar, IconClock, IconFriday, IconHome, IconMoon, IconMore, IconQuran, IconRadio, IconRamadan, IconWird, IconWirdTab,
+  IconAdhkar, IconClock, IconFriday, IconHome, IconMoon, IconMore, IconQuran, IconRadio, IconRamadan, IconSources, IconWird, IconWirdTab,
 } from './icons';
 import { loadPlace, usePlace } from '@/lib/place';
 import { loadPrefs, useFontId, useMethodId } from '@/lib/prefs';
@@ -24,6 +24,7 @@ const NAV = [
   { href: '/friday', label: 'الجمعة', Icon: IconFriday },
   { href: '/ramadan', label: 'رمضان', Icon: IconRamadan },
   { href: '/radio', label: 'البث الحي', Icon: IconRadio },
+  { href: '/sources', label: 'مصادر دينية', Icon: IconSources },
   { href: '/settings', label: 'الإعدادات', Icon: IconSettings },
 ];
 
@@ -32,6 +33,7 @@ const TABS = [
   { href: '/quran', label: 'القرآن', Icon: IconQuran },
   { href: '/wird', label: 'الورد', Icon: IconWirdTab },
   { href: '/times', label: 'المواقيت', Icon: IconClock },
+  { href: '/sources', label: 'مصادر', Icon: IconSources },
   { href: '/more', label: 'المزيد', Icon: IconMore },
 ];
 

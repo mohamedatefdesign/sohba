@@ -56,3 +56,6 @@ export const IconFriday = (p: P) => (
 export const IconRamadan = (p: P) => (
   <svg viewBox="0 0 24 24" {...s} {...p}><path d="M15.6 4.6a7.6 7.6 0 1 0 4.2 12.9 8.4 8.4 0 0 1-4.2-12.9z" /><path d="M18.6 5.2l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" stroke="none" /></svg>
 );
+export const IconSources = (p: P) => (
+  <svg viewBox="0 0 24 24" {...s} {...p}><path d="M4.5 5.2h4.2a2 2 0 0 1 2 2v11.6a1.6 1.6 0 0 0-1.6-1.6H4.5z" /><path d="M19.5 5.2h-4.2a2 2 0 0 0-2 2v11.6a1.6 1.6 0 0 1 1.6-1.6h4.6z" /><path d="M12 7.2v11.6" /></svg>
+);

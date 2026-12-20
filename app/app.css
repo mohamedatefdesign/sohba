@@ -1136,3 +1136,26 @@ p { text-wrap: pretty; }
 }
 .menu-layer .surah-row.is-on, .menu-layer .reciter-row.is-on { border-radius: 8px; margin: 2px 4px; border-top-color: transparent; }
 .menu-layer .surah-search { position: sticky; top: 0; background: #14180f; z-index: 1; }
+
+/* ===== مصادر دينية ===== */
+.src-item { text-decoration: none; }
+.src-kind { margin-inline-start: 6px; font-style: normal; font-size: 10px; color: #e8c98c; opacity: 0.85; }
+.src-out { color: rgba(232, 201, 140, 0.75); font-size: 13px; }
+.src-desk { display: flex; flex-direction: column; padding: 4px; }
+.src-drow {
+  display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr) 18px; align-items: baseline; gap: 14px;
+  padding: 13px 14px; border-radius: 12px; text-decoration: none; color: inherit;
+}
+.src-drow + .src-drow { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+@media (hover: hover) { .src-drow:hover { background: rgba(255, 255, 255, 0.04); } }
+.src-dname { font-size: 14px; font-weight: 600; color: #f6efe0; }
+.src-dnote { font-size: 12.5px; color: rgba(244, 241, 232, 0.55); }
+/* the phone tab bar carries six labels now: keep them on one line */
+@media (max-width: 1024px) {
+  .app-mobile .mock-tabs { padding-inline: 4px; }
+  .app-mobile .mock-tab { gap: 4px; }
+  .app-mobile .mock-tab-label { font-size: 9px; letter-spacing: -0.2px; }
+  .app-mobile .mock-tab-icon svg { width: 20px; height: 20px; }
+}
+.had-credit { margin: 0 0 10px; font-size: 11.5px; color: rgba(244, 241, 232, 0.45); }
+.had-credit a { color: #e8c98c; text-decoration: none; border-bottom: 1px solid rgba(232, 201, 140, 0.35); }

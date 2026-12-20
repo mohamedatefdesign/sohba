@@ -84,6 +84,12 @@ function Body() {
 
   return (
     <div className="adhkar-wrap">
+      {/* where the text comes from, said on the page and not only in a footnote */}
+      <p className="had-credit">
+        مصدر نصوص الأحاديث:{' '}
+        <a href="https://sunnah.com" target="_blank" rel="noopener noreferrer">sunnah.com</a>
+        {' '}· الأرقام زي ما هي عندهم.
+      </p>
       {!slug ? (
         <>
           <div className="had-search">
