@@ -318,6 +318,8 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 @media (min-width: 1025px) {
   body.has-bar .desk-b-main { padding-bottom: 92px; }
   body.has-bar .desk-b-side { padding-bottom: 92px; }
+  /* the reader's page-turn row must stay above the bar, not under it */
+  body.has-bar .pg-stage { height: calc(100dvh - 358px); }
 }
 
 .live-spin {
