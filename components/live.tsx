@@ -640,14 +640,15 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     <Ctx.Provider
       value={{ surahEnd, clearSurahEnd: () => setSurahEnd(null), playDhikr, videoWin, setVideoWin, channels: CHANNELS, now, channel, channelId, playing, status, recit, reciter, setReciter, rate, rateUp: () => stepRate(1), rateDown: () => stepRate(-1), playAyah, playPage, setEndGate, pageStop, clearPageStop, playSurah, play, playRadio, toggle, togglePlay, pause, stop, adhanOn, adhanName, adhanLoading, playAdhan, stopAdhan, unlockAdhan }}
     >
-      {isVideo && (
-        <div
-          ref={boxRef}
-          className={`video-win${videoWin ? '' : ' is-off'}${pos ? ' is-moved' : ''}`}
-          dir="rtl"
-          style={pos ? { top: pos.y, left: pos.x, right: 'auto', bottom: 'auto' } : undefined}
-          aria-hidden={!videoWin}
-        >
+      {/* the video element stays mounted even while its window is closed: a
+          stream must not be lost because the picture was put away */}
+      <div
+        ref={boxRef}
+        className={`video-win${isVideo && videoWin ? '' : ' is-off'}${pos ? ' is-moved' : ''}`}
+        dir="rtl"
+        style={pos ? { top: pos.y, left: pos.x, right: 'auto', bottom: 'auto' } : undefined}
+        aria-hidden={!isVideo || !videoWin}
+      >
           <div className="video-win-top" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd} style={{ cursor: 'grab', touchAction: 'none' }}>
             <span className="live-badge"><i className="live-dot" aria-hidden="true" />بث مباشر</span>
             <div className="live-overlay-acts">
@@ -663,9 +664,8 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
             {status === 'error' && (
               <div className="live-overlay-wait">مش قادر أشغّل البث دلوقتي · جرّب تاني</div>
             )}
-          </div>
         </div>
-      )}
+      </div>
 
       {now && (
         <div className="player-bar" dir="rtl">
