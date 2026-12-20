@@ -77,11 +77,15 @@ function loadFont(p: number) {
 const arabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 
 // every line of a page is justified to the same width: the glyph advances of
-// the page font add up to ~15.7em, and a line box is 1.644em tall
-const LINE_EM = 16.0;
+// the page font add up to 16em to within a hair (measured across pages, the
+// widest line came out at 16.001em), and a line box is 1.644em tall
+const LINE_EM = 16.03;
 const PITCH = 1.644;
 const PAD = 0.95;
 const LINES = 15;
+// the page fills the frame instead of sitting inside it, so it carries no side
+// margin of its own; the wrap around it holds the gutter off the screen edge
+const GUT = 0;
 
 type Part = { text: string; mark?: boolean };
 type Run = { key: string; surah: number; ayah: number; parts: Part[] };
@@ -125,6 +129,7 @@ function Sheet({
   const { recit, playing, togglePlay } = useLive();
   const stageRef = useRef<HTMLDivElement>(null);
   const [fs, setFs] = useState(0);
+  const [box, setBox] = useState({ w: 0, h: 0 });
   // turning the page the way a mushaf is turned: a swipe left brings the next
   // page, a swipe right goes back
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -136,9 +141,13 @@ function Sheet({
       const w = el.clientWidth;
       const h = el.clientHeight;
       if (!w || !h) return;
-      const byW = w / (LINE_EM + PAD * 2);
-      const byH = h / (LINES * PITCH + PAD * 2);
+      // the width is the hard limit: the lines are justified to the full
+      // column, so a glyph may never leave it. the height is filled with what
+      // the width allows, and the leftover is the page's own margin
+      const byW = (w - GUT * 2) / LINE_EM;
+      const byH = h / (LINES * PITCH);
       setFs(Math.max(8, Math.min(byW, byH)));
+      setBox({ w, h });
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -149,8 +158,11 @@ function Sheet({
   const sounding = recit && recit.ayah > 0 ? `${recit.surah}:${recit.ayah}` : null;
   const here = pos ? `${pos.surah}:${pos.ayah}` : null;
   const fam = fontFam(page.page);
-  const sheetW = fs * (LINE_EM + PAD * 2);
-  const sheetH = fs * (LINES * PITCH + PAD * 2);
+  const textW = fs * LINE_EM;
+  const textH = fs * LINES * PITCH;
+  const vPad = Math.max(0, Math.min(fs * PAD, (box.h - textH) / 2));
+  const sheetW = box.w ? Math.min(box.w, textW + GUT * 2) : textW;
+  const sheetH = box.h ? Math.min(box.h, textH + vPad * 2) : textH;
   const short = page.lines.length < LINES;
 
   return (
@@ -176,7 +188,7 @@ function Sheet({
       {fs > 0 ? (
         <div
           className={`pg-sheet${short ? ' is-short' : ''}`}
-          style={{ width: sheetW, height: sheetH, padding: fs * PAD, fontSize: fs, lineHeight: `${fs * PITCH}px` }}
+          style={{ width: sheetW, height: sheetH, paddingBlock: vPad, paddingInline: GUT, fontSize: fs, lineHeight: `${fs * PITCH}px` }}
         >
           {page.lines.map((ln, i) => {
             if (ln.type === 'surah-header') {
