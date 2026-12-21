@@ -171,6 +171,7 @@ export function hijriLabel(day: Day) {
 
 export function greeting(now: Date) {
   const h = now.getHours();
+  if (h < 4) return 'أهلاً';
   if (h < 12) return 'صباح الخير';
   return 'مساء الخير';
 }

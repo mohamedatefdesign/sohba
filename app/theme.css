@@ -194,3 +194,15 @@ body[data-theme="night"] .ticker-card .ticker-fade-top, body[data-theme="night"]
 body[data-theme="night"] .ticker-card .ticker-fade-bottom, body[data-theme="night"] .ticker-fade-bottom { background: linear-gradient(0deg, rgba(11, 18, 38, 0.97) 0%, rgba(11, 18, 38, 0.55) 58%, rgba(11, 18, 38, 0) 100%) !important; }
 body[data-theme="day"] .ticker-card .ticker-fade-top, body[data-theme="day"] .ticker-fade-top { background: linear-gradient(180deg, rgba(22, 28, 20, 0.97) 0%, rgba(22, 28, 20, 0.55) 58%, rgba(22, 28, 20, 0) 100%) !important; }
 body[data-theme="day"] .ticker-card .ticker-fade-bottom, body[data-theme="day"] .ticker-fade-bottom { background: linear-gradient(0deg, rgba(22, 28, 20, 0.97) 0%, rgba(22, 28, 20, 0.55) 58%, rgba(22, 28, 20, 0) 100%) !important; }
+
+/* the ticker's edges fade by masking the viewport instead of painting an opaque
+   band over the glass card */
+body[data-theme="night"] .ticker-fade-top,
+body[data-theme="night"] .ticker-fade-bottom,
+body[data-theme="day"] .ticker-fade-top,
+body[data-theme="day"] .ticker-fade-bottom { display: none !important; background: none !important; }
+body[data-theme="night"] .ticker-viewport,
+body[data-theme="day"] .ticker-viewport {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+}

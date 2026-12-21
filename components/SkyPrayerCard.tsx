@@ -22,8 +22,8 @@ export default function SkyPrayerCard({ now }: { now: Date | null }) {
     const h = Math.floor(s / 3600);
     const m = Math.floor((s % 3600) / 60);
     const ss = s % 60;
-    const d = (v: number) => String(v).replace(/\d/g, (x) => '٠١٢٣٤٥٦٧٨٩'[Number(x)]);
-    return `${d(h)}:${d(m).padStart(2, '٠')}:${d(ss).padStart(2, '٠')}`;
+    const d = (v: number) => String(v).padStart(2, '0');
+    return `${h}:${d(m)}:${d(ss)}`;
   };
   const gregorian = now
     ? now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: getPlace().tz })
