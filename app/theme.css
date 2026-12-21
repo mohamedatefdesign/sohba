@@ -215,14 +215,14 @@ body[data-theme="day"] .ticker-viewport {
   --glass-edge: rgba(255, 255, 255, 0.14);
   --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(255, 255, 255, 0.045), inset 0 0 40px rgba(255, 255, 255, 0.03);
   --glass-drop: 0 20px 44px -28px rgba(0, 0, 0, 0.62);
-  --glass-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.14'/></svg>");
+  --glass-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='80' height='80' filter='url(%23n)' opacity='0.06'/></svg>");
 }
 .desk-card, .desk-day-card, .desk-fast-card, .desk-tl-card, .desk-plan-card, .desk-debt-card,
 .desk-week-card, .desk-hadith-card, .mock-card, .mock-hadith, .mock-wird, .mock-more,
 .set-card, .stub, .place-bar, .adhkar-card, .adhkar-row, .mock-tabs, .live-card, .video-win {
   background-color: transparent;
   background-image: var(--glass-noise), var(--glass-bg);
-  background-size: 120px 120px, auto;
+  background-size: 80px 80px, auto;
   background-repeat: repeat, no-repeat;
   border: 1px solid var(--glass-edge);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
@@ -281,5 +281,6 @@ body[data-theme="day"] .hero-sky :where(.mock-sky-time b, .mock-mer, .mock-sky-c
 body[data-theme="day"] :where(.hero-sky, .mock-sky, .player-bar, .video-win) :where(.mock-sky-time b, .brand-tag) { color: #e8c98c; }
 body[data-theme="day"] .hero-sky { background-color: rgba(30, 36, 26, 0.55); }
 body[data-theme="day"] .desk-b-side { background-color: rgba(255, 255, 255, 0.55); }
+body[data-theme="day"] .mock-more { background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(58, 70, 44, 0.14); border-radius: 999px; padding: 3px 10px; color: #1f2419 !important; }
 body[data-theme="day"] .desk-b-side :where(*) { color: #1f2419; }
 body[data-theme="day"] .desk-b-side .brand-tag { color: #6f5410; }
