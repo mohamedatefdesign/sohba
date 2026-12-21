@@ -81,6 +81,9 @@ type LiveApi = {
   recit: Recitation | null;
   reciter: string;
   setReciter: (id: string) => void;
+  /** how far the current recitation has got, and how long it is */
+  elapsed: number;
+  total: number;
   rate: number;
   rateUp: () => void;
   rateDown: () => void;
@@ -139,6 +142,26 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   // that is sounding, and the speed stays where he set it
   const [recit, setRecit] = useState<Recitation | null>(null);
   const [rate, setRate] = useState(1);
+  const [elapsed, setElapsed] = useState(0);
+  const [total, setTotal] = useState(0);
+  // the listen screen shows how far the recitation has got
+  useEffect(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    const onTime = () => setElapsed(a.currentTime);
+    const onLen = () => setTotal(Number.isFinite(a.duration) ? a.duration : 0);
+    const onEnd = () => { setElapsed(0); setTotal(0); };
+    a.addEventListener('timeupdate', onTime);
+    a.addEventListener('loadedmetadata', onLen);
+    a.addEventListener('durationchange', onLen);
+    a.addEventListener('ended', onEnd);
+    return () => {
+      a.removeEventListener('timeupdate', onTime);
+      a.removeEventListener('loadedmetadata', onLen);
+      a.removeEventListener('durationchange', onLen);
+      a.removeEventListener('ended', onEnd);
+    };
+  }, []);
   const [reciter, setReciterState] = useState(RECITERS[0].id);
   const reciterRef = useRef(RECITERS[0].id);
   const recitRef = useRef<Recitation | null>(null);
@@ -712,7 +735,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ surahEnd, clearSurahEnd: () => setSurahEnd(null), playDhikr, videoWin, setVideoWin, channels: CHANNELS, now, channel, channelId, playing, status, recit, reciter, setReciter, rate, rateUp: () => stepRate(1), rateDown: () => stepRate(-1), playAyah, playPage, setEndGate, pageStop, clearPageStop, playSurah, play, playRadio, toggle, togglePlay, pause, stop, adhanOn, adhanName, adhanLoading, playAdhan, stopAdhan, unlockAdhan }}
+      value={{ surahEnd, clearSurahEnd: () => setSurahEnd(null), playDhikr, videoWin, setVideoWin, channels: CHANNELS, now, channel, channelId, playing, status, recit, reciter, setReciter, elapsed, total, rate, rateUp: () => stepRate(1), rateDown: () => stepRate(-1), playAyah, playPage, setEndGate, pageStop, clearPageStop, playSurah, play, playRadio, toggle, togglePlay, pause, stop, adhanOn, adhanName, adhanLoading, playAdhan, stopAdhan, unlockAdhan }}
     >
       {/* the video element stays mounted even while its window is closed: a
           stream must not be lost because the picture was put away */}

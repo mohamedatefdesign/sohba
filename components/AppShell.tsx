@@ -6,7 +6,7 @@ import { APP } from '@/lib/config';
 import { clock, nextPrayer } from '@/lib/prayer';
 import { NowProvider, useNow } from '@/lib/useNow';
 import {
-  IconAdhkar, IconClock, IconFriday, IconHome, IconMoon, IconMore, IconQuran, IconRadio, IconRamadan, IconSources, IconWird, IconWirdTab,
+  IconAdhkar, IconClock, IconFriday, IconHome, IconMoon, IconMore, IconPlay, IconQuran, IconRadio, IconRamadan, IconSources, IconWird, IconWirdTab,
 } from './icons';
 import { loadPlace, usePlace } from '@/lib/place';
 import { loadPrefs, useFontId, useMethodId } from '@/lib/prefs';
@@ -18,7 +18,8 @@ const NAV = [
   { href: '/wird', label: 'الورد', Icon: IconWird },
   { href: '/adhkar', label: 'الأذكار', Icon: IconAdhkar },
   { href: '/sabha', label: 'السبحة', Icon: IconWird },
-  { href: '/quran', label: 'القرآن', Icon: IconQuran },
+  { href: '/quran', label: 'المصحف', Icon: IconQuran },
+  { href: '/listen', label: 'استماع', Icon: IconPlay },
   { href: '/times', label: 'المواقيت', Icon: IconClock },
   { href: '/hadith', label: 'الحديث', Icon: IconFriday },
   { href: '/friday', label: 'الجمعة', Icon: IconFriday },
@@ -30,8 +31,8 @@ const NAV = [
 
 const TABS = [
   { href: '/', label: 'الرئيسية', Icon: IconHome },
-  { href: '/quran', label: 'القرآن', Icon: IconQuran },
-  { href: '/wird', label: 'الورد', Icon: IconWirdTab },
+  { href: '/quran', label: 'المصحف', Icon: IconQuran },
+  { href: '/listen', label: 'استماع', Icon: IconPlay },
   { href: '/times', label: 'المواقيت', Icon: IconClock },
   { href: '/more', label: 'المزيد', Icon: IconMore },
 ];
