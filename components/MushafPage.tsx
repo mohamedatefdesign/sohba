@@ -328,6 +328,11 @@ export default function MushafPageView({
 }) {
   const [data, setData] = useState<PageData | null>(pages.get(page) ?? null);
   const [ready, setReady] = useState(false);
+  // a page's data arrives after the reader may already have moved on (or after
+  // the saved position restored another page). a late fetch must never speak for
+  // the page on screen, or the header names the surah of a page nobody is on
+  const pageRef = useRef(page);
+  pageRef.current = page;
 
   useEffect(() => {
     let alive = true;
@@ -335,6 +340,7 @@ export default function MushafPageView({
     setReady(false);
     Promise.all([loadPage(page), loadFont(page)]).then(([d]) => {
       if (!alive) return;
+      if (pageRef.current !== page) return;
       setData(d);
       setReady(true);
       const head = d?.lines.find((l) => l.type === 'surah-header');
