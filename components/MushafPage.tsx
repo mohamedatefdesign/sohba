@@ -154,13 +154,17 @@ function Sheet({
   const fit = () => {
     const el = stageRef.current;
     if (!el) return;
-    const bottom = el.getBoundingClientRect().bottom;
+    const box = el.getBoundingClientRect();
+    const bottom = box.bottom;
+    const mid = box.top + box.height / 2;
     let foot = 0;
     for (const sel of ['.pg-bar', '.player-bar']) {
       const b = document.querySelector(sel);
       if (!b) continue;
       const r = b.getBoundingClientRect();
-      if (r.height > 0) foot = Math.max(foot, bottom - r.top);
+      // only what sits at the foot counts: in full screen the player rides at
+      // the head, and reading it as a foot collapsed the page to 8px type
+      if (r.height > 0 && r.top > mid) foot = Math.max(foot, bottom - r.top);
     }
     setBox({ w: el.clientWidth, h: el.clientHeight, foot: foot > 0 ? foot + 4 : 0 });
   };
