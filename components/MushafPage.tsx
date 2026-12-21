@@ -125,9 +125,12 @@ function Sheet({
   pos,
   onAyah,
   onPage,
+  swipe,
 }: {
   page: PageData;
   pos: { surah: number; ayah: number } | null;
+  /** turning the page by hand is a full-screen gesture only */
+  swipe: boolean;
   onAyah: (s: number, a: number) => void;
   onPage: (p: number) => void;
 }) {
@@ -222,13 +225,14 @@ function Sheet({
       className="pg-stage"
       ref={stageRef}
       onTouchStart={(e) => {
+        if (!swipe) return;
         const t0 = e.touches[0];
         touch.current = { x: t0.clientX, y: t0.clientY };
       }}
       onTouchEnd={(e) => {
         const s0 = touch.current;
         touch.current = null;
-        if (!s0) return;
+        if (!swipe || !s0) return;
         const t1 = e.changedTouches[0];
         const dx = t1.clientX - s0.x;
         const dy = t1.clientY - s0.y;
@@ -362,7 +366,7 @@ export default function MushafPageView({
     <>
       <div className="pg-wrap">
         {data && ready ? (
-          <Sheet page={data} pos={pos} onAyah={onAyah} onPage={onPage} />
+          <Sheet page={data} pos={pos} onAyah={onAyah} onPage={onPage} swipe={!!fs} />
         ) : (
           <div className="pg-stage pg-loading" role="status" aria-live="polite">
             <span className="sr-only">بنجهّز الصفحة</span>
