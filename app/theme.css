@@ -189,3 +189,8 @@ body[data-theme="night"] .ticker-fade-top { background: linear-gradient(180deg, 
 body[data-theme="night"] .ticker-fade-bottom { background: linear-gradient(0deg, rgba(11, 18, 38, 0.97) 0%, rgba(11, 18, 38, 0.6) 55%, rgba(11, 18, 38, 0) 100%); }
 body[data-theme="day"] .ticker-fade-top { background: linear-gradient(180deg, rgba(22, 28, 20, 0.97) 0%, rgba(22, 28, 20, 0.6) 55%, rgba(22, 28, 20, 0) 100%); }
 body[data-theme="day"] .ticker-fade-bottom { background: linear-gradient(0deg, rgba(22, 28, 20, 0.97) 0%, rgba(22, 28, 20, 0.6) 55%, rgba(22, 28, 20, 0) 100%); }
+/* the app's own ticker-fade rules are more specific, so these need the bump */
+body[data-theme="night"] .ticker-card .ticker-fade-top, body[data-theme="night"] .ticker-fade-top { background: linear-gradient(180deg, rgba(11, 18, 38, 0.97) 0%, rgba(11, 18, 38, 0.55) 58%, rgba(11, 18, 38, 0) 100%) !important; }
+body[data-theme="night"] .ticker-card .ticker-fade-bottom, body[data-theme="night"] .ticker-fade-bottom { background: linear-gradient(0deg, rgba(11, 18, 38, 0.97) 0%, rgba(11, 18, 38, 0.55) 58%, rgba(11, 18, 38, 0) 100%) !important; }
+body[data-theme="day"] .ticker-card .ticker-fade-top, body[data-theme="day"] .ticker-fade-top { background: linear-gradient(180deg, rgba(22, 28, 20, 0.97) 0%, rgba(22, 28, 20, 0.55) 58%, rgba(22, 28, 20, 0) 100%) !important; }
+body[data-theme="day"] .ticker-card .ticker-fade-bottom, body[data-theme="day"] .ticker-fade-bottom { background: linear-gradient(0deg, rgba(22, 28, 20, 0.97) 0%, rgba(22, 28, 20, 0.55) 58%, rgba(22, 28, 20, 0) 100%) !important; }
