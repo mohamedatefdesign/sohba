@@ -5,6 +5,7 @@ import { BASE_PATH } from '@/lib/config';
 import { IconFriday } from './icons';
 import { Count, FORMS } from './Count';
 import collectionsJson from '@/data/hadith-collections.json';
+import { LoadFail, Skeleton, useSlow } from './skel';
 
 type Collection = { slug: string; name: string; hadiths: number; chapters: number; mb: number };
 type Chapter = { id: string; a: number; b: number; n: number; en: string; ar?: string };
@@ -30,6 +31,7 @@ function Body() {
   const [hits, setHits] = useState<{ slug: string; n: number; sid: string; t: string }[] | null>(null);
   const [searched, setSearched] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [nonce, setNonce] = useState(0);
   const opened = useRef<Set<string>>(new Set());
   const cache = useRef<Record<string, Row[]>>({});
 
@@ -42,7 +44,7 @@ function Body() {
       .then((d: Chapter[]) => { if (live) setChapters(d); })
       .catch(() => { if (live) setChapters([]); });
     return () => { live = false; };
-  }, [slug]);
+  }, [slug, nonce]);
 
   useEffect(() => {
     if (!slug || !open) return;
@@ -53,7 +55,7 @@ function Body() {
       .then((d: Hadith[]) => { if (live) setHadiths(d); })
       .catch(() => { if (live) setHadiths([]); });
     return () => { live = false; };
-  }, [slug, open]);
+  }, [slug, open, nonce]);
 
   const search = async (term: string) => {
     const needle = plain(term.trim());
@@ -79,6 +81,10 @@ function Body() {
     setBusy(false);
   };
 
+  // a wait only exists while something is actually being fetched: the list of
+  // collections comes with the app, so it never shows a skeleton
+  const chaptersSlow = useSlow(!!slug && !open && chapters === null);
+  const hadithsSlow = useSlow(!!open && hadiths === null);
   const col = (cols ?? []).find((c) => c.slug === slug) ?? null;
   const notLoaded = (cols ?? []).filter((c) => !opened.current.has(c.slug)).map((c) => c.name);
 
@@ -141,7 +147,9 @@ function Body() {
             <span><Count n={open.n} forms={FORMS.hadith} /></span>
           </div>
           <div className="adhkar-items">
-            {hadiths === null ? <span className="adhkar-body">…</span> : hadiths.filter((h) => h.t.trim()).map((h) => (
+            {hadiths === null ? (
+              hadithsSlow ? <LoadFail onRetry={() => setNonce((n) => n + 1)} note="أحاديث الباب ما وصلتش" /> : <Skeleton rows={4} h={96} />
+            ) : hadiths.filter((h) => h.t.trim()).map((h) => (
               <article className="adhkar-card" key={h.n}>
                 <p className="adhkar-body">{h.t}</p>
                 <div className="adhkar-foot">
@@ -159,6 +167,9 @@ function Body() {
             <span><Count n={col?.hadiths ?? 0} forms={FORMS.hadith} /></span>
           </div>
           <div className="adhkar-index">
+            {chapters === null ? (
+              chaptersSlow ? <LoadFail onRetry={() => setNonce((n) => n + 1)} note="أبواب المجموعة ما وصلتش" /> : <Skeleton rows={6} h={72} />
+            ) : null}
             {(chapters ?? []).map((c) => (
               <button type="button" className="adhkar-row" key={c.id} onClick={() => setOpen(c)}>
                 <span>

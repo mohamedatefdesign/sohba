@@ -233,8 +233,8 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
     background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.08);
     color: rgba(246, 240, 228, 0.9);
   }
-  .app-mobile .adhkar-row-n { font-size: 11.5px; color: #e8c98c; }
-  .app-mobile .had-range { display: block; font-style: normal; font-size: 11px; color: rgba(244, 241, 232, 0.68); margin-top: 2px; }
+  .app-mobile .adhkar-row-n { font-size: 13px; color: #e8c98c; }
+  .app-mobile .had-range { display: block; font-style: normal; font-size: 12px; color: rgba(244, 241, 232, 0.68); margin-top: 2px; }
   .app-mobile .adhkar-list { max-height: none; overflow: visible; }
   .app-mobile .adhkar-text { display: block; -webkit-line-clamp: unset; overflow: visible; }
   .app-mobile .adhkar-item { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
@@ -860,7 +860,7 @@ p { text-wrap: pretty; }
 .adhkar-sec-chev { color: rgba(244, 241, 232, 0.68); display: inline-flex; }
 .adhkar-sec-chev svg { width: 14px; height: 14px; }
 .adhkar-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
-.adhkar-head h2 { margin: 0; font-size: 15px; font-weight: 600; color: #f6efe0; }
+.adhkar-head h2 { margin: 0; font-size: 16.5px; font-weight: 600; color: #f6efe0; }
 .adhkar-head span { font-size: 11.5px; color: rgba(244, 241, 232, 0.68); }
 .adhkar-head-rest { margin-top: 10px; }
 .adhkar-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px; }
@@ -874,7 +874,8 @@ p { text-wrap: pretty; }
   background: none; border: 0; color: rgba(246, 240, 228, 0.8); font-size: 12.5px; text-align: start;
 }
 @media (hover: hover) { .adhkar-row:hover, .adhkar-sec:hover { background: rgba(255, 255, 255, 0.05); } }
-.adhkar-row-n { font-size: 12.5px; font-weight: 500; color: #ecd39c; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.adhkar-row span { font-size: 14px; }
+.adhkar-row-n { font-size: 13.5px; font-weight: 500; color: #ecd39c; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .surah-row-v { white-space: nowrap; }
 .adhkar-back {
   align-self: flex-start; padding: 6px 12px; border-radius: 10px; cursor: pointer; font-family: inherit;
@@ -885,13 +886,13 @@ p { text-wrap: pretty; }
   position: relative; padding: 14px 16px 16px; border-radius: 16px;
   background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.055);
 }
-.adhkar-body { margin: 0; font-family: 'Amiri', serif; font-size: 17px; line-height: 2.05; color: rgba(246, 240, 228, 0.92); }
+.adhkar-body { margin: 0; font-family: 'Amiri', serif; font-size: 18px; line-height: 2; color: rgba(246, 240, 228, 0.92); }
 .adhkar-rep { display: inline-block; margin-top: 10px; padding: 2px 9px; border-radius: 8px; background: rgba(216, 178, 106, 0.13); font-size: 11px; color: #e8c98c; }
-.adhkar-src { margin: 6px 0 0; font-size: 10.5px; color: rgba(244, 241, 232, 0.68); }
+.adhkar-src { margin: 6px 0 0; font-size: 11.5px; color: rgba(244, 241, 232, 0.68); }
 @media (max-width: 1024px) {
   .adhkar-sections { grid-template-columns: 1fr; }
   .adhkar-index { grid-template-columns: 1fr; }
-  .adhkar-body { font-size: 16px; line-height: 2; }
+  .adhkar-body { font-size: 17px; line-height: 1.95; }
 }
 
 /* the surah choice on web: a searchable dropdown in the reader header, in place
@@ -982,7 +983,7 @@ p { text-wrap: pretty; }
   color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border: 1px solid rgba(216, 178, 106, 0.35);
 }
 .had-note { margin: 0 0 12px; font-size: 11.5px; line-height: 1.7; color: rgba(244, 241, 232, 0.68); }
-.had-range { font-style: normal; font-size: 11px; color: rgba(244, 241, 232, 0.68); }
+.had-range { font-style: normal; font-size: 12px; color: rgba(244, 241, 232, 0.68); }
 /* the hadith index fills the desk column instead of floating in it */
 @media (min-width: 1025px) {
   .had-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -1314,3 +1315,23 @@ a:active,
 .lis-cell span { font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .lis-cell.is-on { border-color: rgba(216, 178, 106, 0.55); background: rgba(216, 178, 106, 0.12); }
 .lis-cell.is-off { opacity: 0.3; cursor: default; }
+
+/* ===== loading shapes: the room the content will take, so nothing jumps ===== */
+.skel { display: flex; flex-direction: column; gap: 8px; }
+.skel-row {
+  display: block; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  animation: pg-shimmer 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .skel-row { animation: none; } }
+.skel-fail {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(216, 178, 106, 0.25);
+  font-size: 12.5px; color: rgba(244, 241, 232, 0.8);
+}
+.skel-fail button {
+  flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 12.5px;
+  color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border: 0;
+}

@@ -12,6 +12,7 @@ import SurahPicker from './SurahPicker';
 import { Count, FORMS } from './Count';
 
 import { SURAHS, type Surah } from '@/lib/surahs';
+import { LoadFail, Skeleton, useSlow } from './skel';
 const JUZS = meta.juzs as unknown as Record<string, { parts: { chapter: number; from: number; to: number }[] }>;
 
 const arabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
@@ -71,6 +72,7 @@ function juzOfAyah(surah: number, ayah: number) {
 
 function useSurah(n: number) {
   const [verses, setVerses] = useState<string[] | null>(null);
+  const [nonce, setNonce] = useState(0);
   useEffect(() => {
     let alive = true;
     setVerses(null);
@@ -85,8 +87,8 @@ function useSurah(n: number) {
     return () => {
       alive = false;
     };
-  }, [n]);
-  return verses;
+  }, [n, nonce]);
+  return { verses, retry: () => setNonce((v) => v + 1) };
 }
 
 function Reader({
@@ -97,7 +99,8 @@ function Reader({
   onSurahPick: (n: number) => void; allSurahs: Surah[]; mob?: boolean;
   fs?: boolean; onFs?: () => void;
 }) {
-  const verses = useSurah(surah.n);
+  const { verses, retry: retrySurah } = useSurah(surah.n);
+  const versesSlow = useSlow(verses === null);
   const { recit, playing, playAyah, playPage, playSurah, togglePlay, reciter, setReciter, rate, rateUp, rateDown, stop, setEndGate, pageStop, clearPageStop } = useLive();
   const juz = juzOf(surah.n);
   // playback that runs on past a page stops at its last ayah, counts five
@@ -168,7 +171,9 @@ function Reader({
       <div className="desk-reader-scroll">
         {surah.n !== 1 && surah.n !== 9 ? <p className="desk-basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p> : null}
         <div className="desk-mushaf">
-          {verses === null ? <span className="desk-ayah">…</span> : verses.map((text, i) => {
+          {verses === null ? (
+            versesSlow ? <LoadFail onRetry={retrySurah} note="نص السورة ما وصلش" /> : <Skeleton rows={5} h={56} />
+          ) : verses.map((text, i) => {
             const n = i + 1;
             const here = pos && pos.surah === surah.n && pos.ayah === n;
             const sounding = surahOn && recit.ayah === n;

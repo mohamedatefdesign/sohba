@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { LoadFail, useSlow } from './skel';
 import pageIndex from '@/data/mushaf-pages.json';
 import { useLive } from './live';
 import { IconPause, IconPlay } from './icons';
@@ -336,6 +337,8 @@ export default function MushafPageView({
 }) {
   const [data, setData] = useState<PageData | null>(pages.get(page) ?? null);
   const [ready, setReady] = useState(false);
+  const [nonce, setNonce] = useState(0);
+  const pageSlow = useSlow(!ready);
   // a page's data arrives after the reader may already have moved on (or after
   // the saved position restored another page). a late fetch must never speak for
   // the page on screen, or the header names the surah of a page nobody is on
@@ -364,13 +367,17 @@ export default function MushafPageView({
     return () => {
       alive = false;
     };
-  }, [page]);
+  }, [page, nonce]);
 
   return (
     <>
       <div className="pg-wrap">
         {data && ready ? (
           <Sheet page={data} pos={pos} onAyah={onAyah} onPage={onPage} swipe={!!fs} />
+        ) : pageSlow ? (
+          <div className="pg-stage" role="alert">
+            <LoadFail onRetry={() => { setReady(false); setNonce((n) => n + 1); }} note="صفحة المصحف ما وصلتش" />
+          </div>
         ) : (
           <div className="pg-stage pg-loading" role="status" aria-live="polite">
             <span className="sr-only">بنجهّز الصفحة</span>
