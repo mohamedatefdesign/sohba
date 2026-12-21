@@ -5,6 +5,7 @@ import './fonts.css';
 import './design.css';
 import './responsive.css';
 import './app.css';
+import './theme.css';
 
 export const metadata: Metadata = {
   title: { default: `${APP.name} — ${APP.tagline}`, template: `%s · ${APP.name}` },

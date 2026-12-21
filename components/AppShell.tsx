@@ -12,6 +12,7 @@ import { loadPlace, usePlace } from '@/lib/place';
 import { loadPrefs, useFontId, useMethodId } from '@/lib/prefs';
 import { IconSettings } from './icons';
 import { PlaceBar } from './PlaceBar';
+import ThemeApplier from './ThemeApplier';
 
 const NAV = [
   { href: '/', label: 'الرئيسية', Icon: IconHome },
@@ -78,7 +79,8 @@ export default function AppShell({
   const placeKey = `${place.id}:${place.lat},${place.lon}:${methodId}:${fontId}`;
   return (
     <NowProvider>
-        <div className="app-atmo" aria-hidden="true" />
+        <ThemeApplier />
+        <div className="app-atmo" aria-hidden="true"><span className="th-moon" /></div>
         <div className="app-grain" aria-hidden="true">
           <svg><filter id="app-grain-f"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" /></filter><rect width="100%" height="100%" filter="url(#app-grain-f)" /></svg>
         </div>

@@ -5,13 +5,22 @@ import { useSyncExternalStore } from 'react';
 const NAME_KEY = 'sohba.name';
 const METHOD_KEY = 'sohba.method';
 const FONT_KEY = 'sohba.font';
+const THEME_KEY = 'sohba.theme';
+const THEME_AUTO_KEY = 'sohba.theme.auto';
 
 export type MethodId = 'auto' | 'egypt' | 'umm' | 'mwl' | 'isna' | 'karachi';
 export type FontId = 'plex' | 'amiri';
+export type ThemeId = 'classic' | 'night';
 
 export const FONT_OPTIONS: { id: FontId; label: string; note: string }[] = [
   { id: 'plex', label: 'الافتراضي', note: 'IBM Plex Sans Arabic — خط حديث واسع الحروف، الأوضح في الأحجام الصغيرة' },
   { id: 'amiri', label: 'نسخ تقليدي', note: 'Amiri — نسخ بخط المصاحف، أهدأ وأقرب للطباعة' },
+];
+
+// the skin of the app. classic is the original dark olive look, untouched.
+export const THEME_OPTIONS: { id: ThemeId; label: string; note: string }[] = [
+  { id: 'classic', label: 'الحالي', note: 'التصميم الأساسي كما هو — زيتوني غامق وذهبي' },
+  { id: 'night', label: 'ليل', note: 'سماء كحلية بنجوم وهلال وجبال مرسومة، وواجهة زجاجية أفتح' },
 ];
 
 export const METHOD_OPTIONS: { id: MethodId; label: string }[] = [
@@ -26,6 +35,8 @@ export const METHOD_OPTIONS: { id: MethodId; label: string }[] = [
 let name = '';
 let method: MethodId = 'auto';
 let font: FontId = 'plex';
+let theme: ThemeId = 'classic';
+let themeAuto = false;
 let loaded = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
@@ -39,6 +50,9 @@ export function loadPrefs() {
     if (m && METHOD_OPTIONS.some((o) => o.id === m)) method = m as MethodId;
     const f = localStorage.getItem(FONT_KEY);
     if (f === 'amiri' || f === 'plex') font = f;
+    const t = localStorage.getItem(THEME_KEY);
+    if (t && THEME_OPTIONS.some((o) => o.id === t)) theme = t as ThemeId;
+    themeAuto = localStorage.getItem(THEME_AUTO_KEY) === '1';
     // whoever is already rendered reads these on mount, before this load ran:
     // tell them the stored values are in
     emit();
@@ -50,6 +64,28 @@ export function loadPrefs() {
 export const getName = () => name;
 export const getMethodId = () => method;
 export const getFontId = () => font;
+export const getThemeId = () => theme;
+export const getThemeAuto = () => themeAuto;
+
+export function setThemeId(t: ThemeId) {
+  theme = t;
+  try {
+    localStorage.setItem(THEME_KEY, t);
+  } catch {
+    /* ignore */
+  }
+  emit();
+}
+
+export function setThemeAuto(v: boolean) {
+  themeAuto = v;
+  try {
+    localStorage.setItem(THEME_AUTO_KEY, v ? '1' : '0');
+  } catch {
+    /* ignore */
+  }
+  emit();
+}
 
 export function setFontId(f: FontId) {
   font = f;
@@ -89,3 +125,5 @@ const subscribe = (fn: () => void) => {
 export const useName = () => useSyncExternalStore(subscribe, getName, () => '');
 export const useMethodId = () => useSyncExternalStore(subscribe, getMethodId, () => 'auto' as MethodId);
 export const useFontId = () => useSyncExternalStore(subscribe, getFontId, () => 'plex' as FontId);
+export const useThemeId = () => useSyncExternalStore(subscribe, getThemeId, () => 'classic' as ThemeId);
+export const useThemeAuto = () => useSyncExternalStore(subscribe, getThemeAuto, () => false);

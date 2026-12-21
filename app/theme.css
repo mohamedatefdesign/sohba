@@ -1,0 +1,129 @@
+/* ============================================================
+   Skins. Every value a skin can change lives here as a token on
+   :root; a skin overrides tokens, never layout. The default skin
+   ("classic") carries the app's existing values, so choosing it
+   changes nothing about how the app already looks.
+   Add a new skin = add one body[data-theme="..."] block below.
+   ============================================================ */
+:root {
+  --th-page: #0b0e08;
+  --th-ink: #f4f1e8;
+  --th-ink-2: rgba(244, 241, 232, 0.68);
+  --th-accent: #e8c98c;
+  --th-card-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  --th-card-border: rgba(255, 255, 255, 0.06);
+  --th-card-gold: linear-gradient(150deg, rgba(216, 178, 106, 0.13), rgba(255, 255, 255, 0.035) 58%, rgba(255, 255, 255, 0.02));
+  --th-card-gold-border: rgba(216, 178, 106, 0.16);
+  --th-card-blur: none;
+}
+
+/* ---------- night: sky, stars, crescent, drawn mountains ---------- */
+body[data-theme="night"] {
+  --th-page: #070a16;
+  --th-ink: #f2f4fb;
+  --th-ink-2: rgba(233, 238, 250, 0.7);
+  --th-accent: #f0cf9a;
+  --th-card-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.022));
+  --th-card-border: rgba(214, 226, 255, 0.14);
+  --th-card-gold: linear-gradient(150deg, rgba(255, 196, 140, 0.16), rgba(255, 255, 255, 0.03) 62%);
+  --th-card-gold-border: rgba(255, 196, 140, 0.2);
+  --th-card-blur: blur(10px);
+  background: var(--th-page);
+}
+
+body[data-theme="night"] .app-atmo {
+  background:
+    radial-gradient(64% 30% at 50% 101%, rgba(255, 146, 96, 0.34), rgba(255, 146, 96, 0) 64%),
+    radial-gradient(52% 26% at 18% 96%, rgba(255, 108, 128, 0.18), rgba(255, 108, 128, 0) 70%),
+    radial-gradient(70% 42% at 76% -8%, rgba(120, 152, 236, 0.20), rgba(120, 152, 236, 0) 70%),
+    linear-gradient(180deg, #0a1024 0%, #0b1226 38%, #0d1226 64%, #17132a 88%, #241528 100%);
+}
+body[data-theme="night"] .app-atmo::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(2px 2px at 32.74% 10.2%, rgba(255,255,255,0.38), rgba(255,255,255,0) 100%),
+    radial-gradient(1.6px 1.6px at 81.48% 6.74%, rgba(255,255,255,0.38), rgba(255,255,255,0) 100%),
+    radial-gradient(1.4px 1.4px at 50.73% 3.29%, rgba(255,255,255,0.6), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 24.58% 34.61%, rgba(255,255,255,0.85), rgba(255,255,255,0) 100%),
+    radial-gradient(2px 2px at 13.13% 14.62%, rgba(255,255,255,0.7), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 7.06% 36.72%, rgba(255,255,255,0.94), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 5.57% 53.37%, rgba(255,255,255,0.6), rgba(255,255,255,0) 100%),
+    radial-gradient(1.6px 1.6px at 53.99% 35.83%, rgba(255,255,255,0.84), rgba(255,255,255,0) 100%),
+    radial-gradient(2px 2px at 18.71% 36.48%, rgba(255,255,255,0.46), rgba(255,255,255,0) 100%),
+    radial-gradient(1.6px 1.6px at 10.55% 44.44%, rgba(255,255,255,0.39), rgba(255,255,255,0) 100%),
+    radial-gradient(1.4px 1.4px at 21.18% 42.5%, rgba(255,255,255,0.82), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 46.63% 57.33%, rgba(255,255,255,0.53), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 78.85% 43.64%, rgba(255,255,255,0.4), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 30.42% 31.2%, rgba(255,255,255,0.79), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 29.22% 60.79%, rgba(255,255,255,0.66), rgba(255,255,255,0) 100%),
+    radial-gradient(1.4px 1.4px at 17.17% 21.87%, rgba(255,255,255,0.6), rgba(255,255,255,0) 100%),
+    radial-gradient(1.6px 1.6px at 95.28% 5.73%, rgba(255,255,255,0.69), rgba(255,255,255,0) 100%),
+    radial-gradient(2px 2px at 86.8% 20.14%, rgba(255,255,255,0.56), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 49.67% 49.61%, rgba(255,255,255,0.85), rgba(255,255,255,0) 100%),
+    radial-gradient(2px 2px at 93.58% 29.92%, rgba(255,255,255,0.39), rgba(255,255,255,0) 100%),
+    radial-gradient(1.6px 1.6px at 72.65% 19.89%, rgba(255,255,255,0.95), rgba(255,255,255,0) 100%),
+    radial-gradient(1.4px 1.4px at 81.55% 18.36%, rgba(255,255,255,0.88), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 35.01% 58.38%, rgba(255,255,255,0.45), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 12.48% 4.6%, rgba(255,255,255,0.43), rgba(255,255,255,0) 100%),
+    radial-gradient(1.4px 1.4px at 25.27% 24.85%, rgba(255,255,255,0.4), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 45.02% 34.52%, rgba(255,255,255,0.84), rgba(255,255,255,0) 100%),
+    radial-gradient(1.4px 1.4px at 85.67% 17.98%, rgba(255,255,255,0.94), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 67.91% 24.21%, rgba(255,255,255,0.44), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 18.27% 15.15%, rgba(255,255,255,0.36), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 82.45% 12.12%, rgba(255,255,255,0.35), rgba(255,255,255,0) 100%),
+    radial-gradient(1.6px 1.6px at 42.06% 23.52%, rgba(255,255,255,0.54), rgba(255,255,255,0) 100%),
+    radial-gradient(1.6px 1.6px at 13.3% 53.41%, rgba(255,255,255,0.74), rgba(255,255,255,0) 100%),
+    radial-gradient(2px 2px at 73.5% 28.86%, rgba(255,255,255,0.83), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 39.45% 25.34%, rgba(255,255,255,0.64), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 40.24% 12.63%, rgba(255,255,255,0.61), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 11.77% 37.64%, rgba(255,255,255,0.35), rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 15.82% 7.19%, rgba(255,255,255,0.72), rgba(255,255,255,0) 100%),
+    radial-gradient(1.4px 1.4px at 7.89% 13.69%, rgba(255,255,255,0.44), rgba(255,255,255,0) 100%);
+  opacity: 0.9;
+}
+body[data-theme="night"] .app-atmo::after {
+  content: '';
+  position: absolute; inset: auto 0 0 0; height: 30vh;
+  background: linear-gradient(180deg, #101633 0%, #090d1c 100%);
+  clip-path: polygon(0 74%, 7% 52%, 13% 63%, 21% 38%, 29% 58%, 37% 44%, 45% 62%, 54% 40%, 62% 58%, 70% 34%, 78% 55%, 86% 42%, 93% 60%, 100% 48%, 100% 100%, 0 100%);
+  opacity: 0.95;
+}
+/* the crescent: one lit disc, one sky-coloured disc biting into it */
+body[data-theme="night"] .app-atmo .th-moon {
+  position: absolute; top: 7vh; inset-inline-start: 12%; width: 54px; height: 54px; border-radius: 50%;
+  background: #f6efdc; box-shadow: 0 0 46px 10px rgba(246, 239, 220, 0.28);
+  opacity: 0.9;
+}
+body[data-theme="night"] .app-atmo .th-moon::after {
+  content: ''; position: absolute; top: -9px; inset-inline-start: 15px; width: 54px; height: 54px; border-radius: 50%;
+  background: #0a1024;
+}
+@media (min-width: 1025px) {
+  body[data-theme="night"] .app-atmo .th-moon { top: 9vh; inset-inline-start: 16%; width: 64px; height: 64px; }
+}
+
+/* glass surfaces: same spacing, same sizes, only the material changes */
+body[data-theme="night"] .desk-card,
+body[data-theme="night"] .mock-card,
+body[data-theme="night"] .desk-hadith-card,
+body[data-theme="night"] .desk-day-card,
+body[data-theme="night"] .desk-fast-card,
+body[data-theme="night"] .desk-tl-card,
+body[data-theme="night"] .set-card,
+body[data-theme="night"] .stub,
+body[data-theme="night"] .place-bar {
+  background: var(--th-card-bg);
+  border-color: var(--th-card-border);
+  -webkit-backdrop-filter: var(--th-card-blur);
+  backdrop-filter: var(--th-card-blur);
+}
+body[data-theme="night"] .desk-card.is-gold,
+body[data-theme="night"] .desk-fast-card,
+body[data-theme="night"] .mock-wird {
+  background: var(--th-card-gold);
+  border-color: var(--th-card-gold-border);
+}
+body[data-theme="night"] .brand-tag,
+body[data-theme="night"] .mock-card-src,
+body[data-theme="night"] .desk-card-head h2 { color: var(--th-accent); }

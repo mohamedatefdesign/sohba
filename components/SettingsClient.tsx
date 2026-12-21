@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { APP } from '@/lib/config';
 import { CITIES, usePlace, setPlace } from '@/lib/place';
-import { FONT_OPTIONS, METHOD_OPTIONS, useFontId, setFontId, useMethodId, setMethodId, useName, setName } from '@/lib/prefs';
+import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, useFontId, setFontId, useMethodId, setMethodId, useName, setName, useThemeId, setThemeId, useThemeAuto, setThemeAuto } from '@/lib/prefs';
 import { ADHAN_VOICES, getAdhanPrefs, setAdhanPrefs, type AdhanPrefs } from '@/lib/adhan';
 import { RECITERS, useLive } from './live';
 import AppShell from './AppShell';
@@ -139,6 +139,42 @@ function FontField() {
   );
 }
 
+function ThemeField() {
+  const id = useThemeId();
+  const auto = useThemeAuto();
+  return (
+    <div className="set-field">
+      <span className="set-label"><b>المظهر</b><i>الشكل بس — نفس التخطيط والأحجام، ألوان وخلفية مختلفة</i></span>
+      <div className="set-fonts">
+        {THEME_OPTIONS.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            className={`set-font${id === o.id ? ' is-on' : ''}`}
+            aria-pressed={id === o.id}
+            onClick={() => setThemeId(o.id)}
+          >
+            <b>{o.label}</b>
+            <i>{o.note}</i>
+          </button>
+        ))}
+      </div>
+      <div className="set-adhan-row">
+        <button
+          type="button"
+          className={`set-toggle${auto ? ' is-on' : ''}`}
+          aria-pressed={auto}
+          onClick={() => setThemeAuto(!auto)}
+        >
+          <span className="set-toggle-dot" aria-hidden="true" />
+          {auto ? 'مُشغَّل' : 'مُوقَف'}
+        </button>
+        <span className="set-hint">بدّل للمظهر الليلي تلقائيًا من المغرب للفجر</span>
+      </div>
+    </div>
+  );
+}
+
 function Fields() {
   return (
     <>
@@ -148,6 +184,7 @@ function Fields() {
       <ReciterField />
       <AdhanField />
       <FontField />
+      <ThemeField />
     </>
   );
 }
@@ -188,6 +225,10 @@ export default function SettingsClient() {
             <section className="set-card">
               <h2>الخط</h2>
               <FontField />
+            </section>
+            <section className="set-card">
+              <h2>المظهر</h2>
+              <ThemeField />
             </section>
             <section className="set-card">
               <h2>عن التطبيق</h2>
