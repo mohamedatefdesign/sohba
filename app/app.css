@@ -886,7 +886,7 @@ p { text-wrap: pretty; }
   position: relative; padding: 14px 16px 16px; border-radius: 16px;
   background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.055);
 }
-.adhkar-body { margin: 0; font-family: 'Amiri', serif; font-size: 18px; line-height: 2; color: rgba(246, 240, 228, 0.92); }
+.adhkar-body { margin: 0; font-family: var(--read-font, 'Amiri'), serif; font-size: 18px; line-height: 2; color: rgba(246, 240, 228, 0.92); }
 .adhkar-rep { display: inline-block; margin-top: 10px; padding: 2px 9px; border-radius: 8px; background: rgba(216, 178, 106, 0.13); font-size: 11px; color: #e8c98c; }
 .adhkar-src { margin: 6px 0 0; font-size: 11.5px; color: rgba(244, 241, 232, 0.68); }
 @media (max-width: 1024px) {
@@ -1334,4 +1334,39 @@ a:active,
 .skel-fail button {
   flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 12.5px;
   color: #14170e; background: linear-gradient(180deg, #efd9a6, #d8b26a); border: 0;
+}
+
+/* ---------- larger reading type: hadith, adhkar, and the text inside pills and small cards ---------- */
+:root { --ui-font: 'IBM Plex Sans Arabic'; --read-font: 'Amiri'; }
+body[data-font="cairo"] { --ui-font: 'Cairo'; --read-font: 'Cairo'; }
+body[data-font="amiri"] { --ui-font: 'Amiri'; }
+.adhkar-body { font-size: 20px; line-height: 2.02; }
+.adhkar-row span { font-size: 15.5px; }
+.adhkar-row-n { font-size: 14.5px; }
+.adhkar-src { font-size: 12.5px; }
+.adhkar-rep { font-size: 12px; }
+.adhkar-head h2 { font-size: 18px; }
+.adhkar-sec-text b { font-size: 15px; }
+.adhkar-sec-text i { font-size: 12.5px; }
+.adhkar-sec-n { font-size: 13px; }
+.had-range { font-size: 13px; }
+.had-note, .had-credit { font-size: 12.5px; }
+.mock-card-text { font-size: 16px; }
+.desk-hadith-text { font-size: 20.5px; }
+.ticker-item .desk-hadith-src { font-size: 12px; }
+.mock-part-name { font-size: 16px; }
+.mock-part-meta { font-size: 12.5px; }
+.mock-part-state { font-size: 12.5px; }
+.desk-tl-top h3 { font-size: 15.5px; }
+.desk-tl-meta { font-size: 12.5px; }
+.desk-tl-time { font-size: 12px; }
+.desk-tl-badge { font-size: 10.5px; }
+.desk-wtag { font-size: 10.5px; }
+.desk-slot-chip { font-size: 10.5px; }
+.desk-card-head h2 { font-size: 14px; }
+.mock-sky-chip { font-size: 12px; }
+@media (max-width: 1024px) {
+  .adhkar-body { font-size: 18.5px; line-height: 1.98; }
+  .adhkar-row-n { font-size: 14px; }
+  .had-range { font-size: 13px; }
 }

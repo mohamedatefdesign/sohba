@@ -69,6 +69,7 @@ export default function AppShell({
   }, []);
   useEffect(() => {
     document.body.classList.toggle('font-amiri', fontId === 'amiri');
+    document.body.dataset.font = fontId;
   }, [fontId]);
   // some pages own the bottom of the screen: the mushaf keeps the player there
   useEffect(() => {

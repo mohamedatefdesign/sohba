@@ -9,18 +9,20 @@ const THEME_KEY = 'sohba.theme';
 const THEME_AUTO_KEY = 'sohba.theme.auto';
 
 export type MethodId = 'auto' | 'egypt' | 'umm' | 'mwl' | 'isna' | 'karachi';
-export type FontId = 'plex' | 'amiri';
-export type ThemeId = 'classic' | 'night';
+export type FontId = 'plex' | 'amiri' | 'cairo';
+export type ThemeId = 'classic' | 'day' | 'night';
 
 export const FONT_OPTIONS: { id: FontId; label: string; note: string }[] = [
   { id: 'plex', label: 'الافتراضي', note: 'IBM Plex Sans Arabic — خط حديث واسع الحروف، الأوضح في الأحجام الصغيرة' },
   { id: 'amiri', label: 'نسخ تقليدي', note: 'Amiri — نسخ بخط المصاحف، أهدأ وأقرب للطباعة' },
+  { id: 'cairo', label: 'كايرو', note: 'Cairo — خط واجهة عصري واضح، يطبّق على الواجهة والأحاديث والأذكار (المصحف يفضل بخطه العثماني)' },
 ];
 
 // the skin of the app. classic is the original dark olive look, untouched.
 export const THEME_OPTIONS: { id: ThemeId; label: string; note: string }[] = [
   { id: 'classic', label: 'الحالي', note: 'التصميم الأساسي كما هو — زيتوني غامق وذهبي' },
-  { id: 'night', label: 'ليل', note: 'سماء كحلية بنجوم وهلال وجبال مرسومة، وواجهة زجاجية أفتح' },
+  { id: 'day', label: 'نهار', note: 'ضباب طبيعة زيتوني، تدرّج غامق فوقه، وكروت زجاج بحدود فاتحة' },
+  { id: 'night', label: 'ليل', note: 'سماء كحلية بنجوم وهلال وجبال مرسومة، ووهج وردي عند الأفق' },
 ];
 
 export const METHOD_OPTIONS: { id: MethodId; label: string }[] = [
@@ -49,7 +51,7 @@ export function loadPrefs() {
     const m = localStorage.getItem(METHOD_KEY);
     if (m && METHOD_OPTIONS.some((o) => o.id === m)) method = m as MethodId;
     const f = localStorage.getItem(FONT_KEY);
-    if (f === 'amiri' || f === 'plex') font = f;
+    if (f === 'amiri' || f === 'plex' || f === 'cairo') font = f;
     const t = localStorage.getItem(THEME_KEY);
     if (t && THEME_OPTIONS.some((o) => o.id === t)) theme = t as ThemeId;
     themeAuto = localStorage.getItem(THEME_AUTO_KEY) === '1';

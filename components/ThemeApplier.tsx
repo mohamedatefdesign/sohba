@@ -21,7 +21,7 @@ export default function ThemeApplier() {
       if (day) {
         const m = now.getHours() * 60 + now.getMinutes();
         const night = m >= day.maghrib || m < day.fajr;
-        id = night ? 'night' : 'classic';
+        id = night ? 'night' : 'day';
       }
     }
     document.body.dataset.theme = id;
