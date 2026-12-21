@@ -1174,12 +1174,16 @@ p { text-wrap: pretty; }
    a way back home. */
 @media (max-width: 1024px) {
   body[data-route="/quran"] .app-mobile .mock-tabs { display: none; }
-  body[data-route="/quran"] .app-mobile .mock-body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+  /* no tab bar on this page, so nothing is reserved under the page any more */
+  body[data-route="/quran"] .app-mobile .mock-body { padding-bottom: 0; }
   body[data-route="/quran"] .player-bar { bottom: 0; border-radius: 16px 16px 0 0; inset-inline: 0; width: auto; }
   body[data-route="/quran"] .pg-bar { bottom: calc(8px + env(safe-area-inset-bottom)); }
   body[data-route="/quran"].has-bar .pg-bar { bottom: calc(58px + env(safe-area-inset-bottom)); }
-  body[data-route="/quran"] .pg-stage { height: calc(100dvh - 196px); }
-  body[data-route="/quran"].has-bar .pg-stage { height: calc(100dvh - 246px); }
+  /* the page takes the rest of the screen: from under the header to the bottom
+     edge. the row and the player float on its foot margin, which the page
+     reserves (--pg-foot) so no line hides behind them */
+  body[data-route="/quran"] .pg-stage { --pg-foot: calc(66px + env(safe-area-inset-bottom)); height: calc(100dvh - 144px); }
+  body[data-route="/quran"].has-bar .pg-stage { --pg-foot: calc(116px + env(safe-area-inset-bottom)); }
 }
 .mob-back {
   flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center;

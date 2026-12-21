@@ -132,7 +132,9 @@ function Sheet({
   const { recit, playing, togglePlay } = useLive();
   const stageRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState({ w: 0, h: 0 });
+  // foot: the room the page row and the player keep at the bottom of the screen.
+  // the paper runs to the bottom edge, the text stops above them
+  const [box, setBox] = useState({ w: 0, h: 0, foot: 0 });
   // how wide this page's column really is, in em: the widest line of the page
   // measured after it renders. pages are not all the same width (some run a few
   // percent wider), so the size follows the page rather than a guess, and no
@@ -145,7 +147,10 @@ function Sheet({
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const fit = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    const fit = () => {
+      const foot = parseFloat(getComputedStyle(el).getPropertyValue('--pg-foot')) || 0;
+      setBox({ w: el.clientWidth, h: el.clientHeight, foot });
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -160,7 +165,7 @@ function Sheet({
   // never leave it. the height is filled with what the width allows, and the
   // leftover is the page's own margin
   const byW = box.w ? (box.w - GUT * 2) / em : 0;
-  const byH = box.h ? box.h / (LINES * PITCH) : 0;
+  const byH = box.h ? (box.h - box.foot) / (LINES * PITCH) : 0;
   const fs = byW && byH ? Math.max(8, Math.min(byW, byH)) : 0;
   // the leading takes the height the frame has: the glyphs are set by the width,
   // and the space between the lines closes what is left, up to the cap. every
@@ -168,7 +173,7 @@ function Sheet({
   // change of spacing
   const heads = page.lines.filter((l) => l.type === 'surah-header').length;
   const headExtra = heads * (0.24 * fs + 2);
-  const pitch = fs ? Math.min(PITCH_MAX, Math.max(PITCH, (box.h - headExtra) / (LINES * fs))) : PITCH;
+  const pitch = fs ? Math.min(PITCH_MAX, Math.max(PITCH, (box.h - box.foot - headExtra) / (LINES * fs))) : PITCH;
 
   useLayoutEffect(() => {
     const sh = sheetRef.current;
@@ -191,7 +196,8 @@ function Sheet({
   const textW = fs * em;
   const textH = fs * LINES * pitch + headExtra;
   const sheetW = box.w ? Math.min(box.w, textW + GUT * 2) : textW;
-  const sheetH = box.h ? Math.min(box.h, textH) : textH;
+  // with a foot the paper runs the whole stage (to the bottom edge of the screen)
+  const sheetH = box.h ? (box.foot > 0 ? box.h : Math.min(box.h, textH)) : textH;
   const short = page.lines.length < LINES;
 
   return (
