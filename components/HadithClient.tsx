@@ -4,6 +4,7 @@ import AppShell from './AppShell';
 import { BASE_PATH } from '@/lib/config';
 import { IconFriday } from './icons';
 import { Count, FORMS } from './Count';
+import collectionsJson from '@/data/hadith-collections.json';
 
 type Collection = { slug: string; name: string; hadiths: number; chapters: number; mb: number };
 type Chapter = { id: string; a: number; b: number; n: number; en: string; ar?: string };
@@ -17,7 +18,10 @@ const plain = (s: string) => s.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]
 // every collection is bundled with the app and loaded only when it is opened;
 // the text is the printed text with the printed numbering, never rewritten
 function Body() {
-  const [cols, setCols] = useState<Collection[] | null>(null);
+  // the list of collections is part of the app, not something to fetch: a
+  // runtime request for a static file can come back empty (a 404 cached while a
+  // deploy is landing) and the page then shows a heading over nothing at all
+  const [cols, setCols] = useState<Collection[]>(collectionsJson as Collection[]);
   const [slug, setSlug] = useState<string | null>(null);
   const [chapters, setChapters] = useState<Chapter[] | null>(null);
   const [open, setOpen] = useState<Chapter | null>(null);
@@ -28,10 +32,6 @@ function Body() {
   const [busy, setBusy] = useState(false);
   const opened = useRef<Set<string>>(new Set());
   const cache = useRef<Record<string, Row[]>>({});
-
-  useEffect(() => {
-    fetch(url('collections.json')).then((r) => r.json()).then(setCols).catch(() => setCols([]));
-  }, []);
 
   useEffect(() => {
     if (!slug) return;
