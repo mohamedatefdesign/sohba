@@ -147,8 +147,14 @@ function Sheet({
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
+    // a custom property comes back as its token stream, so the calc is resolved
+    // by a throwaway box rather than by reading the value as a number
     const fit = () => {
-      const foot = parseFloat(getComputedStyle(el).getPropertyValue('--pg-foot')) || 0;
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:var(--pg-foot)';
+      el.appendChild(probe);
+      const foot = probe.getBoundingClientRect().height;
+      probe.remove();
       setBox({ w: el.clientWidth, h: el.clientHeight, foot });
     };
     fit();
