@@ -85,6 +85,8 @@ const PITCH = 1.644;
 // stops reading as a mushaf page and starts looking like loose lines
 const PITCH_MAX = 2.2;
 const PAD = 0.95;
+// the sheet's own top and bottom padding, kept in step with app.css (.pg-sheet)
+const VPAD = 14;
 const LINES = 15;
 // the page fills the frame instead of sitting inside it, so it carries no side
 // margin of its own; the wrap around it holds the gutter off the screen edge
@@ -171,7 +173,7 @@ function Sheet({
   // never leave it. the height is filled with what the width allows, and the
   // leftover is the page's own margin
   const byW = box.w ? (box.w - GUT * 2) / em : 0;
-  const byH = box.h ? (box.h - box.foot) / (LINES * PITCH) : 0;
+  const byH = box.h ? (box.h - box.foot - VPAD) / (LINES * PITCH) : 0;
   const fs = byW && byH ? Math.max(8, Math.min(byW, byH)) : 0;
   // the leading takes the height the frame has: the glyphs are set by the width,
   // and the space between the lines closes what is left, up to the cap. every
@@ -179,7 +181,7 @@ function Sheet({
   // change of spacing
   const heads = page.lines.filter((l) => l.type === 'surah-header').length;
   const headExtra = heads * (0.24 * fs + 2);
-  const pitch = fs ? Math.min(PITCH_MAX, Math.max(PITCH, (box.h - box.foot - headExtra) / (LINES * fs))) : PITCH;
+  const pitch = fs ? Math.min(PITCH_MAX, Math.max(PITCH, (box.h - box.foot - VPAD - headExtra) / (LINES * fs))) : PITCH;
 
   useLayoutEffect(() => {
     const sh = sheetRef.current;

@@ -764,6 +764,7 @@ p { text-wrap: pretty; }
   box-shadow: inset 0 0 0 1px rgba(216, 178, 106, 0.1), 0 18px 40px rgba(0, 0, 0, 0.25);
   color: rgba(246, 240, 228, 0.94);
   text-align: center; overflow: hidden;
+  padding-block: 10px 4px; /* kept in step with VPAD in components/MushafPage.tsx */
 }
 .pg-sheet.is-short { justify-content: center; }
 .pg-line { white-space: nowrap; overflow: hidden; }
