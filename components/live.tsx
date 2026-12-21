@@ -24,6 +24,9 @@ export const RECITERS = [
   { id: 'MaherAlMuaiqly128kbps', name: 'ماهر المعيقلي' },
   { id: 'Saood_ash-Shuraym_128kbps', name: 'سعود الشريم' },
   { id: 'Hudhaify_128kbps', name: 'علي الحذيفي' },
+  // mp3quran serves him as whole surahs only (31 of them, murattal). no ayah
+  // files exist for him anywhere, so an ayah tap plays the surah file instead
+  { id: 'Mohamed_Refat', name: 'محمد رفعت (مرتل)', ayah: false, surahs: [1, 10, 11, 12, 17, 18, 19, 20, 48, 54, 55, 56, 69, 72, 73, 75, 76, 77, 78, 79, 81, 82, 83, 85, 86, 87, 88, 89, 96, 98, 100] },
 ];
 const RECITER_KEY = 'sohba.quran.reciter';
 const pad3 = (n: number) => String(n).padStart(3, '0');
@@ -47,10 +50,20 @@ const FULL_SURAH: Record<string, string> = {
   'MaherAlMuaiqly128kbps': 'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/',
   'Saood_ash-Shuraym_128kbps': 'https://cdn.mp3quran.net/audio/saud-shuraim/r1/',
   'Hudhaify_128kbps': 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/',
+  'Mohamed_Refat': 'https://cdn.mp3quran.net/audio/muhammad-refaat/r1/',
 };
 const surahUrl = (surah: number, reciter: string) => {
   const base = FULL_SURAH[reciter];
   return base ? `${base}${pad3(surah)}.mp3` : null;
+};
+// some reciters exist only as whole-surah files, so anything that would ask for
+// a single ayah has to hand over to the surah instead of fetching a 404
+const hasAyahFiles = (reciter: string) => RECITERS.find((r) => r.id === reciter)?.ayah !== false;
+// some reciters were only ever recorded on a handful of surahs. asking for one
+// they never recorded is not a network failure, so it says so instead
+const surahRecorded = (reciter: string, surah: number) => {
+  const list = RECITERS.find((r) => r.id === reciter)?.surahs;
+  return !list || list.includes(surah);
 };
 import { Gapless } from './gapless';
 
@@ -339,11 +352,53 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const setEndGate = useCallback((fn: ((r: Recitation) => boolean) | null) => { gateRef.current = fn; }, []);
   const clearPageStop = useCallback(() => setPageStop(null), []);
 
+  // a reciter who exists only as whole-surah files: everything that would ask
+  // for one ayah hands over to the surah file instead of fetching a 404
+  const startSurahFile = useCallback((surah: number, surahName: string, total: number, sub: string) => {
+    if (!surahRecorded(reciterRef.current, surah)) {
+      wantPlay.current = false;
+      setStatus('error');
+      setNow({
+        id: 'unavailable',
+        name: `سورة ${surahName}`,
+        sub: `${reciterName(reciterRef.current)} مسجّل ${arabicDigits(RECITERS.find((r) => r.id === reciterRef.current)?.surahs?.length ?? 0)} سورة، والسورة دي مش منهم`,
+        kind: 'تلاوة',
+        tile: 'تلاوة',
+        stream: '',
+        hls: false,
+      });
+      return true;
+    }
+    const full = surahUrl(surah, reciterRef.current);
+    if (!full) return false;
+    wantPlay.current = true;
+    tries.current = 0;
+    setStatus('loading');
+    setRecit({ surah, surahName, ayah: 0, total, mode: 'surah' });
+    setNow({
+      id: `recite-${surah}`,
+      name: `سورة ${surahName}`,
+      sub,
+      kind: 'تلاوة',
+      tile: 'تلاوة',
+      stream: full,
+      hls: false,
+    });
+    return true;
+  }, []);
+
   // a whole page read aloud: the ayahs are scheduled back to back on the Web
   // Audio clock, so there is no gap between them at all
   const playPage = useCallback((p: { surah: number; surahName: string; from: number; to: number; total: number }) => {
     stopAdhan();
     setPageStop(null);
+    if (!hasAyahFiles(reciterRef.current)) {
+      audioRef.current?.pause();
+      videoRef.current?.pause();
+      gaplessRef.current?.stop();
+      startSurahFile(p.surah, p.surahName, p.total, `تلاوة كاملة · ${reciterName(reciterRef.current)}`);
+      return;
+    }
     wantPlay.current = false;
     audioRef.current?.pause();
     videoRef.current?.pause();
@@ -375,11 +430,14 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     );
     gaplessRef.current = g;
     void g.start();
-  }, [stopAdhan]);
+  }, [stopAdhan, startSurahFile]);
 
   const playAyah = useCallback((r: Recitation) => {
     stopAdhan();
     setPageStop(null);
+    if (!hasAyahFiles(reciterRef.current) && r.mode !== 'surah') {
+      if (startSurahFile(r.surah, r.surahName, r.total, `تلاوة كاملة · ${reciterName(reciterRef.current)}`)) return;
+    }
     setRecit({ ...r, mode: r.mode ?? 'ayah' });
     wantPlay.current = true;
     tries.current = 0;
@@ -393,7 +451,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       stream: ayahUrl(r.surah, r.ayah, reciterRef.current),
       hls: false,
     });
-  }, [stopAdhan]);
+  }, [stopAdhan, startSurahFile]);
 
   // the play button beside the surah name: the whole surah as one file, so the
   // sound runs from first ayah to last with no cut between them
@@ -401,6 +459,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     stopAdhan();
     setPageStop(null);
     const rec = reciterRef.current;
+    if (!surahRecorded(rec, s.surah) && startSurahFile(s.surah, s.surahName, s.total, '')) return;
     const full = surahUrl(s.surah, rec);
     wantPlay.current = true;
     tries.current = 0;
@@ -695,7 +754,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
           </button>
           <span className="pb-text">
             <b>{now.name}</b>
-            <i>{status === 'error' ? 'تعذّر التشغيل، جرّب تاني' : status === 'loading' ? 'جاري التحميل…' : now.sub}</i>
+            <i>{status === 'error' && now.id !== 'unavailable' ? 'تعذّر التشغيل، جرّب تاني' : status === 'loading' ? 'جاري التحميل…' : now.sub}</i>
           </span>
           {recit && (
             <span className="live-rate pb-rate" role="group" aria-label="سرعة التلاوة">
