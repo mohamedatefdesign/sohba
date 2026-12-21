@@ -1370,3 +1370,41 @@ body[data-font="amiri"] { --ui-font: 'Amiri'; }
   .adhkar-row-n { font-size: 14px; }
   .had-range { font-size: 13px; }
 }
+
+/* ---------- one more step on the whole app's type scale ----------
+   The mushaf's page lines are excluded on purpose: they are sized by the
+   QPC face and the page geometry, not by the UI scale. */
+.mob-title { font-size: 24.5px; }
+.mob-sub, .mock-hijri { font-size: 14px; }
+.brand-name { font-size: 16px; }
+.brand-tag { font-size: 12px; }
+.mock-tab-label { font-size: 12.5px; }
+.desk-card-head h2 { font-size: 15.5px; }
+.mock-part-name { font-size: 17px; }
+.mock-part-meta, .mock-part-state { font-size: 13.5px; }
+.set-label b { font-size: 14px; }
+.set-label i, .set-note { font-size: 12.5px; }
+.set-about { font-size: 13.5px; }
+.set-card h2 { font-size: 15px; }
+.set-font b { font-size: 14px; }
+.set-font i { font-size: 12px; }
+.adhkar-head h2 { font-size: 19.5px; }
+.adhkar-head span { font-size: 13px; }
+.adhkar-sec-text b { font-size: 16px; }
+.adhkar-sec-text i { font-size: 13.5px; }
+.adhkar-sec-n { font-size: 14px; }
+.adhkar-row span { font-size: 16.5px; }
+.adhkar-row-n { font-size: 15.5px; }
+.adhkar-src { font-size: 13.5px; }
+.had-range { font-size: 14px; }
+.had-note, .had-credit { font-size: 13.5px; }
+.adhkar-body { font-size: 21px; }
+.mock-card-text { font-size: 17px; }
+.desk-hadith-text { font-size: 21.5px; }
+.ticker-item .desk-hadith-src { font-size: 12.5px; }
+@media (max-width: 1024px) {
+  .adhkar-body { font-size: 19.5px; }
+  .adhkar-row-n { font-size: 15.5px; }
+  .app-mobile .had-range { font-size: 14px; }
+  .mock-tabs { height: 76px; }
+}
