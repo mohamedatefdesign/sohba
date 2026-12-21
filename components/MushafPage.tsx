@@ -146,24 +146,33 @@ function Sheet({
   // page, a swipe right goes back
   const touch = useRef<{ x: number; y: number } | null>(null);
 
+  // the foot is whatever the page row and the player take at the bottom of the
+  // screen: the paper runs under them, the text stops above them
+  const fit = () => {
+    const el = stageRef.current;
+    if (!el) return;
+    const bottom = el.getBoundingClientRect().bottom;
+    let foot = 0;
+    for (const sel of ['.pg-bar', '.player-bar']) {
+      const b = document.querySelector(sel);
+      if (!b) continue;
+      const r = b.getBoundingClientRect();
+      if (r.height > 0) foot = Math.max(foot, bottom - r.top);
+    }
+    setBox({ w: el.clientWidth, h: el.clientHeight, foot: foot > 0 ? foot + 4 : 0 });
+  };
+
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    // a custom property comes back as its token stream, so the calc is resolved
-    // by a throwaway box rather than by reading the value as a number
-    const fit = () => {
-      const probe = document.createElement('div');
-      probe.style.cssText = 'position:absolute;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:var(--pg-foot)';
-      el.appendChild(probe);
-      const foot = probe.getBoundingClientRect().height;
-      probe.remove();
-      setBox({ w: el.clientWidth, h: el.clientHeight, foot });
-    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  // the player coming or going changes the foot, and the stage keeps its height
+  useLayoutEffect(() => { fit(); }, [playing]);
 
   // the frame keeps one size from page to page: the column is never narrower
   // than the standard page, so a short page does not blow its type up

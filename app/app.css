@@ -1185,8 +1185,7 @@ p { text-wrap: pretty; }
   /* the page takes the rest of the screen: from under the header to the bottom
      edge. the row and the player float on its foot margin, which the page
      reserves (--pg-foot) so no line hides behind them */
-  body[data-route="/quran"] .pg-stage { --pg-foot: calc(66px + env(safe-area-inset-bottom)); height: calc(100dvh - 144px); }
-  body[data-route="/quran"].has-bar .pg-stage { --pg-foot: calc(116px + env(safe-area-inset-bottom)); }
+  body[data-route="/quran"] .pg-stage { height: calc(100dvh - 144px); }
 }
 .mob-back {
   flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center;
