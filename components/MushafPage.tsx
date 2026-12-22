@@ -146,8 +146,8 @@ function Sheet({
   // percent wider), so the size follows the page rather than a guess, and no
   // letter is ever left outside the column
   const [col, setCol] = useState({ p: 0, em: 0 });
-  // turning the page the way a mushaf is turned: a swipe left brings the next
-  // page, a swipe right goes back
+  // turning the page by hand: a swipe to the right brings the next page and a
+  // swipe to the left goes back (محمد asked for this direction on 22 Dec)
   const touch = useRef<{ x: number; y: number } | null>(null);
 
   // the foot is whatever the page row and the player take at the bottom of the
@@ -242,7 +242,7 @@ function Sheet({
         const dx = t1.clientX - s0.x;
         const dy = t1.clientY - s0.y;
         if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-        if (dx < 0) onPage(Math.min(TOTAL_PAGES, page.page + 1));
+        if (dx > 0) onPage(Math.min(TOTAL_PAGES, page.page + 1));
         else onPage(Math.max(1, page.page - 1));
       }}
     >
