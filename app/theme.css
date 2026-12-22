@@ -534,9 +534,10 @@ body[data-theme="day"] .radio-row-play { background: linear-gradient(180deg, col
    تسيب مجال للنص الأكبر. القواعد اللي تحت مش تصغير خط: مساحات، التفاف،
    وسماح للصف يضيّق بدل ما يطلع بره الشاشة. */
 /* شبكة السور: الاسم بيلف سطرين، والخلية لازم تطول معاه بدل ما تقصّه */
-.lis-cell span { flex: 0 0 auto; }
+.lis-cell span { flex: 0 0 auto; line-height: 1.6; overflow: visible; }
 /* العدّاد الكبير: الرقم ما يلويش على سطرين، وبيتقفل عند أضيق شاشة بدل ما يخرج */
 .mock-count .mock-count-num { white-space: nowrap; font-size: min(calc(44px * var(--type-scale)), 16vw); }
+@media (max-width: 359px) { .mock-count .mock-count-num { font-size: min(calc(44px * var(--type-scale)), 15vw); } }
 /* صف العنوان: النص يضيّق والأزرار تفضل كاملة */
 .mock-head { min-width: 0; }
 .mock-head-text { min-width: 0; }
