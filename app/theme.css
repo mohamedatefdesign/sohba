@@ -284,3 +284,138 @@ body[data-theme="day"] .desk-b-side { background-color: rgba(255, 255, 255, 0.55
 body[data-theme="day"] .mock-more { background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(58, 70, 44, 0.14); border-radius: 999px; padding: 3px 10px; color: #1f2419 !important; }
 body[data-theme="day"] .desk-b-side :where(*) { color: #1f2419; }
 body[data-theme="day"] .desk-b-side .brand-tag { color: #6f5410; }
+
+/* ==========================================================================
+   1) the material, stronger, and on every surface — not the home page only
+   Two tiers on purpose:
+   · full glass (blur + saturate) on big cards and panels
+   · glass tiles (light gradient + edge + inner highlight, no blur) on the
+     small repeated controls — 114 surah cells each with a backdrop-filter
+     would cost more than it shows
+   ========================================================================== */
+:root {
+  --glass-blur: 16px;
+  --glass-sat: 150%;
+  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.115), rgba(255, 255, 255, 0.035));
+  --glass-edge: rgba(255, 255, 255, 0.17);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 0 0 46px rgba(255, 255, 255, 0.045);
+  --glass-drop: 0 22px 46px -26px rgba(0, 0, 0, 0.66);
+  --tile-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+  --tile-edge: rgba(255, 255, 255, 0.13);
+  --tile-hi: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+body[data-theme="day"] {
+  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.52));
+  --glass-edge: rgba(58, 70, 44, 0.18);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(58, 70, 44, 0.07), inset 0 0 46px rgba(255, 255, 255, 0.42);
+  --glass-drop: 0 20px 44px -26px rgba(52, 62, 40, 0.42);
+  --tile-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.52));
+  --tile-edge: rgba(58, 70, 44, 0.16);
+  --tile-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* surfaces that were flat on the inner screens */
+.mock-radio-hero, .radio-row, .radio-hero, .player-bar, .reciter-menu, .surah-menu,
+.set-select, .set-input, .mock-part-row, .desk-b-side, .set-font, .set-toggle {
+  background-color: transparent;
+  background-image: var(--glass-noise), var(--glass-bg);
+  background-size: 80px 80px, auto;
+  background-repeat: repeat, no-repeat;
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow: var(--glass-hi), var(--glass-drop);
+}
+/* small repeated controls: same light, no blur */
+.lis-cell, .lis-now, .reciter-trigger, .surah-trigger, .mob-back, .mob-item-ico,
+.radio-row-play, .adhan-btn, .live-quran .surah-trigger, .mock-seg, .mob-seg,
+.mob-seg-opt:not(.is-on), .live-chip:not(.is-on), .adhan-chip, .mock-more,
+.set-font:not(.is-on), .set-toggle:not(.is-on), .reciter-row {
+  background-color: transparent;
+  background-image: var(--tile-bg);
+  border: 1px solid var(--tile-edge);
+  box-shadow: var(--tile-hi);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mock-radio-hero, .radio-row, .radio-hero, .player-bar, .reciter-menu, .surah-menu,
+  .set-select, .set-input, .mock-part-row, .desk-b-side, .set-font, .set-toggle {
+    background-image: none;
+    background-color: #1b2018;
+  }
+  body[data-theme="day"] :where(.mock-radio-hero, .radio-row, .radio-hero, .player-bar,
+  .set-select, .set-input, .mock-part-row, .desk-b-side, .set-font, .set-toggle) {
+    background-color: rgba(255, 255, 255, 0.82);
+  }
+}
+/* day skin: the flat fills from the earlier pass go, the tiles stay light */
+body[data-theme="day"] :where(.set-font:not(.is-on), .set-toggle:not(.is-on), .mock-part-row, .set-select, .set-input, .adhkar-row) {
+  background-color: transparent;
+  background-image: var(--tile-bg);
+}
+body[data-theme="day"] :where(.mock-radio-hero, .radio-row, .radio-hero, .player-bar) {
+  border-color: var(--glass-edge);
+}
+body[data-theme="day"] :where(.mock-radio-hero, .radio-hero) {
+  background-image: var(--glass-noise), var(--glass-bg);
+}
+
+/* ==========================================================================
+   2) the listening screens: type you can read from across the room
+   The card is re-laid out so the tile gets its own column and the name and
+   description get the full width instead of being squeezed next to it.
+   ========================================================================== */
+.radio-mob-list { gap: 10px; }
+.radio-mob-list .radio-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px;
+  border-radius: 22px;
+}
+.radio-row-text { grid-column: 1; grid-row: 1 / span 2; gap: 5px; }
+.radio-row-text b { font-size: 18.5px; line-height: 1.35; white-space: normal; overflow: visible; text-overflow: clip; }
+.radio-row-text span { font-size: 14.5px; line-height: 1.45; }
+.radio-row-tile { grid-column: 2; grid-row: 1; width: 46px; height: 46px; border-radius: 14px; font-size: 12.5px; }
+.radio-row-play { grid-column: 2; grid-row: 2; width: 46px; height: 46px; }
+.radio-row-play svg { width: 16px; height: 16px; }
+.radio-chans .radio-row { padding: 14px; }
+.radio-chans .radio-row-tile { width: 46px; height: 46px; font-size: 12.5px; }
+.radio-chans .radio-row-text b { font-size: 18.5px; }
+.radio-hero-text h2, .mock-radio-hero .radio-hero-text h2 { font-size: 21px; }
+.radio-hero-text p { font-size: 15px; }
+.mock-radio-hero .radio-tile, .radio-tile { width: 54px; height: 54px; border-radius: 17px; font-size: 12.5px; }
+.live-badge { font-size: 13px; }
+.live-kind { font-size: 13px; }
+.live-name { font-size: 19px; line-height: 1.35; }
+.live-sub { font-size: 14px; line-height: 1.45; }
+.live-tile { width: 50px; height: 50px; font-size: 12.5px; border-radius: 16px; }
+.live-switch { gap: 8px; margin-top: 14px; }
+.live-chip { font-size: 14px; padding: 10px 0; }
+.live-quran-label { font-size: 13.5px; }
+.live-quran .surah-trigger h2 { font-size: 16px; }
+.reciter-trigger { height: 40px; font-size: 14px; }
+.reciter-key { font-size: 13px; }
+.reciter-value { font-size: 16px; max-width: 200px; }
+.live-count button { font-size: 13px; }
+.live-count span { font-size: 13px; }
+
+/* the surah grid: two columns, a number you can see and a name you can read */
+.lis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lis-cell { min-height: 64px; padding: 9px 12px; border-radius: 16px; }
+.lis-cell b { font-size: 13.5px; }
+.lis-cell span { font-size: 17.5px; line-height: 1.25; white-space: normal; }
+.lis-now-text b { font-size: 19px; }
+.lis-now-text span { font-size: 14px; }
+.lis-note { font-size: 13.5px; }
+.lis-play { width: 48px; height: 48px; }
+.lis-play svg { width: 20px; height: 20px; }
+.mock-tab-label { font-size: 13.5px; }
+
+@media (max-width: 359px) {
+  .radio-row-text b { font-size: 17px; }
+  .radio-row-text span { font-size: 13.5px; }
+  .lis-cell span { font-size: 16px; }
+  .mock-tab-label { font-size: 12.5px; }
+}
