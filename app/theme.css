@@ -654,3 +654,51 @@ body[data-route="/quran"] .pg-ayah.is-here {
 @media (min-width: 900px) {
   :root { --bg-night: url('./bg/night-1280.webp'); --bg-day: url('./bg/day-1280.webp'); }
 }
+
+/* ==========================================================================
+   6) الطبقة الناقصة: كل سطح كان لون مسطّح بقى نفس مادة الزجاج
+   الجرد على الشاشات كلها (٣٦٤ و١٢٨٠) طلّع قائمة أسطح ليها خلفية وبورد
+   ومفيش عليها بلور — الكروت الكبيرة والصفوف والأزرار. اللي هنا بياخد
+   المادة الكاملة (بلور + تشبّع + لمعة + ظل)، والاستثناء الوحيد هو الخلايا
+   المتكررة ١١٤ مرة في شبكة السور لأن ١١٤ طبقة بلور مش هتفرق بصريًا.
+   ========================================================================== */
+.hero-sky, .desk-wird, .desk-parts, .desk-reader, .mock-part, .adhan-card,
+.mob-item, .mob-row, .mob-tl-card, .mob-check, .sabha-stage,
+.surah-trigger, .reciter-trigger, .pg-nav.pg-play, .adhan-voice, .adhan-btn,
+.mob-seg, .sabha-targets, .sabha-reset, .live-chip, .set-size,
+.mock-prayer-cell.is-active, .desk-nav-item.is-active, .desk-plan-opt,
+.day-sheet, .day-sheet-head button {
+  background-color: transparent;
+  background-image: var(--glass-noise), var(--glass-bg);
+  background-size: 80px 80px, auto;
+  background-repeat: repeat, no-repeat;
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow: var(--glass-hi), var(--glass-drop);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hero-sky, .desk-wird, .desk-parts, .desk-reader, .mock-part, .adhan-card,
+  .mob-item, .mob-row, .mob-tl-card, .mob-check, .sabha-stage,
+  .surah-trigger, .reciter-trigger, .pg-nav.pg-play, .adhan-voice, .adhan-btn,
+  .mob-seg, .sabha-targets, .sabha-reset, .live-chip, .set-size,
+  .mock-prayer-cell.is-active, .desk-nav-item.is-active, .desk-plan-opt,
+  .day-sheet, .day-sheet-head button {
+    background-image: none;
+    background-color: #1b2018;
+  }
+  body[data-theme="day"] :where(.hero-sky, .desk-wird, .desk-parts, .desk-reader, .mock-part,
+  .adhan-card, .mob-item, .mob-row, .mob-tl-card, .mob-check, .sabha-stage,
+  .surah-trigger, .reciter-trigger, .pg-nav.pg-play, .adhan-voice, .adhan-btn,
+  .mob-seg, .sabha-targets, .sabha-reset, .live-chip, .set-size,
+  .day-sheet, .day-sheet-head button) { background-color: rgba(255, 255, 255, 0.82); }
+}
+/* الحالات الملوّنة (الذهبي) بتحتفظ بلونها فوق الزجاج */
+.mob-row.is-next, .mob-tl-row.is-due .mob-tl-card, .adhan-voice.is-on,
+.mock-prayer-cell.is-active, .desk-nav-item.is-active, .desk-plan-opt.is-on,
+.lis-cell.is-on, .mob-seg-opt.is-on { border-color: rgba(216, 178, 106, 0.24); }
+
+/* الطبقات المعتّمة اللي ورا الشيتات والـoverlays: بلور أعمق عشان الصورة
+   تفضل خلفية مش نص مقروء */
+.day-sheet-wrap { background: rgba(4, 7, 12, 0.42); backdrop-filter: blur(9px) saturate(1.05); -webkit-backdrop-filter: blur(9px) saturate(1.05); }
+.mock-scrim { backdrop-filter: blur(9px) saturate(1.05); -webkit-backdrop-filter: blur(9px) saturate(1.05); }
