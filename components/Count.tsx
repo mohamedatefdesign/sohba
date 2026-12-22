@@ -19,10 +19,12 @@ export const FORMS = {
 export function Count({ n, forms }: { n: number; forms: CountForms }) {
   if (n === 1) return <>{forms.one}</>;
   if (n === 2) return <>{forms.two}</>;
+  // the numeral comes first and the counted noun after it; wrapping the pair in an
+  // RTL isolate keeps that order even where the container runs LTR (the surah search bar)
   return (
-    <>
+    <bdi dir="rtl">
       <bdi className="mock-num">{arNum(n)}</bdi> {n >= 3 && n <= 10 ? forms.few : forms.many}
-    </>
+    </bdi>
   );
 }
 

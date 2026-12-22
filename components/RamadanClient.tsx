@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { APP } from '@/lib/config';
 import { clock, daysInHijriMonth, dateKey, type Day } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
@@ -34,7 +35,7 @@ const fastLen = (day: { fajr: number; maghrib: number }) => {
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 };
 
-function Table() {
+function Table({ onPick }: { onPick: (key: string) => void }) {
   const now = useNow();
   const r = useRamadan(now);
   if (!r) return null;
@@ -46,7 +47,13 @@ function Table() {
         const m = clock(d.day.maghrib);
         const isha = clock(d.day.isha);
         return (
-          <div className={`desk-wrow${r.inMonth?.key === d.key ? ' is-today' : ''}`} key={d.key}>
+          <button
+            type="button"
+            className={`desk-wrow${r.inMonth?.key === d.key ? ' is-today' : ''}`}
+            key={d.key}
+            onClick={() => onPick(d.key)}
+            aria-label={`مواعيد اليوم ${i + 1} من رمضان`}
+          >
             <span className="desk-wday"><bdi className="mock-num">{arNum(i + 1)}</bdi>{r.inMonth?.key === d.key ? <b className="desk-wtag">اليوم</b> : null}</span>
             <span className="desk-wtime">{fmtDate(d.date)}</span>
             <span className="desk-wtime"><bdi className="mock-num">{f.time}</bdi><span className="mock-mer">{f.mer}</span></span>
@@ -54,14 +61,14 @@ function Table() {
             <span className="desk-wtime"><bdi className="mock-num">{m.time}</bdi><span className="mock-mer">{m.mer}</span></span>
             <span className="desk-wtime"><bdi className="mock-num">{isha.time}</bdi><span className="mock-mer">{isha.mer}</span></span>
             <span className="desk-wtime"><bdi className="mock-num">{fastLen(d.day)}</bdi></span>
-          </div>
+          </button>
         );
       })}
     </div>
   );
 }
 
-function RamDesk() {
+function RamDesk({ onPick }: { onPick: (key: string) => void }) {
   const now = useNow();
   const r = useRamadan(now);
   return (
@@ -81,17 +88,15 @@ function RamDesk() {
           <span className="desk-week-legend">الإمساك = الفجر · الإفطار = المغرب</span>
         </div>
         <p className="calc-note">بداية رمضان ونهايته تقديرية، وبتتأكد بإعلان دار الإفتاء بعد رؤية الهلال. الإمساك والإفطار أوقات صلاة محسوبة.</p>
-        <Table />
+        <Table onPick={onPick} />
       </section>
     </>
   );
 }
 
-function RamMob() {
+function RamMob({ onPick }: { onPick: (key: string) => void }) {
   const now = useNow();
   const r = useRamadan(now);
-  // a day opens its own card: the five times, sunrise and the length of the fast
-  const [sel, setSel] = useState<string | null>(null);
   return (
     <>
       <header className="mock-head">
@@ -133,7 +138,7 @@ function RamMob() {
               type="button"
               className={`mob-row${r.inMonth?.key === d.key ? ' is-next' : ''}`}
               key={d.key}
-              onClick={() => setSel(d.key)}
+              onClick={() => onPick(d.key)}
               aria-label={`مواعيد اليوم ${i + 1} من رمضان`}
             >
               <div>
@@ -148,16 +153,16 @@ function RamMob() {
           );
         })}
       </div>
-      {(() => {
-        const idx = r?.days.findIndex((d) => d.key === sel) ?? -1;
-        const d = idx >= 0 ? r?.days[idx] : null;
-        return d ? <DayCard day={d} n={idx + 1} onClose={() => setSel(null)} /> : null;
-      })()}
+
     </>
   );
 }
 
 function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day }; n: number; onClose: () => void }) {
+  // the sheet portals to <body> so it is not trapped inside .app-mobile, which is
+  // display:none above 1025px — the desktop table opens the same card
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => setHost(document.body), []);
   // imsak is the fajr time itself (the page legend says so), so one row carries it
   const rows: { label: string; at: number }[] = [
     { label: 'الفجر · الإمساك', at: day.day.fajr },
@@ -167,7 +172,8 @@ function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day
     { label: 'المغرب · الإفطار', at: day.day.maghrib },
     { label: 'العشاء', at: day.day.isha },
   ];
-  return (
+  if (!host) return null;
+  return createPortal(
     <div className="day-sheet-wrap" role="presentation" onClick={onClose}>
       <div className="day-sheet" role="dialog" aria-modal="true" aria-label={`مواعيد اليوم ${n} من رمضان`} onClick={(e) => e.stopPropagation()}>
         <div className="day-sheet-head">
@@ -188,10 +194,22 @@ function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day
         </div>
         <p className="day-sheet-note">طول الصيام <bdi className="mock-num">{fastLen(day.day)}</bdi> · {placeLabel()} · المواعيد محسوبة على الجهاز وتقديرية</p>
       </div>
-    </div>
+    </div>,
+    host,
   );
 }
 
 export default function RamadanClient() {
-  return <AppShell active="/ramadan" desktop={<RamDesk />} mobile={<RamMob />} />;
+  const now = useNow();
+  const r = useRamadan(now);
+  // one selection for both shells: the desktop table and the phone rows open the same card
+  const [sel, setSel] = useState<string | null>(null);
+  const idx = r ? r.days.findIndex((d) => d.key === sel) : -1;
+  const day = idx >= 0 && r ? r.days[idx] : null;
+  return (
+    <>
+      <AppShell active="/ramadan" desktop={<RamDesk onPick={setSel} />} mobile={<RamMob onPick={setSel} />} />
+      {day ? <DayCard day={day} n={idx + 1} onClose={() => setSel(null)} /> : null}
+    </>
+  );
 }

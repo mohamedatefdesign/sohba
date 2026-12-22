@@ -1408,3 +1408,22 @@ body[data-font="amiri"] { --ui-font: 'Amiri'; }
   .app-mobile .had-range { font-size: calc(14px * var(--type-scale)); }
   .mock-tabs { height: 76px; }
 }
+
+/* ===== ramadan: the day row is a button on both shells, and the card is one card ===== */
+button.desk-wrow {
+  display: grid; width: 100%; box-sizing: border-box;
+  background: none; border: 0; font-family: inherit; color: inherit;
+  text-align: start; cursor: pointer;
+}
+button.desk-wrow:focus-visible { outline: 2px solid rgba(216, 178, 106, 0.6); outline-offset: 2px; }
+@media (hover: hover) { button.desk-wrow:hover { background: rgba(255, 255, 255, 0.05); } }
+@media (hover: hover) { body[data-theme="day"] button.desk-wrow:hover { background: rgba(31, 36, 25, 0.06); } }
+@media (min-width: 1025px) {
+  /* on the web view the day card is a centred sheet, not a phone bottom sheet */
+  .day-sheet-wrap { align-items: center; justify-content: center; }
+  .day-sheet {
+    width: 420px; max-width: 420px; margin-bottom: 0;
+    border-radius: 20px; border: 1px solid rgba(216, 178, 106, 0.22);
+    max-height: 82vh;
+  }
+}
