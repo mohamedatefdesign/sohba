@@ -528,3 +528,31 @@ body[data-theme="day"] .radio-row-play { background: linear-gradient(180deg, col
 .pb-play.is-loading .i-play, .pb-play.is-loading .i-pause { display: none !important; }
 .pb-play.is-playing:not(.is-loading) .i-pause { display: block !important; }
 .pb-play:not(.is-playing):not(.is-loading) .i-play { display: block !important; }
+
+/* ===== ما يكبرش لازم يزقّ حاجة بره الشاشة =====
+   كل تصريح خط بقى على --type-scale، فالمقاسات اللي كانت متظبطة على ١.٠ لازم
+   تسيب مجال للنص الأكبر. القواعد اللي تحت مش تصغير خط: مساحات، التفاف،
+   وسماح للصف يضيّق بدل ما يطلع بره الشاشة. */
+/* شبكة السور: الاسم بيلف سطرين، والخلية لازم تطول معاه بدل ما تقصّه */
+.lis-cell span { flex: 0 0 auto; }
+/* العدّاد الكبير: الرقم ما يلويش على سطرين، وبيتقفل عند أضيق شاشة بدل ما يخرج */
+.mock-count .mock-count-num { white-space: nowrap; font-size: min(calc(44px * var(--type-scale)), 16vw); }
+/* صف العنوان: النص يضيّق والأزرار تفضل كاملة */
+.mock-head { min-width: 0; }
+.mock-head-text { min-width: 0; }
+.mock-head-acts { flex: 0 1 auto; min-width: 0; }
+/* اسم المقرئ: يتمطّط للعرض المتاح بدل ما يدفع الصف */
+.live-quran-head { min-width: 0; }
+.live-quran-head .reciter, .listen-row .reciter { min-width: 0; max-width: 100%; }
+.live-quran-head .reciter-trigger, .listen-row .reciter-trigger { max-width: 100%; min-width: 0; }
+.live-quran-head .reciter-value, .listen-row .reciter-value { max-width: 100%; }
+/* أضيق من ٣٦٠: صف العنوان يبقى سطرين، وصف المصحف يبقى سطرين كمان */
+@media (max-width: 359px) {
+  .mock-head { flex-wrap: wrap; }
+  .mock-head-acts { width: 100%; }
+  .pg-bar { flex-wrap: wrap; row-gap: 6px; gap: 8px; }
+  .pg-count { flex-basis: 100%; text-align: center; }
+  body[data-route="/quran"] .pg-stage { height: calc(100dvh - 250px - env(safe-area-inset-bottom)); }
+  body.quran-fs[data-route="/quran"] .pg-stage { height: calc(100dvh - 104px); }
+  body.quran-fs[data-route="/quran"].has-bar .pg-stage { height: calc(100dvh - 154px); }
+}
