@@ -68,9 +68,11 @@ function Table({ onPick }: { onPick: (key: string) => void }) {
   );
 }
 
-function RamDesk({ onPick }: { onPick: (key: string) => void }) {
+function RamDesk() {
   const now = useNow();
   const r = useRamadan(now);
+  // the desktop table opens the same day card the phone rows do
+  const [sel, setSel] = useState<string | null>(null);
   return (
     <>
       <header className="desk-b-head">
@@ -88,15 +90,22 @@ function RamDesk({ onPick }: { onPick: (key: string) => void }) {
           <span className="desk-week-legend">الإمساك = الفجر · الإفطار = المغرب</span>
         </div>
         <p className="calc-note">بداية رمضان ونهايته تقديرية، وبتتأكد بإعلان دار الإفتاء بعد رؤية الهلال. الإمساك والإفطار أوقات صلاة محسوبة.</p>
-        <Table onPick={onPick} />
+        <Table onPick={setSel} />
       </section>
+      {(() => {
+        const idx = r?.days.findIndex((d) => d.key === sel) ?? -1;
+        const d = idx >= 0 ? r?.days[idx] : null;
+        return d ? <DayCard day={d} n={idx + 1} onClose={() => setSel(null)} /> : null;
+      })()}
     </>
   );
 }
 
-function RamMob({ onPick }: { onPick: (key: string) => void }) {
+function RamMob() {
   const now = useNow();
   const r = useRamadan(now);
+  // a day opens its own card: the five times, sunrise and the length of the fast
+  const [sel, setSel] = useState<string | null>(null);
   return (
     <>
       <header className="mock-head">
@@ -138,7 +147,7 @@ function RamMob({ onPick }: { onPick: (key: string) => void }) {
               type="button"
               className={`mob-row${r.inMonth?.key === d.key ? ' is-next' : ''}`}
               key={d.key}
-              onClick={() => onPick(d.key)}
+              onClick={() => setSel(d.key)}
               aria-label={`مواعيد اليوم ${i + 1} من رمضان`}
             >
               <div>
@@ -153,7 +162,11 @@ function RamMob({ onPick }: { onPick: (key: string) => void }) {
           );
         })}
       </div>
-
+      {(() => {
+        const idx = r?.days.findIndex((d) => d.key === sel) ?? -1;
+        const d = idx >= 0 ? r?.days[idx] : null;
+        return d ? <DayCard day={d} n={idx + 1} onClose={() => setSel(null)} /> : null;
+      })()}
     </>
   );
 }
@@ -200,16 +213,5 @@ function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day
 }
 
 export default function RamadanClient() {
-  const now = useNow();
-  const r = useRamadan(now);
-  // one selection for both shells: the desktop table and the phone rows open the same card
-  const [sel, setSel] = useState<string | null>(null);
-  const idx = r ? r.days.findIndex((d) => d.key === sel) : -1;
-  const day = idx >= 0 && r ? r.days[idx] : null;
-  return (
-    <>
-      <AppShell active="/ramadan" desktop={<RamDesk onPick={setSel} />} mobile={<RamMob onPick={setSel} />} />
-      {day ? <DayCard day={day} n={idx + 1} onClose={() => setSel(null)} /> : null}
-    </>
-  );
+  return <AppShell active="/ramadan" desktop={<RamDesk />} mobile={<RamMob />} />;
 }
