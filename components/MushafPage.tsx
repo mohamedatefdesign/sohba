@@ -92,6 +92,10 @@ const LINES = 15;
 // the page fills the frame instead of sitting inside it, so it carries no side
 // margin of its own; the wrap around it holds the gutter off the screen edge
 const GUT = 0;
+// the frame traced from the Madinah mushaf: its text area is 73% of the page
+// width and the band is 13.52% on every side (the asset's own slot, 9.3382 of
+// 69.084 in its viewBox). the type is fitted inside that, not inside the sheet
+const BAND = 0.1352;
 
 type Part = { text: string; mark?: boolean };
 type Run = { key: string; surah: number; ayah: number; parts: Part[] };
@@ -189,8 +193,10 @@ function Sheet({
   // the width is the hard limit: the column is the page's own, so a glyph may
   // never leave it. the height is filled with what the width allows, and the
   // leftover is the page's own margin
-  const byW = box.w ? (box.w - GUT * 2) / em : 0;
-  const byH = box.h ? (box.h - box.foot - VPAD) / (LINES * PITCH) : 0;
+  const innerW = box.w ? box.w * (1 - 2 * BAND) - GUT * 2 : 0;
+  const innerH = box.h ? box.h - 2 * BAND * box.w - box.foot - VPAD : 0;
+  const byW = innerW / em;
+  const byH = innerH / (LINES * PITCH);
   const fs = byW && byH ? Math.max(8, Math.min(byW, byH)) : 0;
   // the leading takes the height the frame has: the glyphs are set by the width,
   // and the space between the lines closes what is left, up to the cap. every
@@ -198,7 +204,7 @@ function Sheet({
   // change of spacing
   const heads = page.lines.filter((l) => l.type === 'surah-header').length;
   const headExtra = heads * (0.24 * fs + 2);
-  const pitch = fs ? Math.min(PITCH_MAX, Math.max(PITCH, (box.h - box.foot - VPAD - headExtra) / (LINES * fs))) : PITCH;
+  const pitch = fs ? Math.min(PITCH_MAX, Math.max(PITCH, (innerH - headExtra) / (LINES * fs))) : PITCH;
 
   useLayoutEffect(() => {
     const sh = sheetRef.current;
@@ -220,7 +226,7 @@ function Sheet({
   const fam = fontFam(page.page);
   const textW = fs * em;
   const textH = fs * LINES * pitch + headExtra;
-  const sheetW = box.w ? Math.min(box.w, textW + GUT * 2) : textW;
+  const sheetW = box.w ? Math.min(box.w, (textW + GUT * 2) / (1 - 2 * BAND)) : textW / (1 - 2 * BAND);
   // with a foot the paper runs the whole stage (to the bottom edge of the screen)
   const sheetH = box.h ? (box.foot > 0 ? box.h : Math.min(box.h, textH)) : textH;
   const short = page.lines.length < LINES;
@@ -250,8 +256,15 @@ function Sheet({
         <div
           ref={sheetRef}
           className={`pg-sheet${short ? ' is-short' : ''}`}
-          style={{ width: sheetW, height: sheetH, paddingInline: GUT, fontSize: fs, lineHeight: `${fs * pitch}px` }}
+          style={{ width: sheetW, height: sheetH, fontSize: fs, lineHeight: `${fs * pitch}px` }}
         >
+          {/* the frame is the printed page's own border, drawn from the traced
+              asset: four corners and four repeating edges */}
+          <div className="pg-frame" aria-hidden="true">
+            <i className="pg-f-tl" /><i className="pg-f-tr" /><i className="pg-f-bl" /><i className="pg-f-br" />
+            <i className="pg-f-t" /><i className="pg-f-b" /><i className="pg-f-l" /><i className="pg-f-r" />
+          </div>
+          <span className="pg-num" aria-hidden="true">{arabicDigits(page.page)}</span>
           {page.lines.map((ln, i) => {
             if (ln.type === 'surah-header') {
               return (
