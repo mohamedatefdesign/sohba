@@ -584,7 +584,7 @@ body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; c
 
 /* الإطار: أربع زوايا وأربع حواف من الأصل المرسوم من مصحف المدينة */
 .pg-frame { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.pg-frame i { position: absolute; background-repeat: no-repeat; }
+.pg-frame i { position: absolute; }
 /* المقاسات من نسب الأصل نفسه (شريط 9.3382 من 69.0843): الزاوية 15.5485×10.8794،
    وحافة أفقية 9.4742×9.3382، وحافة رأسية 9.3382×9.7915 */
 .pg-f-tl, .pg-f-tr, .pg-f-bl, .pg-f-br {
