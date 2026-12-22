@@ -589,7 +589,7 @@ body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; c
    وحافة أفقية 9.4742×9.3382، وحافة رأسية 9.3382×9.7915 */
 .pg-f-tl, .pg-f-tr, .pg-f-bl, .pg-f-br {
   width: calc(var(--pg-band) * 1.6651); height: calc(var(--pg-band) * 1.165);
-  background-image: url('./mushaf/corner.svg'); background-size: 100% 100%;
+  background-image: url('./mushaf/corner.svg'); background-size: 100% 100%; background-repeat: no-repeat;
 }
 .pg-f-tl { top: 0; left: 0; }
 .pg-f-tr { top: 0; right: 0; transform: scaleX(-1); }
