@@ -564,3 +564,61 @@ body[data-theme="day"] .radio-row-play { background: linear-gradient(180deg, col
 /* لابل التاب في ١.٤ كان سطرُه أطول من البار بـ٣px — السطر بقى مضبوط على حجمه
    بدل ما يتقص من تحت */
 .mock-tab-label { line-height: 1.2; }
+
+/* ===== صفحة القرآن: ورق مصحف، مش كارت في تطبيق =====
+   محمد طلب يشيل الخلفية ويخلّي الصفحة شبه المصحف المديني. الخلفية الجوية
+   والحبيبات اتشالت من المسار ده بس، والصفحة بقت ورقة كريمي بإطار ذهبي
+   مزدوج، والنص غامق عليها. باقي الشاشات زي ما هي. */
+body[data-route="/quran"] .app-atmo,
+body[data-route="/quran"] .app-grain { display: none; }
+body[data-route="/quran"] { background: #12140f; }
+body[data-theme="day"][data-route="/quran"] { background: #e6dfcd; }
+body[data-theme="night"][data-route="/quran"] { background: #0d0f0c; }
+
+/* الورقة: كريمي المصحف، وإطار ذهبي رفيع جوه حد تاني، وظل خفيف */
+body[data-route="/quran"] .pg-sheet {
+  background: #f8f2df;
+  color: #1b1a15;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px #b3924e,
+    inset 0 0 0 5px #f8f2df,
+    inset 0 0 0 6px #cdb377,
+    inset 0 0 0 26px rgba(205, 179, 119, 0.05),
+    0 14px 34px rgba(0, 0, 0, 0.42);
+}
+body[data-theme="night"][data-route="/quran"] .pg-sheet {
+  background: #efe7d0;
+  color: #191813;
+  box-shadow:
+    inset 0 0 0 1px #a98b4b,
+    inset 0 0 0 5px #efe7d0,
+    inset 0 0 0 6px #c3a96e,
+    inset 0 0 0 26px rgba(195, 169, 110, 0.05),
+    0 14px 34px rgba(0, 0, 0, 0.5);
+}
+/* اسم السورة: شريط بإطار ذهبي زي فاصل المصحف */
+body[data-route="/quran"] .pg-surah {
+  border: 0; position: relative; padding: 0.1em 0.5em;
+  background: linear-gradient(180deg, rgba(205, 179, 119, 0.20), rgba(205, 179, 119, 0.10));
+  box-shadow: inset 0 0 0 1px #b3924e;
+  border-radius: 3px;
+  margin: 0.14em 0;
+}
+body[data-route="/quran"] .pg-surah span { color: #7d6229; }
+/* الآية اللي بتتقرأ أو بتتسمع: تظليل يبان على الورق الكريمي */
+body[data-route="/quran"] .pg-ayah.is-here {
+  background: rgba(176, 138, 62, 0.20);
+  box-shadow: inset 0 0 0 1px rgba(140, 106, 40, 0.35);
+}
+/* على الموبايل الورقة كانت شفافة عشان تاخد الشاشة كلها — بقت ورق فعلاً،
+   وبقى ليها هامش رفيع يبان منه الإطار */
+@media (max-width: 1024px) {
+  body[data-route="/quran"] .pg-sheet { background: #f8f2df; box-shadow:
+    inset 0 0 0 1px #b3924e,
+    inset 0 0 0 4px #f8f2df,
+    inset 0 0 0 5px #cdb377,
+    0 10px 26px rgba(0, 0, 0, 0.45); border-radius: 3px; }
+  body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; }
+  body[data-route="/quran"] .pg-wrap { padding-inline: 10px; }
+}
