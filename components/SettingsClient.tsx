@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { APP } from '@/lib/config';
 import { CITIES, usePlace, setPlace } from '@/lib/place';
-import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, useFontId, setFontId, useMethodId, setMethodId, useName, setName, useThemeId, setThemeId, useThemeAuto, setThemeAuto } from '@/lib/prefs';
+import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS, useFontId, setFontId, useMethodId, setMethodId, useName, setName, useThemeId, setThemeId, useThemeAuto, setThemeAuto, useTypeId, setTypeId } from '@/lib/prefs';
 import { ADHAN_VOICES, getAdhanPrefs, setAdhanPrefs, type AdhanPrefs } from '@/lib/adhan';
 import { RECITERS, useLive } from './live';
 import AppShell from './AppShell';
@@ -139,6 +139,29 @@ function FontField() {
   );
 }
 
+function SizeField() {
+  const id = useTypeId();
+  return (
+    <div className="set-field">
+      <span className="set-label"><b>حجم الخط</b><i>يكبّر واجهة التطبيق كلها — سطور المصحف تفضل بحجمها</i></span>
+      <div className="set-sizes">
+        {TYPE_OPTIONS.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            className={`set-size${id === o.id ? ' is-on' : ''}`}
+            aria-pressed={id === o.id}
+            onClick={() => setTypeId(o.id)}
+          >
+            <b style={{ fontSize: `${13 * o.scale}px` }}>أ</b>
+            <span>{o.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ThemeField() {
   const id = useThemeId();
   const auto = useThemeAuto();
@@ -184,6 +207,7 @@ function Fields() {
       <ReciterField />
       <AdhanField />
       <FontField />
+      <SizeField />
       <ThemeField />
     </>
   );
@@ -225,6 +249,8 @@ export default function SettingsClient() {
             <section className="set-card">
               <h2>الخط</h2>
               <FontField />
+              <SizeField />
+      <SizeField />
             </section>
             <section className="set-card">
               <h2>المظهر</h2>

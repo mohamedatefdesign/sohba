@@ -665,7 +665,9 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const els = [videoRef.current, audioRef.current].filter(Boolean) as HTMLMediaElement[];
     const onPlaying = () => setStatus('playing');
-    const onWaiting = () => setStatus((s) => (s === 'playing' ? 'loading' : s));
+    // buffering after the sound has started is not "loading": the button stays
+    // on pause, and the spinner only belongs to a stream that never began
+    const onWaiting = () => setStatus((s) => (s === 'loading' ? 'loading' : s));
     // a live stream can drop for a moment: rebuild it once before saying it failed
     const onError = () => {
       if (wantPlay.current && tries.current < 1) {

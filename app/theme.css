@@ -375,49 +375,49 @@ body[data-theme="day"] :where(.mock-radio-hero, .radio-hero) {
   border-radius: 22px;
 }
 .radio-row-text { grid-column: 1; grid-row: 1 / span 2; gap: 5px; }
-.radio-row-text b { font-size: 18.5px; line-height: 1.35; white-space: normal; overflow: visible; text-overflow: clip; }
-.radio-row-text span { font-size: 14.5px; line-height: 1.45; }
-.radio-row-tile { grid-column: 2; grid-row: 1; width: 46px; height: 46px; border-radius: 14px; font-size: 12.5px; }
+.radio-row-text b { font-size: calc(18.5px * var(--type-scale)); line-height: 1.35; white-space: normal; overflow: visible; text-overflow: clip; }
+.radio-row-text span { font-size: calc(14.5px * var(--type-scale)); line-height: 1.45; }
+.radio-row-tile { grid-column: 2; grid-row: 1; width: 46px; height: 46px; border-radius: 14px; font-size: calc(12.5px * var(--type-scale)); }
 .radio-row-play { grid-column: 2; grid-row: 2; width: 46px; height: 46px; }
 .radio-row-play svg { width: 16px; height: 16px; }
 .radio-chans .radio-row { padding: 14px; }
-.radio-chans .radio-row-tile { width: 46px; height: 46px; font-size: 12.5px; }
-.radio-chans .radio-row-text b { font-size: 18.5px; }
-.radio-hero-text h2, .mock-radio-hero .radio-hero-text h2 { font-size: 21px; }
-.radio-hero-text p { font-size: 15px; }
-.mock-radio-hero .radio-tile, .radio-tile { width: 54px; height: 54px; border-radius: 17px; font-size: 12.5px; }
-.live-badge { font-size: 13px; }
-.live-kind { font-size: 13px; }
-.live-name { font-size: 19px; line-height: 1.35; }
-.live-sub { font-size: 14px; line-height: 1.45; }
-.live-tile { width: 50px; height: 50px; font-size: 12.5px; border-radius: 16px; }
+.radio-chans .radio-row-tile { width: 46px; height: 46px; font-size: calc(12.5px * var(--type-scale)); }
+.radio-chans .radio-row-text b { font-size: calc(18.5px * var(--type-scale)); }
+.radio-hero-text h2, .mock-radio-hero .radio-hero-text h2 { font-size: calc(21px * var(--type-scale)); }
+.radio-hero-text p { font-size: calc(15px * var(--type-scale)); }
+.mock-radio-hero .radio-tile, .radio-tile { width: 54px; height: 54px; border-radius: 17px; font-size: calc(12.5px * var(--type-scale)); }
+.live-badge { font-size: calc(13px * var(--type-scale)); }
+.live-kind { font-size: calc(13px * var(--type-scale)); }
+.live-name { font-size: calc(19px * var(--type-scale)); line-height: 1.35; }
+.live-sub { font-size: calc(14px * var(--type-scale)); line-height: 1.45; }
+.live-tile { width: 50px; height: 50px; font-size: calc(12.5px * var(--type-scale)); border-radius: 16px; }
 .live-switch { gap: 8px; margin-top: 14px; }
-.live-chip { font-size: 14px; padding: 10px 0; }
-.live-quran-label { font-size: 13.5px; }
-.live-quran .surah-trigger h2 { font-size: 16px; }
-.reciter-trigger { height: 40px; font-size: 14px; }
-.reciter-key { font-size: 13px; }
-.reciter-value { font-size: 16px; max-width: 200px; }
-.live-count button { font-size: 13px; }
-.live-count span { font-size: 13px; }
+.live-chip { font-size: calc(14px * var(--type-scale)); padding: 10px 0; }
+.live-quran-label { font-size: calc(13.5px * var(--type-scale)); }
+.live-quran .surah-trigger h2 { font-size: calc(16px * var(--type-scale)); }
+.reciter-trigger { height: 40px; font-size: calc(14px * var(--type-scale)); }
+.reciter-key { font-size: calc(13px * var(--type-scale)); }
+.reciter-value { font-size: calc(16px * var(--type-scale)); max-width: 200px; }
+.live-count button { font-size: calc(13px * var(--type-scale)); }
+.live-count span { font-size: calc(13px * var(--type-scale)); }
 
 /* the surah grid: two columns, a number you can see and a name you can read */
 .lis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .lis-cell { min-height: 64px; padding: 9px 12px; border-radius: 16px; }
-.lis-cell b { font-size: 13.5px; }
-.lis-cell span { font-size: 17.5px; line-height: 1.25; white-space: normal; }
-.lis-now-text b { font-size: 19px; }
-.lis-now-text span { font-size: 14px; }
-.lis-note { font-size: 13.5px; }
+.lis-cell b { font-size: calc(13.5px * var(--type-scale)); }
+.lis-cell span { font-size: calc(17.5px * var(--type-scale)); line-height: 1.25; white-space: normal; }
+.lis-now-text b { font-size: calc(19px * var(--type-scale)); }
+.lis-now-text span { font-size: calc(14px * var(--type-scale)); }
+.lis-note { font-size: calc(13.5px * var(--type-scale)); }
 .lis-play { width: 48px; height: 48px; }
 .lis-play svg { width: 20px; height: 20px; }
-.mock-tab-label { font-size: 13.5px; }
+.mock-tab-label { font-size: calc(13.5px * var(--type-scale)); }
 
 @media (max-width: 359px) {
-  .radio-row-text b { font-size: 17px; }
-  .radio-row-text span { font-size: 13.5px; }
-  .lis-cell span { font-size: 16px; }
-  .mock-tab-label { font-size: 12.5px; }
+  .radio-row-text b { font-size: calc(17px * var(--type-scale)); }
+  .radio-row-text span { font-size: calc(13.5px * var(--type-scale)); }
+  .lis-cell span { font-size: calc(16px * var(--type-scale)); }
+  .mock-tab-label { font-size: calc(12.5px * var(--type-scale)); }
 }
 
 /* ==========================================================================
@@ -454,8 +454,8 @@ body[data-theme="day"] .player-bar .live-rate b { color: #6f5410 !important; }
 body[data-theme="night"]:not([data-route="/"]) .app-atmo .th-moon { display: none; }
 .lis-now { padding: 14px 16px; }
 .lis-now-text { gap: 4px; }
-.lis-by { font-size: 14px; color: var(--th-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lis-meta { font-style: normal; font-size: 13px; color: var(--th-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lis-by { font-size: calc(14px * var(--type-scale)); color: var(--th-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lis-meta { font-style: normal; font-size: calc(13px * var(--type-scale)); color: var(--th-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 body[data-theme="day"] .lis-meta, body[data-theme="day"] .lis-by { color: rgba(35, 42, 27, 0.72) !important; }
 /* the last row of surahs must not sit under the floating bar */
 body.has-bar[data-route="/listen"] .app-mobile .mock-body { padding-bottom: calc(196px + env(safe-area-inset-bottom)); }
@@ -481,3 +481,38 @@ body[data-theme="day"] .radio-hero {
     var(--glass-noise), var(--glass-bg);
   background-size: auto, 80px 80px, auto;
 }
+
+/* ==========================================================================
+   6) the reader's own type size, and the accent button that follows the skin
+   ========================================================================== */
+:root { --type-scale: 1; }
+body[data-type="sm"] { --type-scale: 0.92; }
+body[data-type="lg"] { --type-scale: 1.1; }
+body[data-type="xl"] { --type-scale: 1.22; }
+
+.set-sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.set-size {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 10px 4px; border-radius: 14px; cursor: pointer; font-family: inherit;
+  background-image: var(--tile-bg); border: 1px solid var(--tile-edge); color: var(--th-ink);
+  box-shadow: var(--tile-hi);
+}
+.set-size b { font-weight: 600; line-height: 1; }
+.set-size span { font-size: 11.5px; color: var(--th-ink-2); }
+.set-size.is-on { border-color: var(--th-accent); box-shadow: var(--tile-hi), 0 0 0 1px var(--th-accent) inset; }
+.set-size.is-on span { color: var(--th-accent); }
+body[data-theme="day"] .set-size { color: #1f2419; }
+body[data-theme="day"] .set-size span { color: rgba(35, 42, 27, 0.72) !important; }
+body[data-theme="day"] .set-size.is-on { border-color: #6f5410; }
+body[data-theme="day"] .set-size.is-on span { color: #6f5410 !important; }
+
+/* every primary button takes its colour from the skin's accent */
+:root { --accent-btn-ink: #14170e; }
+body[data-theme="day"] { --accent-btn-ink: #fdf9ef; }
+.pb-play, .live-play, .radio-row-play, .reciter-play, .lis-play, .live-quran-play {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--th-accent) 62%, #ffffff), var(--th-accent));
+  color: var(--accent-btn-ink);
+  border-color: color-mix(in srgb, var(--th-accent) 70%, #000000);
+  box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--th-accent) 85%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+body[data-theme="day"] .radio-row-play { background: linear-gradient(180deg, color-mix(in srgb, var(--th-accent) 55%, #ffffff), var(--th-accent)); }

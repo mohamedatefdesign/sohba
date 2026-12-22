@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-import { useThemeId, useThemeAuto } from '@/lib/prefs';
+import { useThemeId, useThemeAuto, useTypeId } from '@/lib/prefs';
 import { useNow } from '@/lib/useNow';
 import { usePlace } from '@/lib/place';
 import { getDay } from '@/lib/prayer';
@@ -13,6 +13,7 @@ export default function ThemeApplier() {
   const auto = useThemeAuto();
   const now = useNow();
   const place = usePlace();
+  const type = useTypeId();
 
   useEffect(() => {
     let id = theme;
@@ -26,6 +27,11 @@ export default function ThemeApplier() {
     }
     document.body.dataset.theme = id;
   }, [theme, auto, now, place.id]);
+
+  // the type size is a multiplier on the app's own scale, applied the same way
+  useEffect(() => {
+    document.body.dataset.type = type;
+  }, [type]);
 
   return null;
 }

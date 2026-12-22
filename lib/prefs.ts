@@ -7,10 +7,12 @@ const METHOD_KEY = 'sohba.method';
 const FONT_KEY = 'sohba.font';
 const THEME_KEY = 'sohba.theme';
 const THEME_AUTO_KEY = 'sohba.theme.auto';
+const TYPE_KEY = 'sohba.type';
 
 export type MethodId = 'auto' | 'egypt' | 'umm' | 'mwl' | 'isna' | 'karachi';
 export type FontId = 'plex' | 'amiri' | 'cairo';
 export type ThemeId = 'classic' | 'day' | 'night';
+export type TypeId = 'sm' | 'md' | 'lg' | 'xl';
 
 export const FONT_OPTIONS: { id: FontId; label: string; note: string }[] = [
   { id: 'plex', label: 'الافتراضي', note: 'IBM Plex Sans Arabic — خط حديث واسع الحروف، الأوضح في الأحجام الصغيرة' },
@@ -23,6 +25,15 @@ export const THEME_OPTIONS: { id: ThemeId; label: string; note: string }[] = [
   { id: 'classic', label: 'الحالي', note: 'التصميم الأساسي كما هو — زيتوني غامق وذهبي' },
   { id: 'day', label: 'نهار', note: 'ضباب طبيعة زيتوني، تدرّج غامق فوقه، وكروت زجاج بحدود فاتحة' },
   { id: 'night', label: 'ليل', note: 'سماء كحلية بنجوم وهلال وجبال مرسومة، ووهج وردي عند الأفق' },
+];
+
+// how big the interface reads. one multiplier drives the whole UI scale, so a
+// screen never has to be re-tuned: the mushaf's page lines are not on this scale
+export const TYPE_OPTIONS: { id: TypeId; label: string; note: string; scale: number }[] = [
+  { id: 'sm', label: 'صغير', note: 'أصغر بـ٨٪ — مساحة أكبر على الشاشة', scale: 0.92 },
+  { id: 'md', label: 'عادي', note: 'المقاس الحالي', scale: 1 },
+  { id: 'lg', label: 'كبير', note: 'أكبر بـ١٠٪', scale: 1.1 },
+  { id: 'xl', label: 'كبير جداً', note: 'أكبر بـ٢٢٪ — أوضح قراءة', scale: 1.22 },
 ];
 
 export const METHOD_OPTIONS: { id: MethodId; label: string }[] = [
@@ -39,6 +50,7 @@ let method: MethodId = 'auto';
 let font: FontId = 'plex';
 let theme: ThemeId = 'classic';
 let themeAuto = false;
+let type: TypeId = 'md';
 let loaded = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
@@ -55,6 +67,8 @@ export function loadPrefs() {
     const t = localStorage.getItem(THEME_KEY);
     if (t && THEME_OPTIONS.some((o) => o.id === t)) theme = t as ThemeId;
     themeAuto = localStorage.getItem(THEME_AUTO_KEY) === '1';
+    const ty = localStorage.getItem(TYPE_KEY);
+    if (ty && TYPE_OPTIONS.some((o) => o.id === ty)) type = ty as TypeId;
     // whoever is already rendered reads these on mount, before this load ran:
     // tell them the stored values are in
     emit();
@@ -68,6 +82,7 @@ export const getMethodId = () => method;
 export const getFontId = () => font;
 export const getThemeId = () => theme;
 export const getThemeAuto = () => themeAuto;
+export const getTypeId = () => type;
 
 export function setThemeId(t: ThemeId) {
   theme = t;
@@ -93,6 +108,16 @@ export function setFontId(f: FontId) {
   font = f;
   try {
     localStorage.setItem(FONT_KEY, f);
+  } catch {
+    /* ignore */
+  }
+  emit();
+}
+
+export function setTypeId(t: TypeId) {
+  type = t;
+  try {
+    localStorage.setItem(TYPE_KEY, t);
   } catch {
     /* ignore */
   }
@@ -129,3 +154,4 @@ export const useMethodId = () => useSyncExternalStore(subscribe, getMethodId, ()
 export const useFontId = () => useSyncExternalStore(subscribe, getFontId, () => 'plex' as FontId);
 export const useThemeId = () => useSyncExternalStore(subscribe, getThemeId, () => 'classic' as ThemeId);
 export const useThemeAuto = () => useSyncExternalStore(subscribe, getThemeAuto, () => false);
+export const useTypeId = () => useSyncExternalStore(subscribe, getTypeId, () => 'md' as TypeId);
