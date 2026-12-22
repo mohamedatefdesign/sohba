@@ -769,10 +769,12 @@ body[data-theme="day"] .hero-sky .mock-sky .sky-haze {
 body[data-theme="day"] .hero-sky .mock-sky .sky-ground {
   background: linear-gradient(180deg, rgba(31, 36, 25, 0) 0%, rgba(31, 36, 25, 0.05) 32%, rgba(31, 36, 25, 0.10) 100%);
 }
-/* القوس: كان ١.٤px بشفافية ٠.٥٢ وblur ٢px — البلور بيفرّد الخط على ~٥px
+/* القوس: السبب الحقيقي إنه مش بيتشاف هو `strokeOpacity="0.05"` المكتوبة على
+   الـpath في الـJSX — خاصية CSS `stroke-opacity` بتغلب أي لون، فأي لون غامق
+   كان بيترسم بشفافية ٠.٠٥. زائد ١.٤px وblur ٢px اللي بيفرّدوا الخط على ~٥px.
    فماكسيمم شفافيته الفعلية بتبقى ~٠.٢، يعني مش بيتشاف. اتشال البلور واتخن
    الخط، والقوس بقى بره طبقة السما عشان الـmask ما ياكلش طرفيه. */
-body[data-theme="day"] .hero-sky .sky-arc path { stroke: rgba(31, 36, 25, 0.46); stroke-width: 2.2; }
+body[data-theme="day"] .hero-sky .sky-arc path { stroke: rgba(31, 36, 25, 0.46); stroke-width: 2.2; stroke-opacity: 1; }
 body[data-theme="day"] .hero-sky .sky-path { filter: none; }
 body[data-theme="day"] .hero-sky .mock-sky .sky-grain { opacity: 0.06; }
 body[data-theme="day"] .hero-sky .mock-sky-time i { background: #8a6a22; box-shadow: none; }
