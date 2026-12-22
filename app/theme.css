@@ -561,3 +561,6 @@ body[data-theme="day"] .radio-row-play { background: linear-gradient(180deg, col
    بدل ما يزحم الاسم ويطلع بره الكارت */
 .mock-hero-main { flex-wrap: wrap; gap: 6px 10px; }
 .mock-count { min-width: 0; }
+/* لابل التاب في ١.٤ كان سطرُه أطول من البار بـ٣px — السطر بقى مضبوط على حجمه
+   بدل ما يتقص من تحت */
+.mock-tab-label { line-height: 1.2; }
