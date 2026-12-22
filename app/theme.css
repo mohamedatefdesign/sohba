@@ -754,13 +754,13 @@ body[data-theme="day"] .app-atmo {
 
 /* النهار: شريط السماء فاتح زي الكارت. الرسمة خط فاتح على أرضية غامقة، فبقى
    الخط غامق على أرضية فاتحة، والصورة بتفضل باينة من ورا الزجاج الأبيض. */
-body[data-theme="day"] .hero-sky .mock-sky { background-color: rgba(255, 255, 255, 0.62); }
+body[data-theme="day"] .hero-sky .mock-sky { background-color: rgba(255, 255, 255, 0.40); }
 body[data-theme="day"] .hero-sky .mock-sky .sky-haze {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0.32) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(255, 255, 255, 0.26) 100%);
 }
 body[data-theme="day"] .hero-sky .mock-sky .sky-ground {
   background: linear-gradient(180deg, rgba(31, 36, 25, 0) 0%, rgba(31, 36, 25, 0.05) 32%, rgba(31, 36, 25, 0.10) 100%);
 }
-body[data-theme="day"] .hero-sky .mock-sky .sky-arc path { stroke: rgba(31, 36, 25, 0.34); }
+body[data-theme="day"] .hero-sky .mock-sky .sky-arc path { stroke: rgba(31, 36, 25, 0.52); }
 body[data-theme="day"] .hero-sky .mock-sky .sky-grain { opacity: 0.06; }
 body[data-theme="day"] .hero-sky .mock-sky-time i { background: #8a6a22; box-shadow: none; }
