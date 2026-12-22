@@ -59,10 +59,12 @@ function Listen() {
           <div className="lis-now">
             <div className="lis-now-text">
               <b>سورة {currentName}</b>
-              <span>
-                {reciterName}
-                {status === 'error' && now?.id === 'unavailable' ? '' : total > 0 ? ` · ${time(elapsed)} / ${time(total)}` : status === 'loading' ? ' · جاري التحميل…' : ''}
-              </span>
+              <span className="lis-by">{reciterName}</span>
+              {status === 'error' && now?.id === 'unavailable' ? null : total > 0 ? (
+                <i className="lis-meta">{time(elapsed)} / {time(total)}</i>
+              ) : status === 'loading' ? (
+                <i className="lis-meta">جاري التحميل…</i>
+              ) : null}
               {status === 'error' && now?.id === 'unavailable' ? <i className="lis-note">{now.sub}</i> : null}
             </div>
             <button

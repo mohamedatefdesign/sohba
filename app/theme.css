@@ -443,3 +443,41 @@ body[data-theme="day"] .player-bar { color: #1f2419; }
 body[data-theme="day"] .player-bar :where(.pb-text b, .pb-btn, .pb-x) { color: #1f2419 !important; }
 body[data-theme="day"] .player-bar :where(.pb-text i, .live-rate button) { color: rgba(35, 42, 27, 0.72) !important; }
 body[data-theme="day"] .player-bar .live-rate b { color: #6f5410 !important; }
+
+/* ==========================================================================
+   4) the listening card and the night sky: the graphic gets out of the text,
+   the meta line stops breaking, and the grid clears the fixed bar
+   ========================================================================== */
+/* the crescent sat exactly where the reciter's name is once the type grew:
+   it keeps the home page, where the sky card covers it, and leaves the
+   reading screens to their text */
+body[data-theme="night"]:not([data-route="/"]) .app-atmo .th-moon { display: none; }
+.lis-now { padding: 14px 16px; }
+.lis-now-text { gap: 4px; }
+.lis-by { font-size: 14px; color: var(--th-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lis-meta { font-style: normal; font-size: 13px; color: var(--th-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+body[data-theme="day"] .lis-meta, body[data-theme="day"] .lis-by { color: rgba(35, 42, 27, 0.72) !important; }
+/* the last row of surahs must not sit under the floating bar */
+body.has-bar[data-route="/listen"] .app-mobile .mock-body { padding-bottom: calc(196px + env(safe-area-inset-bottom)); }
+body.has-bar[data-route="/listen"] .lis-wrap { padding-bottom: 8px; }
+
+/* ==========================================================================
+   5) day skin: tinted glass instead of flat white
+   On a pale page a white card has nothing to be glass against, so the
+   surface carries a faint green-cream tint and a visible edge instead.
+   ========================================================================== */
+body[data-theme="day"] {
+  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.60), rgba(222, 232, 202, 0.46));
+  --glass-edge: rgba(58, 70, 44, 0.24);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(58, 70, 44, 0.10), inset 0 0 40px rgba(255, 255, 255, 0.30);
+  --glass-drop: 0 20px 42px -26px rgba(52, 62, 40, 0.48);
+  --tile-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(226, 235, 209, 0.62));
+  --tile-edge: rgba(58, 70, 44, 0.20);
+}
+body[data-theme="day"] .mock-radio-hero,
+body[data-theme="day"] .radio-hero {
+  background-image:
+    radial-gradient(120% 90% at 20% 0%, rgba(150, 176, 110, 0.30), rgba(150, 176, 110, 0) 62%),
+    var(--glass-noise), var(--glass-bg);
+  background-size: auto, 80px 80px, auto;
+}
