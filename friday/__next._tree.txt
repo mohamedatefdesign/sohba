@@ -1,0 +1,6 @@
+:HL["/sohba/_next/static/chunks/07vgiv1i4u46r.css","style"]
+:HL["/sohba/_next/static/chunks/43fpvnc1ylfhk.css","style"]
+:HC["/",""]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"friday","h":96,"c":"$Q2"}]]
+0:{"b":"RuLiJRb2aoQMXnJVVzHwb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

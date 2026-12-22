@@ -1,0 +1,16 @@
+{
+  "name": "صُحبة — رفيقك في الدنيا",
+  "short_name": "صُحبة",
+  "description": "رفيقك في الدنيا",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/sohba/",
+  "scope": "/sohba/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e08",
+  "theme_color": "#0b0e08",
+  "icons": [
+    { "src": "/sohba/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
