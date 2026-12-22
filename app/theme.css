@@ -506,14 +506,17 @@ body[data-theme="day"] .set-size span { color: rgba(35, 42, 27, 0.72) !important
 body[data-theme="day"] .set-size.is-on { border-color: #6f5410; }
 body[data-theme="day"] .set-size.is-on span { color: #6f5410 !important; }
 
-/* every primary button takes its colour from the skin's accent */
-:root { --accent-btn-ink: #14170e; }
-body[data-theme="day"] { --accent-btn-ink: #fdf9ef; }
+/* every primary button takes its colour from the skin's accent.
+   plain tokens, not color-mix: the browser here drops the whole declaration
+   when it does not know the function, and the button keeps its old gold */
+:root { --accent-btn-top: #efd9a6; --accent-btn-ink: #14170e; --accent-btn-line: #d8b26a; }
+body[data-theme="night"] { --accent-btn-top: #f8ddb0; --accent-btn-ink: #14170e; --accent-btn-line: #f0cf9a; }
+body[data-theme="day"] { --accent-btn-top: #c9a45b; --accent-btn-ink: #fff8e8; --accent-btn-line: #6f5410; }
 .pb-play, .live-play, .radio-row-play, .reciter-play, .lis-play, .live-quran-play {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--th-accent) 62%, #ffffff), var(--th-accent));
-  color: var(--accent-btn-ink);
-  border-color: color-mix(in srgb, var(--th-accent) 70%, #000000);
-  box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--th-accent) 85%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: linear-gradient(180deg, var(--accent-btn-top), var(--th-accent));
+  color: var(--accent-btn-ink) !important;
+  border-color: var(--accent-btn-line);
+  box-shadow: 0 12px 24px -14px var(--accent-btn-line), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 body[data-theme="day"] .radio-row-play { background: linear-gradient(180deg, color-mix(in srgb, var(--th-accent) 55%, #ffffff), var(--th-accent)); }
 
