@@ -727,7 +727,20 @@ body[data-theme="night"] .day-sheet { background-image: var(--glass-noise), var(
    أبيض فوق صورة فاتحة، النص الأبيض بقى على رمادي فاتح. بيدخل بتلوين غامق
    زي الليل، والباقي زي ما هو.
    ========================================================================== */
-body[data-theme="day"] .hero-sky,
+/* النهار: الكارت يفضل فاتح. الزجاج أبيض قوي (٠.٩) فوق الصورة فالضوء بيفضل
+   نهار، والحبر يقلب غامق جوه الكارت. الرسمة السماوية جوّاه بتفضل غامقة
+   لأنها صورة سماء مش سطح. */
+body[data-theme="day"] .hero-sky {
+  background-image: var(--glass-noise), linear-gradient(150deg, rgba(255, 255, 255, 0.90), rgba(246, 249, 242, 0.84));
+  border-color: rgba(58, 70, 44, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 40px -26px rgba(52, 62, 40, 0.35);
+}
+body[data-theme="day"] .hero-sky :where(*) { color: #1f2419 !important; }
+body[data-theme="day"] .hero-sky .mock-sky :where(*) { color: #f4f1e8 !important; }
+body[data-theme="day"] .hero-sky .mock-sky :where(.mock-sky-time b, .mock-mer, .mock-sky-chip) { color: #e8c98c !important; }
+body[data-theme="day"] .hero-sky .hero-sky-fade {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 46%, rgba(255, 255, 255, 0.92) 100%);
+}
 body[data-theme="day"] .mock-sky,
 body[data-theme="day"] .video-win {
   background-image: var(--glass-noise), linear-gradient(150deg, rgba(18, 24, 16, 0.66), rgba(18, 24, 16, 0.46));
