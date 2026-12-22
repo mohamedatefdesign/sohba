@@ -752,3 +752,8 @@ body[data-theme="day"] .app-atmo {
     linear-gradient(180deg, rgba(246, 249, 241, 0.74) 0%, rgba(242, 246, 235, 0.62) 42%, rgba(232, 238, 222, 0.66) 100%),
     var(--bg-day);
 }
+
+/* النهار: شريط السماء جوّه الكارت بيفضل غامق عشان الرسمة تبان والنص الفاتح
+   اللي جواه يقرأ — الجزء اللي تحته أبيض بحبر غامق. */
+body[data-theme="day"] .hero-sky .mock-sky { background-color: rgba(26, 34, 46, 0.72); }
+body[data-theme="day"] .hero-sky .mock-sky .mock-sky-svg { opacity: 1; }
