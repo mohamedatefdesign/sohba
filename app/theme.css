@@ -6,6 +6,10 @@
    Add a new skin = add one body[data-theme="..."] block below.
    ============================================================ */
 :root {
+  /* صور الخلفية (من محمد، ومصرّح باستخدامها) — نسخة صغيرة للموبايل وواحدة
+     للشاشات الكبيرة، وكلها WebP مضغوط */
+  --bg-night: url('./bg/night-720.webp');
+  --bg-day: url('./bg/day-720.webp');
   --th-page: #0b0e08;
   --th-ink: #f4f1e8;
   --th-ink-2: rgba(244, 241, 232, 0.68);
@@ -31,13 +35,19 @@ body[data-theme="night"] {
   background: var(--th-page);
 }
 
+/* the drawn sky (stars + mountains) is replaced by the owner's photo: one
+   image, one scrim, nothing painted on top of it. */
 body[data-theme="night"] .app-atmo {
-  background:
-    radial-gradient(64% 30% at 50% 101%, rgba(255, 146, 96, 0.34), rgba(255, 146, 96, 0) 64%),
-    radial-gradient(52% 26% at 18% 96%, rgba(255, 108, 128, 0.18), rgba(255, 108, 128, 0) 70%),
-    radial-gradient(70% 42% at 76% -8%, rgba(120, 152, 236, 0.20), rgba(120, 152, 236, 0) 70%),
-    linear-gradient(180deg, #0a1024 0%, #0b1226 38%, #0d1226 64%, #17132a 88%, #241528 100%);
+  background-image:
+    linear-gradient(180deg, rgba(5, 9, 20, 0.62) 0%, rgba(5, 9, 20, 0.50) 38%, rgba(4, 7, 15, 0.72) 78%, rgba(3, 5, 11, 0.88) 100%),
+    var(--bg-night);
+  background-size: cover, cover;
+  background-position: center center, center 62%;
+  background-repeat: no-repeat, no-repeat;
 }
+body[data-theme="night"] .app-atmo::before,
+body[data-theme="night"] .app-atmo::after { content: none; }
+body[data-theme="night"] .app-atmo .th-moon { display: none; }
 body[data-theme="night"] .app-atmo::before {
   content: '';
   position: absolute; inset: 0;
@@ -253,11 +263,12 @@ body[data-theme="day"] {
   color: #1f2419;
 }
 body[data-theme="day"] .app-atmo {
-  background:
-    radial-gradient(58% 34% at 20% 4%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 68%),
-    radial-gradient(74% 32% at 52% 42%, rgba(228, 234, 214, 0.75), rgba(228, 234, 214, 0) 74%),
-    radial-gradient(60% 40% at 86% 98%, rgba(186, 202, 158, 0.55), rgba(186, 202, 158, 0) 72%),
-    linear-gradient(180deg, #f2f4ea 0%, #e9eddf 42%, #dfe6d3 72%, #d3dcc4 100%);
+  background-image:
+    linear-gradient(180deg, rgba(244, 247, 238, 0.60) 0%, rgba(240, 244, 232, 0.44) 40%, rgba(226, 233, 214, 0.52) 100%),
+    var(--bg-day);
+  background-size: cover, cover;
+  background-position: center center, center 56%;
+  background-repeat: no-repeat, no-repeat;
 }
 body[data-theme="day"] .app-atmo::before,
 body[data-theme="day"] .app-atmo::after { content: none; }
@@ -582,28 +593,11 @@ body[data-route="/quran"] .pg-sheet {
 }
 body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; color: #191813; }
 
-/* خلفية ليلية إسلامية خلف الورقة على صفحة القرآن بس. الطبقة نفسها اللي كانت
-   مخفية (.app-atmo) بترجع بمنظر ليلي، والورقة تفضل ورق فوقها.
-   التصميمين من رسمي — SVG متولّد هنا في المشروع، مش أصل خارجي. */
-body[data-theme="night"][data-route="/quran"] .app-atmo {
-  display: block;
-  background-image: url('./mushaf/night-moon.svg'), var(--qbg, url('./mushaf/night-scene.svg'));
-  background-size: 132px 132px, cover;
-  background-position: 47% 40px, center bottom;
-  background-repeat: no-repeat, no-repeat;
-}
-/* على الشاشات الضيقة الورقة بتغطي الهلال وبيبان منه طرف كأنه بقعة — فبنلغي
-   طبقة القمر ونخلي سماء ونجوم بس. الورقة ومقاسها ما بيتلمسوش. */
-@media (max-width: 700px) {
-  body[data-theme="night"][data-route="/quran"] .app-atmo {
-    background-image: var(--qbg, url('./mushaf/night-scene.svg'));
-    background-size: cover; background-position: center bottom;
-  }
-}
-body[data-theme="night"][data-route="/quran"].qbg-pattern .app-atmo {
-  background-image: url('./mushaf/night-pattern.svg');
-  background-size: cover; background-position: center center;
-}
+/* صفحة القرآن كانت بتخفي الخلفية عشان الورقة تبقى ورق. لما بقى فيه صورة
+   خلفية، بترجع تبان ورا الورقة في الثيمين اللي لهم صورة (ليل ونهار) بس —
+   الثيم الكلاسيكي سايبه مسطّح زي ما هو. */
+body[data-theme="night"][data-route="/quran"] .app-atmo,
+body[data-theme="day"][data-route="/quran"] .app-atmo { display: block; }
 
 /* الإطار: أربع زوايا وأربع حواف من الأصل المرسوم من مصحف المدينة */
 .pg-frame { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
@@ -655,4 +649,8 @@ body[data-route="/quran"] .pg-ayah.is-here {
 }
 @media (max-width: 1024px) {
   body[data-route="/quran"] .pg-wrap { padding-inline: 6px; }
+}
+
+@media (min-width: 900px) {
+  :root { --bg-night: url('./bg/night-1280.webp'); --bg-day: url('./bg/day-1280.webp'); }
 }
