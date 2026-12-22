@@ -720,3 +720,22 @@ body[data-theme="night"] {
   --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.18), inset 0 0 46px rgba(255, 255, 255, 0.02);
 }
 body[data-theme="night"] .day-sheet { background-image: var(--glass-noise), var(--glass-bg); }
+
+/* ==========================================================================
+   8) نهار: الكارت السماوي بيفضل غامق
+   هو الكارت الوحيد اللي حبره فاتح في ثيم النهار (سكاي/بث). لما بقى زجاج
+   أبيض فوق صورة فاتحة، النص الأبيض بقى على رمادي فاتح. بيدخل بتلوين غامق
+   زي الليل، والباقي زي ما هو.
+   ========================================================================== */
+body[data-theme="day"] .hero-sky,
+body[data-theme="day"] .mock-sky,
+body[data-theme="day"] .video-win {
+  background-image: var(--glass-noise), linear-gradient(150deg, rgba(18, 24, 16, 0.66), rgba(18, 24, 16, 0.46));
+  border-color: rgba(255, 255, 255, 0.16);
+}
+/* والستارة الفاتحة فوق صورة النهار تتقل شوية عشان الصفحة تفضل نهار مش ضباب */
+body[data-theme="day"] .app-atmo {
+  background-image:
+    linear-gradient(180deg, rgba(246, 249, 241, 0.74) 0%, rgba(242, 246, 235, 0.62) 42%, rgba(232, 238, 222, 0.66) 100%),
+    var(--bg-day);
+}
