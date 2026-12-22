@@ -551,11 +551,11 @@ body[data-theme="day"] .radio-row-play { background: linear-gradient(180deg, col
 @media (max-width: 359px) {
   .mock-head { flex-wrap: wrap; }
   .mock-head-acts { width: 100%; }
-  .pg-bar { flex-wrap: wrap; row-gap: 6px; gap: 8px; }
-  .pg-count { flex-basis: 100%; text-align: center; }
-  body[data-route="/quran"] .pg-stage { height: calc(100dvh - 250px - env(safe-area-inset-bottom)); }
-  body.quran-fs[data-route="/quran"] .pg-stage { height: calc(100dvh - 104px); }
-  body.quran-fs[data-route="/quran"].has-bar .pg-stage { height: calc(100dvh - 154px); }
+  /* صف المصحف في ٣٢٠: الزرار بيفضل أيقونته بس (aria-label موجود)، فالصف
+     يفضل سطر واحد والورقة ما تتغطاش */
+  .pg-play span { display: none; }
+  .pg-play { padding-inline: 8px; margin-inline: 4px; }
+  .pg-bar { gap: 8px; }
 }
 /* العدّاد الكبير + اسم الصلاة: لما ما يتسعوش في سطر واحد، العدّاد ينزل سطر تحته
    بدل ما يزحم الاسم ويطلع بره الكارت */
