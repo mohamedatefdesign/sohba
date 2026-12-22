@@ -582,6 +582,19 @@ body[data-route="/quran"] .pg-sheet {
 }
 body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; color: #191813; }
 
+/* خلفية ليلية إسلامية خلف الورقة على صفحة القرآن بس. الطبقة نفسها اللي كانت
+   مخفية (.app-atmo) بترجع بمنظر ليلي، والورقة تفضل ورق فوقها.
+   التصميمين من رسمي — SVG متولّد هنا في المشروع، مش أصل خارجي. */
+body[data-theme="night"][data-route="/quran"] .app-atmo {
+  display: block;
+  background-image: var(--qbg, url('./mushaf/night-scene.svg'));
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
+}
+body[data-theme="night"][data-route="/quran"].qbg-pattern .app-atmo {
+  background-image: url('./mushaf/night-pattern.svg');
+  background-size: cover; background-position: center center;
+}
+
 /* الإطار: أربع زوايا وأربع حواف من الأصل المرسوم من مصحف المدينة */
 .pg-frame { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .pg-frame i { position: absolute; }
