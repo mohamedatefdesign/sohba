@@ -766,7 +766,7 @@ p { text-wrap: pretty; }
   text-align: center; overflow: hidden;
   padding-block: 10px 4px; /* kept in step with VPAD in components/MushafPage.tsx */
 }
-.pg-sheet.is-short { justify-content: center; }
+.pg-sheet.is-short { justify-content: flex-start; } /* a short surah starts at the head of the page, the way a mushaf page does */
 .pg-line { white-space: nowrap; overflow: hidden; }
 .pg-basmala-line { font-size: 0.88em; text-align: center; }
 .pg-surah {
