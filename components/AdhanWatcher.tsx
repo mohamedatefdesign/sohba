@@ -44,16 +44,16 @@ export default function AdhanWatcher() {
       if (prefs.offset > 0 && minute === at - prefs.offset && !alreadyFired(day.key, `r-${key}`)) {
         markFired(day.key, `r-${key}`);
         chime();
-        const sent = notify(`أذان ${name} بعد ${prefs.offset} دقيقة`, `الميعاد ${c.time} ${c.mer}`);
-        setBanner({
-          title: `أذان ${name} بعد ${prefs.offset} دقيقة`,
-          body: `${c.time} ${c.mer} · ${voice.name}${sent ? ' · وصلك إشعار' : ' · التنبيه جوه الصفحة'}`,
-          kind: 'remind',
+        const title = `أذان ${name} بعد ${prefs.offset} دقيقة`;
+        const line = `${c.time} ${c.mer} · ${voice.name}`;
+        setBanner({ title, body: `${line} · التنبيه جوه الصفحة`, kind: 'remind' });
+        void notify(title, `الميعاد ${c.time} ${c.mer}`).then((sent) => {
+          if (sent) setBanner((b) => (b?.title === title ? { ...b, body: `${line} · وصلك إشعار` } : b));
         });
       }
       if (minute === at && !alreadyFired(day.key, `a-${key}`)) {
         markFired(day.key, `a-${key}`);
-        notify(`أذان ${name}`, `${voice.name} · ${c.time} ${c.mer}`);
+        void notify(`أذان ${name}`, `${voice.name} · ${c.time} ${c.mer}`);
         live.playAdhan(prefs.voice);
         setBanner({ title: `أذان ${name}`, body: `${voice.name} · ${c.time} ${c.mer}`, kind: 'adhan' });
       }

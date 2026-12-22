@@ -103,7 +103,7 @@ export function chime() {
   });
 }
 
-export function notify(title: string, body: string) {
+export async function notify(title: string, body: string): Promise<boolean> {
   try {
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
     new Notification(title, { body, icon: '/sohba/icon.png', tag: 'sohba-adhan' });
