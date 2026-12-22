@@ -65,7 +65,16 @@ const surahRecorded = (reciter: string, surah: number) => {
   const list = RECITERS.find((r) => r.id === reciter)?.surahs;
   return !list || list.includes(surah);
 };
+// the surah after this one that the chosen reciter actually recorded. the queue
+// walks past the ones he never made and stops at the end of the mus'haf
+const nextRecorded = (reciter: string, surah: number) => {
+  for (let n = surah + 1; n <= 114; n += 1) {
+    if (surahRecorded(reciter, n)) return SURAHS.find((s) => s.n === n) ?? null;
+  }
+  return null;
+};
 import { Gapless } from './gapless';
+import { SURAHS } from '@/lib/surahs';
 
 const reciterName = (id: string) => RECITERS.find((r) => r.id === id)?.name ?? RECITERS[0].name;
 export const CHANNELS = channelData.channels as Channel[];
@@ -102,6 +111,8 @@ type LiveApi = {
   /** a whole surah that reached its end, waiting for the countdown on the dashboard */
   surahEnd: Recitation | null;
   clearSurahEnd: () => void;
+  /** while this is on, a surah that ends hands over to the next one by itself */
+  setAutoNext: (v: boolean) => void;
   /** a dhikr's own sound: it reports into the same bar as everything else */
   playDhikr: (d: { key: string; label: string; sub: string; src: string }) => void;
   /** the picture window for a live channel, opened from the bar */
@@ -129,6 +140,10 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const hlsRef = useRef<{ destroy: () => void } | null>(null);
   const hlsLib = useRef<unknown>(null);
   const wantPlay = useRef(false);
+  // the listen screen asks the queue to walk on by itself; a screen that does
+  // not ask (the reader, one tapped ayah) keeps stopping where it stops
+  const autoNext = useRef(false);
+  const setAutoNext = useCallback((v: boolean) => { autoNext.current = v; }, []);
   const tries = useRef(0);
   const nowRef = useRef<Channel | null>(null);
   const [channelId, setChannelId] = useState(CHANNELS[0].id);
@@ -513,6 +528,10 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     });
   }, [stopAdhan]);
 
+  // the end of a surah has to reach playSurah from inside an event listener
+  const playSurahRef = useRef<(s: { surah: number; surahName: string; total: number }) => void>(() => {});
+  useEffect(() => { playSurahRef.current = playSurah; }, [playSurah]);
+
   const stepRate = useCallback((dir: number) => {
     const steps = [0.75, 1, 1.25, 1.5, 2];
     setRate((cur) => {
@@ -592,6 +611,13 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       // a whole surah played as one file: it ends there, and the dashboard
       // offers the next surah on a countdown instead of starting it unasked
       if (r.mode === 'surah' && r.ayah === 0) {
+        // on the listen screen the next surah starts by itself, the way a
+        // playlist runs; the reciter's own list decides what "next" means
+        const nxt = autoNext.current && wantPlay.current ? nextRecorded(reciterRef.current, r.surah) : null;
+        if (nxt) {
+          playSurahRef.current({ surah: nxt.n, surahName: nxt.name, total: nxt.verses });
+          return;
+        }
         wantPlay.current = false;
         setStatus('idle');
         setNow(null);
@@ -605,6 +631,15 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         setStatus('idle');
         setNow(null);
         return;
+      }
+      // the last ayah of a queue: the next surah takes over when the screen
+      // asked for a continuous run, otherwise the sound stops here
+      if (r.mode === 'surah' && r.ayah >= r.total && autoNext.current && wantPlay.current) {
+        const nxt = nextRecorded(reciterRef.current, r.surah);
+        if (nxt) {
+          playSurahRef.current({ surah: nxt.n, surahName: nxt.name, total: nxt.verses });
+          return;
+        }
       }
       // a single tapped ayah ends there: it does not walk on by itself
       if (r.mode !== 'surah' || r.ayah >= r.total) {
@@ -696,6 +731,27 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => () => hlsRef.current?.destroy(), []);
 
+  // the spinner must not spin forever: twelve seconds with no sound and the bar
+  // goes quiet. a late start still flips it back to playing, so nothing is lost
+  useEffect(() => {
+    if (status !== 'loading') return;
+    const t = window.setTimeout(() => setStatus((s) => (s === 'loading' ? 'idle' : s)), 12000);
+    return () => window.clearTimeout(t);
+  }, [status]);
+  // and the moment the media reports its first frame of sound, the spinner goes
+  useEffect(() => {
+    const els = [audioRef.current, videoRef.current].filter(Boolean) as HTMLMediaElement[];
+    const started = () => setStatus((s) => (s === 'loading' ? 'playing' : s));
+    els.forEach((el) => {
+      el.addEventListener('playing', started);
+      el.addEventListener('timeupdate', started);
+    });
+    return () => els.forEach((el) => {
+      el.removeEventListener('playing', started);
+      el.removeEventListener('timeupdate', started);
+    });
+  }, []);
+
   // a TV channel shows its picture in a window that floats over the page; the
   // bar underneath carries the controls for every kind of sound
   const isVideo = Boolean(now?.hls);
@@ -735,7 +791,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ surahEnd, clearSurahEnd: () => setSurahEnd(null), playDhikr, videoWin, setVideoWin, channels: CHANNELS, now, channel, channelId, playing, status, recit, reciter, setReciter, elapsed, total, rate, rateUp: () => stepRate(1), rateDown: () => stepRate(-1), playAyah, playPage, setEndGate, pageStop, clearPageStop, playSurah, play, playRadio, toggle, togglePlay, pause, stop, adhanOn, adhanName, adhanLoading, playAdhan, stopAdhan, unlockAdhan }}
+      value={{ surahEnd, clearSurahEnd: () => setSurahEnd(null), setAutoNext, playDhikr, videoWin, setVideoWin, channels: CHANNELS, now, channel, channelId, playing, status, recit, reciter, setReciter, elapsed, total, rate, rateUp: () => stepRate(1), rateDown: () => stepRate(-1), playAyah, playPage, setEndGate, pageStop, clearPageStop, playSurah, play, playRadio, toggle, togglePlay, pause, stop, adhanOn, adhanName, adhanLoading, playAdhan, stopAdhan, unlockAdhan }}
     >
       {/* the video element stays mounted even while its window is closed: a
           stream must not be lost because the picture was put away */}

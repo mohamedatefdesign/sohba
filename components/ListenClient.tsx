@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AppShell from './AppShell';
 import ReciterPicker from './ReciterPicker';
 import { IconPause, IconPlay } from './icons';
@@ -19,7 +19,13 @@ function time(s: number) {
 }
 
 function Listen() {
-  const { reciter, setReciter, playSurah, pause, togglePlay, playing, now, status, elapsed, total } = useLive();
+  const { reciter, setReciter, playSurah, pause, togglePlay, playing, now, status, elapsed, total, setAutoNext } = useLive();
+  // this screen plays a surah after a surah: the queue walks on by itself here,
+  // and only here. leaving the screen puts the queue back to stopping at the end
+  useEffect(() => {
+    setAutoNext(true);
+    return () => setAutoNext(false);
+  }, [setAutoNext]);
   const [picked, setPicked] = useState<number | null>(null);
 
   const list = RECITERS.find((r) => r.id === reciter)?.surahs;
