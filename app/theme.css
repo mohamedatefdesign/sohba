@@ -584,7 +584,7 @@ body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; c
 
 /* الإطار: أربع زوايا وأربع حواف من الأصل المرسوم من مصحف المدينة */
 .pg-frame { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.pg-frame i { position: absolute; background-repeat: no-repeat; }
+.pg-frame i { position: absolute; background-repeat: no-repeat; box-sizing: content-box; }
 .pg-f-tl, .pg-f-tr, .pg-f-bl, .pg-f-br {
   width: 13.52%; height: 0; padding-bottom: 13.52%;
   background-image: url('./mushaf/corner.svg'); background-size: 100% 100%;
