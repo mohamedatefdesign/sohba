@@ -32,8 +32,8 @@ export const THEME_OPTIONS: { id: ThemeId; label: string; note: string }[] = [
 export const TYPE_OPTIONS: { id: TypeId; label: string; note: string; scale: number }[] = [
   { id: 'sm', label: 'صغير', note: 'أصغر بـ٨٪ — مساحة أكبر على الشاشة', scale: 0.92 },
   { id: 'md', label: 'عادي', note: 'المقاس الحالي', scale: 1 },
-  { id: 'lg', label: 'كبير', note: 'أكبر بـ١٠٪', scale: 1.1 },
-  { id: 'xl', label: 'كبير جداً', note: 'أكبر بـ٢٢٪ — أوضح قراءة', scale: 1.22 },
+  { id: 'lg', label: 'كبير', note: 'أكبر بـ٢٠٪', scale: 1.2 },
+  { id: 'xl', label: 'كبير جداً', note: 'أكبر بـ٤٠٪ — أوضح قراءة', scale: 1.4 },
 ];
 
 export const METHOD_OPTIONS: { id: MethodId; label: string }[] = [

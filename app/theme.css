@@ -487,8 +487,8 @@ body[data-theme="day"] .radio-hero {
    ========================================================================== */
 :root { --type-scale: 1; }
 body[data-type="sm"] { --type-scale: 0.92; }
-body[data-type="lg"] { --type-scale: 1.1; }
-body[data-type="xl"] { --type-scale: 1.22; }
+body[data-type="lg"] { --type-scale: 1.2; }
+body[data-type="xl"] { --type-scale: 1.4; }
 
 .set-sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .set-size {
@@ -498,7 +498,7 @@ body[data-type="xl"] { --type-scale: 1.22; }
   box-shadow: var(--tile-hi);
 }
 .set-size b { font-weight: 600; line-height: 1; }
-.set-size span { font-size: 11.5px; color: var(--th-ink-2); }
+.set-size span { font-size: calc(11.5px * var(--type-scale)); color: var(--th-ink-2); }
 .set-size.is-on { border-color: var(--th-accent); box-shadow: var(--tile-hi), 0 0 0 1px var(--th-accent) inset; }
 .set-size.is-on span { color: var(--th-accent); }
 body[data-theme="day"] .set-size { color: #1f2419; }
