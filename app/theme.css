@@ -516,3 +516,12 @@ body[data-theme="day"] { --accent-btn-ink: #fdf9ef; }
   box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--th-accent) 85%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 body[data-theme="day"] .radio-row-play { background: linear-gradient(180deg, color-mix(in srgb, var(--th-accent) 55%, #ffffff), var(--th-accent)); }
+
+/* the bar's spinner: `.live-spin` comes later in the sheet and turned it on for
+   good, so the pause glyph and the spinner sat on top of each other. the spinner
+   belongs to a stream that has not started, and to nothing else */
+.pb-play .pb-spin { display: none !important; }
+.pb-play.is-loading .pb-spin { display: inline-block !important; }
+.pb-play.is-loading .i-play, .pb-play.is-loading .i-pause { display: none !important; }
+.pb-play.is-playing:not(.is-loading) .i-pause { display: block !important; }
+.pb-play:not(.is-playing):not(.is-loading) .i-play { display: block !important; }
