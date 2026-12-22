@@ -193,8 +193,21 @@ function Sheet({
   // the width is the hard limit: the column is the page's own, so a glyph may
   // never leave it. the height is filled with what the width allows, and the
   // leftover is the page's own margin
-  const innerW = box.w ? box.w * (1 - 2 * BAND) - GUT * 2 : 0;
-  const innerH = box.h ? box.h - 2 * BAND * box.w - box.foot - VPAD : 0;
+  // the paper keeps the size it had before the frame existed: the frame is drawn
+  // inside it, and only the type is fitted into the frame's window. growing the
+  // sheet to make room for the band would make the page bigger than it was
+  const heads = page.lines.filter((l) => l.type === 'surah-header').length;
+  const byW0 = box.w ? (box.w - GUT * 2) / em : 0;
+  const byH0 = box.h ? (box.h - box.foot - VPAD) / (LINES * PITCH) : 0;
+  const fs0 = byW0 && byH0 ? Math.max(8, Math.min(byW0, byH0)) : 0;
+  const textW0 = fs0 * em;
+  const textH0 = fs0 * LINES * PITCH + heads * (0.24 * fs0 + 2);
+  const sheetW = box.w ? Math.min(box.w, textW0) : textW0;
+  const sheetH = box.h ? (box.foot > 0 ? box.h : Math.min(box.h, textH0)) : textH0;
+  // the band is the asset's own 9.3382 of 69.0843, so it follows the sheet width
+  const band = sheetW * BAND;
+  const innerW = sheetW - 2 * band;
+  const innerH = sheetH - 2 * band - box.foot - VPAD;
   const byW = innerW / em;
   const byH = innerH / (LINES * PITCH);
   const fs = byW && byH ? Math.max(8, Math.min(byW, byH)) : 0;
@@ -202,7 +215,6 @@ function Sheet({
   // and the space between the lines closes what is left, up to the cap. every
   // page gets the same leading for the same frame, so turning a page is not a
   // change of spacing
-  const heads = page.lines.filter((l) => l.type === 'surah-header').length;
   const headExtra = heads * (0.24 * fs + 2);
   const pitch = fs ? Math.min(PITCH_MAX, Math.max(PITCH, (innerH - headExtra) / (LINES * fs))) : PITCH;
 
@@ -224,11 +236,6 @@ function Sheet({
   const sounding = recit && recit.ayah > 0 ? `${recit.surah}:${recit.ayah}` : null;
   const here = pos ? `${pos.surah}:${pos.ayah}` : null;
   const fam = fontFam(page.page);
-  const textW = fs * em;
-  const textH = fs * LINES * pitch + headExtra;
-  const sheetW = box.w ? Math.min(box.w, (textW + GUT * 2) / (1 - 2 * BAND)) : textW / (1 - 2 * BAND);
-  // with a foot the paper runs the whole stage (to the bottom edge of the screen)
-  const sheetH = box.h ? (box.foot > 0 ? box.h : Math.min(box.h, textH)) : textH;
   const short = page.lines.length < LINES;
 
   return (
@@ -256,7 +263,7 @@ function Sheet({
         <div
           ref={sheetRef}
           className={`pg-sheet${short ? ' is-short' : ''}`}
-          style={{ width: sheetW, height: sheetH, fontSize: fs, lineHeight: `${fs * pitch}px` }}
+          style={{ width: sheetW, height: sheetH, fontSize: fs, lineHeight: `${fs * pitch}px`, ['--pg-band' as string]: `${band}px` }}
         >
           {/* the frame is the printed page's own border, drawn from the traced
               asset: four corners and four repeating edges */}

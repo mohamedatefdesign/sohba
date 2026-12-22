@@ -584,9 +584,11 @@ body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; c
 
 /* الإطار: أربع زوايا وأربع حواف من الأصل المرسوم من مصحف المدينة */
 .pg-frame { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.pg-frame i { position: absolute; background-repeat: no-repeat; box-sizing: content-box; }
+.pg-frame i { position: absolute; background-repeat: no-repeat; }
+/* المقاسات من نسب الأصل نفسه (شريط 9.3382 من 69.0843): الزاوية 15.5485×10.8794،
+   وحافة أفقية 9.4742×9.3382، وحافة رأسية 9.3382×9.7915 */
 .pg-f-tl, .pg-f-tr, .pg-f-bl, .pg-f-br {
-  width: 13.52%; height: 0; padding-bottom: 13.52%;
+  width: calc(var(--pg-band) * 1.6651); height: calc(var(--pg-band) * 1.165);
   background-image: url('./mushaf/corner.svg'); background-size: 100% 100%;
 }
 .pg-f-tl { top: 0; left: 0; }
@@ -594,14 +596,16 @@ body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; c
 .pg-f-bl { bottom: 0; left: 0; transform: scaleY(-1); }
 .pg-f-br { bottom: 0; right: 0; transform: scale(-1, -1); }
 .pg-f-t, .pg-f-b {
-  left: 13.52%; right: 13.52%; height: 0; padding-bottom: 13.52%;
-  background-image: url('./mushaf/edge-h.svg'); background-repeat: repeat-x; background-size: auto 100%;
+  left: calc(var(--pg-band) * 1.6651); right: calc(var(--pg-band) * 1.6651); height: var(--pg-band);
+  background-image: url('./mushaf/edge-h.svg'); background-repeat: repeat-x;
+  background-size: calc(var(--pg-band) * 1.0146) var(--pg-band);
 }
 .pg-f-t { top: 0; }
 .pg-f-b { bottom: 0; transform: scaleY(-1); }
 .pg-f-l, .pg-f-r {
-  top: 13.52%; bottom: 13.52%; width: 0; padding-left: 13.52%;
-  background-image: url('./mushaf/edge-v.svg'); background-repeat: repeat-y; background-size: 100% auto;
+  top: calc(var(--pg-band) * 1.165); bottom: calc(var(--pg-band) * 1.165); width: var(--pg-band);
+  background-image: url('./mushaf/edge-v.svg'); background-repeat: repeat-y;
+  background-size: var(--pg-band) calc(var(--pg-band) * 1.0485);
 }
 .pg-f-l { left: 0; }
 .pg-f-r { right: 0; transform: scaleX(-1); }
