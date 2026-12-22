@@ -1427,3 +1427,21 @@ button.desk-wrow:focus-visible { outline: 2px solid rgba(216, 178, 106, 0.6); ou
     max-height: 82vh;
   }
 }
+
+/* ===== dropdowns in the day theme: the panel is light like the page, not a dark slab ===== */
+body[data-theme="day"] .menu-layer {
+  background: rgba(251, 253, 249, 0.94);
+  border-color: rgba(58, 70, 44, 0.18);
+  box-shadow: 0 24px 60px rgba(52, 62, 40, 0.24), 0 2px 0 rgba(52, 62, 40, 0.06);
+  color: #1f2419;
+}
+body[data-theme="day"] .menu-layer .surah-search { background: rgba(251, 253, 249, 0.98); }
+body[data-theme="day"] .menu-layer .surah-search input {
+  background: rgba(255, 255, 255, 0.9); color: #1f2419; border-color: rgba(58, 70, 44, 0.16);
+}
+body[data-theme="day"] .menu-layer .surah-search input::placeholder { color: rgba(31, 36, 25, 0.55); }
+body[data-theme="day"] .menu-layer .surah-row + .surah-row,
+body[data-theme="day"] .menu-layer .reciter-row + .reciter-row { border-top-color: rgba(58, 70, 44, 0.10); }
+body[data-theme="day"] .menu-layer .surah-row, body[data-theme="day"] .menu-layer .reciter-row { color: #1f2419; }
+body[data-theme="day"] .menu-layer .surah-count { color: #6f5410; }
+body[data-theme="day"] .menu-layer .surah-row.is-on, body[data-theme="day"] .menu-layer .reciter-row.is-on { color: #14170e; }
