@@ -509,11 +509,11 @@ body[data-theme="day"] .set-size.is-on span { color: #6f5410 !important; }
 /* every primary button takes its colour from the skin's accent.
    plain tokens, not color-mix: the browser here drops the whole declaration
    when it does not know the function, and the button keeps its old gold */
-:root { --accent-btn-top: #efd9a6; --accent-btn-ink: #14170e; --accent-btn-line: #d8b26a; }
-body[data-theme="night"] { --accent-btn-top: #f8ddb0; --accent-btn-ink: #14170e; --accent-btn-line: #f0cf9a; }
-body[data-theme="day"] { --accent-btn-top: #c9a45b; --accent-btn-ink: #fff8e8; --accent-btn-line: #6f5410; }
-.pb-play, .live-play, .radio-row-play, .reciter-play, .lis-play, .live-quran-play {
-  background: linear-gradient(180deg, var(--accent-btn-top), var(--th-accent));
+:root { --accent-btn-top: #efd9a6; --accent-btn-bottom: #d8b26a; --accent-btn-ink: #14170e; --accent-btn-line: #d8b26a; }
+body[data-theme="night"] { --accent-btn-top: #f8ddb0; --accent-btn-bottom: #f0cf9a; --accent-btn-ink: #14170e; --accent-btn-line: #f0cf9a; }
+body[data-theme="day"] { --accent-btn-top: #e2c98d; --accent-btn-bottom: #b8933f; --accent-btn-ink: #1f2419; --accent-btn-line: #8a6a1f; }
+body .pb-play, body .live-play, body .radio-row-play, body .reciter-play, body .lis-play, body .live-quran-play {
+  background: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom));
   color: var(--accent-btn-ink) !important;
   border-color: var(--accent-btn-line);
   box-shadow: 0 12px 24px -14px var(--accent-btn-line), inset 0 1px 0 rgba(255, 255, 255, 0.45);
