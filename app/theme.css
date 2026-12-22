@@ -557,3 +557,7 @@ body[data-theme="day"] .radio-row-play { background: linear-gradient(180deg, col
   body.quran-fs[data-route="/quran"] .pg-stage { height: calc(100dvh - 104px); }
   body.quran-fs[data-route="/quran"].has-bar .pg-stage { height: calc(100dvh - 154px); }
 }
+/* العدّاد الكبير + اسم الصلاة: لما ما يتسعوش في سطر واحد، العدّاد ينزل سطر تحته
+   بدل ما يزحم الاسم ويطلع بره الكارت */
+.mock-hero-main { flex-wrap: wrap; gap: 6px 10px; }
+.mock-count { min-width: 0; }
