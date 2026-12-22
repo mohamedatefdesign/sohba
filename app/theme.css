@@ -702,3 +702,17 @@ body[data-route="/quran"] .pg-ayah.is-here {
    تفضل خلفية مش نص مقروء */
 .day-sheet-wrap { background: rgba(4, 7, 12, 0.42); backdrop-filter: blur(9px) saturate(1.05); -webkit-backdrop-filter: blur(9px) saturate(1.05); }
 .mock-scrim { backdrop-filter: blur(9px) saturate(1.05); -webkit-backdrop-filter: blur(9px) saturate(1.05); }
+
+/* ==========================================================================
+   7) ليل: الزجاج بيتلوّن غامق مش فاتح
+   الصورة فيها بقعة فاتحة (أفق المسجد) والكارت الزجاجي الفاتح فوقها كان
+   بينزّل تباين النص لـ2:1. الحل على طبقة الزجاج نفسها: تلوين غامق شفاف
+   فوق البلور، فالنص يفضل مقروء فوق أي جزء من الصورة.
+   ========================================================================== */
+body[data-theme="night"] {
+  --glass-bg: linear-gradient(150deg, rgba(7, 11, 22, 0.68), rgba(7, 11, 22, 0.46));
+  --tile-bg: linear-gradient(160deg, rgba(7, 11, 22, 0.64), rgba(7, 11, 22, 0.44));
+  --glass-edge: rgba(214, 226, 255, 0.15);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.18), inset 0 0 46px rgba(255, 255, 255, 0.02);
+}
+body[data-theme="night"] .day-sheet { background-image: var(--glass-noise), var(--glass-bg); }
