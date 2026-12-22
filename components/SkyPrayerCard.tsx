@@ -38,9 +38,6 @@ export default function SkyPrayerCard({ now }: { now: Date | null }) {
           <div className="sky-photo" aria-hidden="true" />
           <div className="sky-haze" aria-hidden="true" />
           <div className="sky-ground" aria-hidden="true" />
-          <svg className="sky-arc" viewBox="0 0 350 146" preserveAspectRatio="none" aria-hidden="true">
-            <path className="sky-path" d="M339.5 118.3 Q 175.0 8.0 10.5 118.3" fill="none" stroke="#fff6e2" strokeOpacity="0.05" strokeWidth="1.4" />
-          </svg>
           {sun && (
             <>
               <span className="sky-wash" style={{ left: `${sun.left}%`, top: `${sun.top}%` }} aria-hidden="true" />
@@ -52,6 +49,11 @@ export default function SkyPrayerCard({ now }: { now: Date | null }) {
             <svg><filter id="sky-grain-f"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" /></filter><rect width="100%" height="100%" filter="url(#sky-grain-f)" /></svg>
           </div>
         </div>
+        {/* the arc sits outside the sky layers so the day mask that dissolves the
+            photo cannot eat its ends: it is drawn over the strip, not inside it */}
+        <svg className="sky-arc" viewBox="0 0 350 146" preserveAspectRatio="none" aria-hidden="true">
+          <path className="sky-path" d="M339.5 118.3 Q 175.0 8.0 10.5 118.3" fill="none" stroke="#fff6e2" strokeOpacity="0.05" strokeWidth="1.4" />
+        </svg>
         <div className="hero-sky-fade" aria-hidden="true" />
         <span className="mock-sky-chip">{phase?.label ?? ' '}</span>
         <div className="mock-sky-times">
