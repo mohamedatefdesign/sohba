@@ -587,8 +587,18 @@ body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; c
    التصميمين من رسمي — SVG متولّد هنا في المشروع، مش أصل خارجي. */
 body[data-theme="night"][data-route="/quran"] .app-atmo {
   display: block;
-  background-image: var(--qbg, url('./mushaf/night-scene.svg'));
-  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
+  background-image: url('./mushaf/night-moon.svg'), var(--qbg, url('./mushaf/night-scene.svg'));
+  background-size: 132px 132px, cover;
+  background-position: 47% 40px, center bottom;
+  background-repeat: no-repeat, no-repeat;
+}
+/* على الشاشات الضيقة الورقة بتغطي الهلال وبيبان منه طرف كأنه بقعة — فبنلغي
+   طبقة القمر ونخلي سماء ونجوم بس. الورقة ومقاسها ما بيتلمسوش. */
+@media (max-width: 700px) {
+  body[data-theme="night"][data-route="/quran"] .app-atmo {
+    background-image: var(--qbg, url('./mushaf/night-scene.svg'));
+    background-size: cover; background-position: center bottom;
+  }
 }
 body[data-theme="night"][data-route="/quran"].qbg-pattern .app-atmo {
   background-image: url('./mushaf/night-pattern.svg');
