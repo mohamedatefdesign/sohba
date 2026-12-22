@@ -766,3 +766,24 @@ body[data-theme="day"] .hero-sky .mock-sky .sky-ground {
 body[data-theme="day"] .hero-sky .mock-sky .sky-arc path { stroke: rgba(31, 36, 25, 0.52); }
 body[data-theme="day"] .hero-sky .mock-sky .sky-grain { opacity: 0.06; }
 body[data-theme="day"] .hero-sky .mock-sky-time i { background: #8a6a22; box-shadow: none; }
+
+/* ==========================================================================
+   نهار: كارت الحديث بياخد مادة، مش يفضل لون الصفحة
+   الكارت في ثيم النهار كان بياخد `--th-card-bg` — تدرّج أبيض ٠.٠٨٥→٠.٠٣ —
+   فوق صفحة فاتحة، يعني عمليًا شفاف ولونه هو لون الصفحة (مقيس: ٢٠٨،٢٢٠،٢١١).
+   الحديث في العمود الجانبي ١٤px بأميري، فالشعرة بتغرق في الفاتح والنص بيتقري
+   رمادي وهو مش رمادي (#1f2419). هنا الكارت بينزل درجة واحدة: تلوين أخضر شفاف
+   خفيف فوق الصفحة، فبيبان سطح. باقي كروت النهار سايبينها على مادتها.
+   أميري فيه ٤٠٠ و٧٠٠ بس، فـ500 لوحده مش بيعمل حاجة على المتن — الضربة
+   الشعرة ٠.٢px هي اللي بتتخن النص فعلًا. لون الحبر ما اتغيّرش.
+   ========================================================================== */
+body[data-theme="day"] .desk-hadith-card,
+body[data-theme="day"] .mock-hadith.ticker-card {
+  background: linear-gradient(155deg, rgba(118, 148, 122, 0.07), rgba(104, 136, 110, 0.16));
+  border-color: rgba(58, 70, 44, 0.20);
+}
+body[data-theme="day"] .ticker-card .desk-hadith-text {
+  font-weight: 500;
+  -webkit-text-stroke: 0.2px currentColor;
+}
+body[data-theme="day"] .ticker-card .desk-hadith-src { font-weight: 500; }

@@ -1445,21 +1445,3 @@ body[data-theme="day"] .menu-layer .reciter-row + .reciter-row { border-top-colo
 body[data-theme="day"] .menu-layer .surah-row, body[data-theme="day"] .menu-layer .reciter-row { color: #1f2419; }
 body[data-theme="day"] .menu-layer .surah-count { color: #6f5410; }
 body[data-theme="day"] .menu-layer .surah-row.is-on, body[data-theme="day"] .menu-layer .reciter-row.is-on { color: #14170e; }
-
-/* ===== day: the hadith quote card carries its weight =====
-   The side-column ticker sets the hadith at 14px Amiri and its source line at
-   10.5px. Amiri's hairlines all but vanish at 14px over a near-white glass
-   card, so the card reads as grey-on-grey even though the ink is #1f2419.
-   Two moves, no colour change: the card sits one step deeper (less white over
-   the page, so the mint shows through), and both lines gain a little weight.
-   Amiri ships 400 and 700 only, so 500 alone does nothing on the body — the
-   hairline stroke is what actually thickens it. */
-body[data-theme="day"] .ticker-card {
-  background-image: var(--glass-noise), linear-gradient(150deg, rgba(255, 255, 255, 0.50), rgba(255, 255, 255, 0.22));
-  border-color: rgba(58, 70, 44, 0.22);
-}
-body[data-theme="day"] .ticker-card .desk-hadith-text {
-  font-weight: 500;
-  -webkit-text-stroke: 0.2px currentColor;
-}
-body[data-theme="day"] .ticker-card .desk-hadith-src { font-weight: 500; }
