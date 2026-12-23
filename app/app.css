@@ -421,6 +421,7 @@ body[data-theme="day"] .sabha-bead { fill: rgba(31, 36, 25, 0.18); }
 body[data-theme="day"] .sabha-bead.is-on { fill: #6f5410; }
 .sabha-count { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .sabha-count .mock-num { font-size: calc(64px * var(--type-scale)); line-height: 1; font-weight: 600; color: #f6e6c4; font-variant-numeric: tabular-nums; }
+body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 .sabha-of { font-size: calc(12px * var(--type-scale)); color: var(--ink-2); }
 .sabha-done {
   position: absolute; bottom: 22%; display: flex; align-items: center; gap: 6px;
@@ -837,7 +838,9 @@ p { text-wrap: pretty; }
 .pg-next { font-size: calc(11.5px * var(--type-scale)); color: var(--ink-2); }
 .pg-count { white-space: nowrap; }
 .pg-count .mock-num { color: var(--accent); }
-body[data-theme="day"] .pg-bar { background: rgba(251, 253, 249, 0.96); border-color: rgba(58, 70, 44, 0.18); }
+@media (max-width: 1024px) {
+  body[data-theme="day"] .pg-bar { background: rgba(251, 253, 249, 0.96); border-color: rgba(58, 70, 44, 0.18); }
+}
 body[data-theme="day"] .pg-count .mock-num { color: var(--th-accent); }
 .pg-credit { margin: 0; padding: 4px 0 0; text-align: center; font-size: calc(10.5px * var(--type-scale)); color: var(--ink-2); }
 /* the phone is a mushaf too: the page takes the width of the screen */
@@ -896,7 +899,7 @@ body[data-theme="day"] .pg-count .mock-num { color: var(--th-accent); }
 .desk-reader-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .surah-pick { position: relative; display: inline-flex; min-width: 0; }
 .surah-trigger {
-  display: inline-flex; align-items: center; gap: 7px; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; margin: 0; border-radius: 12px;
   background: none; border: 0; cursor: pointer; font-family: inherit; color: inherit; text-align: start;
 }
 .surah-trigger h2 { margin: 0; font-size: calc(19px * var(--type-scale)); font-weight: 600; color: #f6efe0; }
@@ -906,7 +909,7 @@ body[data-theme="day"] .pg-count .mock-num { color: var(--th-accent); }
 }
 .surah-pick.is-open .surah-caret { transform: rotate(180deg); }
 @media (hover: hover) { .surah-trigger:hover h2 { color: #f8e9c4; } }
-.surah-trigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.surah-trigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .surah-menu { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .surah-search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
 .surah-search input {
@@ -1249,7 +1252,14 @@ a:active,
 /* controls that stay visually compact: the box is drawn small, the tap area
    is 44 tall and keeps a clear gap from its neighbours */
 .pg-nav { position: relative; width: 44px; min-width: 44px; height: 44px; }
-.pg-nav.pg-play { width: auto; }
+.pg-nav.pg-play { width: auto; flex: none; }
+@media (max-width: 420px) {
+  /* 40px boxes: the ::after below still gives a 44px tap area */
+  .pg-bar .pg-nav:not(.pg-play) { width: 40px; min-width: 40px; }
+  .pg-bar .pg-play { margin-inline: 0; padding-inline: 8px; }
+  body[data-route="/quran"] .pg-bar { gap: 5px; padding-inline: 6px; }
+  .pg-count { white-space: normal; text-align: center; min-width: 0; }
+}
 .pg-nav::after { content: ''; position: absolute; inset: -2px; border-radius: 12px; }
 .pg-play { width: auto; height: 44px; }
 .radio-row-play { position: relative; width: 40px; height: 40px; }

@@ -30,10 +30,10 @@ function weekRange(a: Date, b: Date, dash: string) {
 function minutes(n: number) {
   const a = Math.abs(n);
   if (a === 0) return 'زي ما هو';
-  const sign = n > 0 ? '+' : '-';
-  if (a === 1) return `${sign} دقيقة`;
-  if (a === 2) return `${sign} دقيقتين`;
-  return `${sign}${a} ${a <= 10 ? 'دقايق' : 'دقيقة'}`;
+  const dir = n > 0 ? 'بيتأخر' : 'بيتقدم';
+  if (a === 1) return `${dir} دقيقة`;
+  if (a === 2) return `${dir} دقيقتين`;
+  return `${dir} ${a} ${a <= 10 ? 'دقايق' : 'دقيقة'}`;
 }
 
 function useWeek(now: Date | null) {
@@ -130,8 +130,8 @@ function TimesDesk() {
           </div>
           <div className="desk-week-stats">
             <span><b>{Math.floor(daylight / 60)} س {daylight % 60} د</b>طول النهار</span>
-            <span><b>{minutes(drift(week[0]?.day.fajr, week[6]?.day.fajr))}</b>الفجر بيتغيّر</span>
-            <span><b>{minutes(drift(week[0]?.day.isha, week[6]?.day.isha))}</b>العشاء بيتغيّر</span>
+            <span><b>{minutes(drift(week[0]?.day.fajr, week[6]?.day.fajr))}</b>الفجر</span>
+            <span><b>{minutes(drift(week[0]?.day.isha, week[6]?.day.isha))}</b>العشاء</span>
           </div>
           <p className="desk-week-foot">الشروق مش صلاة — بيحدد آخر وقت الفجر.</p>
         </section>

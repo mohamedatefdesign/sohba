@@ -141,7 +141,7 @@ body { background: var(--ds-page); }
 /* hadith */
 .mock-hadith { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .mock-hadith-head { display: flex; align-items: center; justify-content: space-between; }
-.mock-hadith-head a.mock-more { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; }
+.mock-hadith-head a.mock-more { position: relative; z-index: 3; }
 .mock-hadith-head h2 { font-size: calc(13px * var(--type-scale)); font-weight: 600; color: rgba(244, 241, 232, 0.75); }
 .mock-more { font-size: calc(11px * var(--type-scale)); color: var(--accent); }
 .mock-rail { position: relative; display: flex; gap: 10px; margin: 0 -20px; padding: 0 20px; overflow: hidden; }
