@@ -2,31 +2,16 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { APP } from '@/lib/config';
-import { clock, daysInHijriMonth, dateKey, type Day } from '@/lib/prayer';
+import { clock, hijriMonthView, type Day } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
 import AppShell from './AppShell';
 import { IconRamadan } from './icons';
 import { arNum, dayPhrase, dayUnit } from './Count';
 import { placeLabel } from '@/lib/place';
 
+// today, the countdown and the running day are all the chosen place's calendar
 function useRamadan(now: Date | null) {
-  if (!now) return null;
-  const all = daysInHijriMonth(9);
-  if (!all.length) return null;
-  // the bundle can hold more than one Ramadan: take the one running now, or the next one
-  const years = [...new Set(all.map((d) => d.day.hijriYear))];
-  const todayKey0 = dateKey(now);
-  const pick = years
-    .map((y) => all.filter((d) => d.day.hijriYear === y))
-    .find((group) => group[group.length - 1].key >= todayKey0) ?? all.filter((d) => d.day.hijriYear === years[years.length - 1]);
-  const days = pick;
-  const first = days[0];
-  const last = days[days.length - 1];
-  const today = dateKey(now);
-  const inMonth = days.find((d) => d.key === today);
-  const before = now < first.date;
-  const daysToGo = Math.ceil((first.date.getTime() - new Date(today + 'T00:00:00').getTime()) / 86400000);
-  return { days, first, last, inMonth, before, daysToGo, index: inMonth ? days.findIndex((d) => d.key === today) + 1 : 0 };
+  return now ? hijriMonthView(9, now) : null;
 }
 
 const fmtDate = (d: Date) => d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });

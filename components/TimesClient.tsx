@@ -1,12 +1,13 @@
 'use client';
 import { useState } from 'react';
 import { APP } from '@/lib/config';
-import { clock, getDay, hijriLabel, nextPrayer } from '@/lib/prayer';
+import { clock, clockAt, nextPrayer, placeDay } from '@/lib/prayer';
+import { placeDate } from '@/lib/time';
 import { useNow } from '@/lib/useNow';
 import AppShell from './AppShell';
 import AdhanCard from './AdhanCard';
 import { IconClock } from './icons';
-import { placeLabel, usePlace } from '@/lib/place';
+import { getPlace, placeLabel, usePlace } from '@/lib/place';
 import { methodLabel } from '@/lib/solar';
 
 type Row = { key: string; name: string; at: number; isPrayer: boolean };
@@ -19,12 +20,19 @@ const order: [string, string, boolean][] = [
   ['isha', 'العشاء', true],
 ];
 
+// the week can run into the next month: each end is named when they differ
+function weekRange(a: Date, b: Date, dash: string) {
+  const month = (d: Date) => d.toLocaleDateString('ar-EG', { month: 'long' });
+  const head = a.getMonth() === b.getMonth() ? `${a.getDate()}` : `${a.getDate()} ${month(a)}`;
+  return `${head}${dash}${b.getDate()} ${month(b)}`;
+}
+
 function useWeek(now: Date | null) {
   if (!now) return [];
   const out = [];
   for (let i = 0; i < 7; i++) {
-    const d = new Date(now.getTime() + i * 86400000);
-    const day = getDay(d);
+    const d = placeDate(now, getPlace().tz, i);
+    const day = placeDay(now, i);
     if (day) out.push({ date: d, day });
   }
   return out;
@@ -33,12 +41,12 @@ function useWeek(now: Date | null) {
 function TimesDesk() {
   const now = useNow();
   const place = usePlace();
-  const day = now ? getDay(now) : null;
+  const day = now ? placeDay(now) : null;
   const next = now ? nextPrayer(now) : null;
   const week = useWeek(now);
-  const minute = now ? now.getHours() * 60 + now.getMinutes() : 0;
+  const minute = now ? clockAt(now).minuteOfDay : 0;
   const nextClock = next ? clock(next.at) : null;
-  const leftMin = next ? (next.tomorrow ? next.at + 1440 - minute : next.at - minute) : 0;
+  const leftMin = next ? Math.ceil(next.minutesLeft) : 0;
 
   const rows: Row[] = day ? order.map(([key, name, isPrayer]) => ({ key, name, at: day[key as 'fajr'], isPrayer })) : [];
   const drift = (a?: number, b?: number) => (a != null && b != null ? b - a : 0);
@@ -94,7 +102,7 @@ function TimesDesk() {
 
         <section className="desk-card desk-week">
           <div className="desk-week-head">
-            <h2>الأسبوع · {week.length ? `${week[0].date.getDate()}–${week[week.length - 1].date.getDate()}` : ''} ديسمبر</h2>
+            <h2>الأسبوع · {week.length ? weekRange(week[0].date, week[week.length - 1].date, '–') : ''}</h2>
             <span className="desk-week-legend">الخط الفاتح = النهار من الشروق للمغرب</span>
           </div>
           <div className="desk-week-table">
@@ -132,12 +140,12 @@ function TimesMob() {
   const now = useNow();
   const place = usePlace();
   const [tab, setTab] = useState<'today' | 'week'>('today');
-  const day = now ? getDay(now) : null;
+  const day = now ? placeDay(now) : null;
   const next = now ? nextPrayer(now) : null;
   const week = useWeek(now);
-  const minute = now ? now.getHours() * 60 + now.getMinutes() : 0;
+  const minute = now ? clockAt(now).minuteOfDay : 0;
   const nextClock = next ? clock(next.at) : null;
-  const leftMin = next ? (next.tomorrow ? next.at + 1440 - minute : next.at - minute) : 0;
+  const leftMin = next ? Math.ceil(next.minutesLeft) : 0;
   const rows: Row[] = day ? order.map(([key, name, isPrayer]) => ({ key, name, at: day[key as 'fajr'], isPrayer })) : [];
   const daylight = day ? day.maghrib - day.sunrise : 0;
 
@@ -192,7 +200,7 @@ function TimesMob() {
         </>
       ) : (
         <>
-          <div className="mob-sect"><h2>الأسبوع</h2><span>{week.length ? `${week[0].date.getDate()} – ${week[week.length - 1].date.getDate()} ديسمبر` : ''}</span></div>
+          <div className="mob-sect"><h2>الأسبوع</h2><span>{week.length ? weekRange(week[0].date, week[week.length - 1].date, ' – ') : ''}</span></div>
           <div className="mob-week">
             <div className="mob-wrow is-head"><span>اليوم</span><span>الفجر</span><span>الظهر</span><span>العصر</span><span>المغرب</span><span>العشاء</span></div>
             {week.map(({ date, day: d }, i) => (

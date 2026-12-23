@@ -1,8 +1,8 @@
 'use client';
-import { clock, getDay, slotsFor } from '@/lib/prayer';
+import { clock, nextPrayer, placeDay, slotsFor } from '@/lib/prayer';
 
 export default function PrayerStrip({ now }: { now: Date | null }) {
-  const day = now ? getDay(now) : null;
+  const day = now ? placeDay(now) : null;
   if (!day) {
     return (
       <section className="mock-strip" aria-busy="true">
@@ -16,12 +16,11 @@ export default function PrayerStrip({ now }: { now: Date | null }) {
       </section>
     );
   }
-  const minute = now!.getHours() * 60 + now!.getMinutes();
   const slots = slotsFor(day);
   // the cell that lights up is the next prayer, not the one that just passed:
   // after العشاء the next one is tomorrow's الفجر, so the strip rolls over midnight
-  const upcoming = slots.find((s) => s.at > minute);
-  const activeKey = upcoming ? upcoming.key : slots[0].key;
+  // (or stays on العشاء while last night's is still ahead, after midnight)
+  const activeKey = nextPrayer(now!)?.key;
 
   return (
     <section className="mock-strip">

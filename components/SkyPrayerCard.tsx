@@ -1,23 +1,19 @@
 'use client';
 import { APP } from '@/lib/config';
-import { clock, countdown, getDay, hijriLabel, nextPrayer, skyPhase, sunPosition } from '@/lib/prayer';
+import { clock, hijriLabel, nextPrayer, placeDay, skyPhase, sunPosition } from '@/lib/prayer';
 import { getPlace, placeLabel } from '@/lib/place';
 
 const DASH = '—:—';
 
 export default function SkyPrayerCard({ now }: { now: Date | null }) {
-  const day = now ? getDay(now) : null;
+  const day = now ? placeDay(now) : null;
   const next = now ? nextPrayer(now) : null;
   const phase = now && day ? skyPhase(now, day) : null;
   const sun = now && day ? sunPosition(now, day) : null;
 
-  const minute = now ? now.getHours() * 60 + now.getMinutes() : 0;
-  const left = next ? (next.tomorrow ? next.at + 1440 - minute : next.at - minute) : 0;
   const nextClock = next ? clock(next.at) : null;
   // seconds included: the countdown ticks, it does not wait a minute to move
-  const secsLeft = next && now
-    ? Math.max(0, Math.round(next.at * 60 - (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds())) + (next.tomorrow ? 86400 : 0))
-    : 0;
+  const secsLeft = next ? Math.max(0, Math.ceil(next.minutesLeft * 60)) : 0;
   const hms = (s: number) => {
     const h = Math.floor(s / 3600);
     const m = Math.floor((s % 3600) / 60);

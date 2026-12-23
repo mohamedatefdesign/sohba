@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ADHKAR, ADHKAR_TOTAL, TASBIH_TARGET, TASBIH_TEXT, quranPortion } from '@/lib/portion';
 import { APP } from '@/lib/config';
-import { getDay, hijriLabel } from '@/lib/prayer';
+import { hijriLabel, placeDay } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
 import { dayIndex, todayKey, updateToday, useWird, writeWird, type Plan } from '@/lib/wird';
 import AppShell from './AppShell';
@@ -182,7 +182,7 @@ function DebtMob() {
 
 function WirdDesk() {
   const now = useNow();
-  const day = now ? getDay(now) : null;
+  const day = now ? placeDay(now) : null;
   const { state, portion, day: rec, quranDone, adhkarDone, tasbihDone, done } = useWirdToday();
   const [open, setOpen] = useState<string>('quran');
 
@@ -237,7 +237,7 @@ function WirdDesk() {
 
 function WirdMob() {
   const now = useNow();
-  const day = now ? getDay(now) : null;
+  const day = now ? placeDay(now) : null;
   const { state, portion, day: rec, quranDone, adhkarDone, tasbihDone, done } = useWirdToday();
   const [open, setOpen] = useState<string>('quran');
   const next = !quranDone ? 'quran' : !adhkarDone ? 'adhkar' : 'tasbih';
