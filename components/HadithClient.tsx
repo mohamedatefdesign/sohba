@@ -108,8 +108,12 @@ function Body() {
             <button type="button" onClick={() => void search(q)}>{busy ? '…' : 'بحث'}</button>
           </div>
           {searchFailed || searchSlow ? <LoadFail onRetry={() => void search(q)} note="البحث ما كملش" /> : null}
-          {hits ? (
+          {q.trim() && needleOf(q).length < 3 ? <p className="had-note" role="status">اكتب ثلاثة أحرف على الأقل.</p> : null}
+          {hits && !searched.length ? (
+            <p className="had-note" role="status">افتح مجموعة أولًا ليُبحث فيها.</p>
+          ) : hits ? (
             <>
+              {hits.length >= 60 ? <p className="had-note" role="status">تظهر أول ٦٠ نتيجة فقط، ولم يكتمل البحث. ضيّق كلمة البحث.</p> : null}
               <p className="had-note">
                 بحث في: {searched.length ? searched.join('، ') : 'لا شيء بعد'}
                 {notLoaded.length ? ` · لم يُبحث بعد (يُضاف عند فتحه): ${notLoaded.join('، ')}` : ''}

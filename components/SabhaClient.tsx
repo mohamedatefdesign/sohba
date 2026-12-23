@@ -146,7 +146,7 @@ function Sabha({ mode }: { mode: 'desk' | 'mob' }) {
     {head}
     <div className={`sabha sabha-${mode}${justDone ? ' is-done' : ''}`}>
       <div className="sabha-top">
-        <span className="sabha-kicker">اضغط في أي مكان</span>
+        <span className="sabha-kicker">اضغط على الدايرة</span>
         {state && state.laps > 0 ? <span className="sabha-laps">خلصت <bdi className="mock-num">{state.laps}</bdi> مرة</span> : null}
       </div>
 
@@ -167,7 +167,7 @@ function Sabha({ mode }: { mode: 'desk' | 'mob' }) {
               type="button"
               className={`sabha-target${target === t ? ' is-on' : ''}`}
               aria-pressed={target === t}
-              onClick={() => setTarget(t as Target)}
+              onClick={() => { if (t !== target) setTarget(t as Target); }}
             >
               <bdi className="mock-num">{t}</bdi>
             </button>

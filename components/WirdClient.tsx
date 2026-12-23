@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ADHKAR, ADHKAR_TOTAL, TASBIH_TARGET, TASBIH_TEXT, quranPortion } from '@/lib/portion';
 import { APP } from '@/lib/config';
@@ -10,6 +9,7 @@ import AppShell from './AppShell';
 import { IconAdhkar, IconCheck, IconChevron, IconQuran, IconSparkle } from './icons';
 import { useWirdToday } from './WirdCard';
 import { placeLabel } from '@/lib/place';
+import { pressKey } from './pressKey';
 
 const PLAN_LABEL: Record<Plan, string> = { khatma: 'ختمة · جزء كل يوم', fixed: 'ثابت · 20 آية كل يوم' };
 
@@ -43,6 +43,10 @@ function QuranBody({ portion, done }: { portion: ReturnType<typeof quranPortion>
           return (
             <li
               key={c.key}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isDone}
+              onKeyDown={pressKey}
               className={`desk-chunk${isDone ? ' is-done' : ''}`}
               onClick={() => updateToday((d) => ({ ...d, chunks: isDone ? d.chunks.filter((k) => k !== c.key) : [...d.chunks, c.key] }))}
             >
@@ -66,6 +70,10 @@ function AdhkarBody({ count }: { count: number }) {
         return (
           <div
             key={i}
+            role="button"
+            tabIndex={0}
+            aria-pressed={isDone}
+            onKeyDown={pressKey}
             className={`adhkar-item${isDone ? ' is-done' : ''}`}
             onClick={() => updateToday((d) => ({ ...d, adhkar: isDone ? i : i + 1 }))}
           >
@@ -104,10 +112,10 @@ function PlanCard({ plan }: { plan: Plan }) {
     <section className="desk-plan-card">
       <div className="desk-card-head"><h2>خطة الورد</h2><span className="mock-more">{PLAN_LABEL[plan]}</span></div>
       <div className="desk-plan-options">
-        <button type="button" className={`desk-plan-opt${plan === 'khatma' ? ' is-on' : ''}`} onClick={() => set('khatma')}>
+        <button type="button" className={`desk-plan-opt${plan === 'khatma' ? ' is-on' : ''}`} aria-pressed={plan === 'khatma'} onClick={() => set('khatma')}>
           ختمة<span>جزء كل يوم · تخلص في 30 يوم</span>
         </button>
-        <button type="button" className={`desk-plan-opt${plan === 'fixed' ? ' is-on' : ''}`} onClick={() => set('fixed')}>
+        <button type="button" className={`desk-plan-opt${plan === 'fixed' ? ' is-on' : ''}`} aria-pressed={plan === 'fixed'} onClick={() => set('fixed')}>
           ثابت<span>20 آية كل يوم</span>
         </button>
       </div>
@@ -116,7 +124,7 @@ function PlanCard({ plan }: { plan: Plan }) {
   );
 }
 
-function DebtCard() {
+function DebtCard({ onPay }: { onPay: () => void }) {
   const debt = useDebt();
   if (!debt) {
     return (
@@ -134,7 +142,7 @@ function DebtCard() {
         <p className="desk-debt-sub">اتوزّع على 3 أيام جايّة</p>
       </div>
       <div className="desk-debt-split"><span>الزيادة اليومية</span><b><bdi className="mock-num">{debt.perDay}</bdi> صفحات كل يوم</b></div>
-      <div className="desk-debt-actions"><Link className="desk-part-btn" href="/wird">اقضِه دلوقتي</Link></div>
+      <div className="desk-debt-actions"><button type="button" className="desk-part-btn" onClick={onPay}>اقضِه دلوقتي</button></div>
     </section>
   );
 }
@@ -152,7 +160,8 @@ function WeekCard() {
       <div className="desk-week-days">
         {order.map((d, i) => {
           const isToday = d === today;
-          const plus = debt && i > 0 && i <= 3;
+          const ahead = today === null ? 0 : (i - order.indexOf(today) + 7) % 7;
+          const plus = debt && ahead >= 1 && ahead <= 3;
           return (
             <span key={d} className={`desk-day${isToday ? ' is-today' : ''}${plus ? ' is-plus' : ''}`}>
               {days[order.indexOf(d)]}
@@ -166,12 +175,12 @@ function WeekCard() {
   );
 }
 
-function DebtMob() {
+function DebtMob({ onPay }: { onPay: () => void }) {
   const debt = useDebt();
   if (!debt) return null;
   return (
     <div className="mob-rows" style={{ marginTop: 10 }}>
-      <div className="mob-row is-next">
+      <div className="mob-row is-next" onClick={onPay} role="button" tabIndex={0} onKeyDown={pressKey}>
         <div>
           <div className="mob-row-name">عليك ورد امبارح</div>
           <div className="mob-row-note">{debt.pages} صفحة · يتوزّعوا على 3 أيام · {debt.perDay} صفحات كل يوم</div>
@@ -213,8 +222,7 @@ function WirdDesk() {
             const isOpen = open === key;
             return (
               <article className={`desk-part-row${isOpen ? ' is-open' : ''}${isDone ? ' is-done' : ''}`} key={key}>
-                <div className="desk-part-row-head" onClick={() => setOpen(isOpen ? '' : key)} role="button" tabIndex={0}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setOpen(isOpen ? '' : key); }}>
+                <div className="desk-part-row-head" onClick={() => setOpen(isOpen ? '' : key)} role="button" tabIndex={0} aria-expanded={isOpen} onKeyDown={pressKey}>
                   <span className="desk-part-ico" aria-hidden="true"><Icon /></span>
                   <div className="desk-part-row-text"><h3>{name}</h3><p>{meta}</p></div>
                   <span className={`desk-part-state${isDone ? ' is-done' : ''}`}>{isDone ? (<><i aria-hidden="true"><IconCheck /></i>تمّ</>) : isOpen ? 'شغّال' : 'كمّل'}</span>
@@ -229,7 +237,7 @@ function WirdDesk() {
 
         <div className="desk-wird-side">
           <PlanCard plan={state?.plan ?? 'khatma'} />
-          <DebtCard />
+          <DebtCard onPay={() => setOpen('quran')} />
           <WeekCard />
         </div>
       </div>
@@ -245,6 +253,11 @@ function WirdMob() {
   const next = !quranDone ? 'quran' : !adhkarDone ? 'adhkar' : 'tasbih';
   const plan = state?.plan ?? 'khatma';
   const planLabel = PLAN_LABEL[plan];
+  // opening a part that is already open moved nothing: bring it into view
+  const showPart = (key: string) => {
+    setOpen(key);
+    requestAnimationFrame(() => document.getElementById(`part-${key}`)?.scrollIntoView({ block: 'start' }));
+  };
 
   const parts = [
     { key: 'quran', name: 'قرآن', Icon: IconQuran, isDone: quranDone, meta: `${portion.title} · ${portion.sub}`, body: <QuranBody portion={portion} done={rec.chunks} /> },
@@ -269,7 +282,7 @@ function WirdMob() {
       <div className="mock-parts">
         {parts.map(({ key, name, Icon, isDone, meta, body }) => (
           <div key={key} className={`mock-part${isDone ? ' is-done' : ''}`}>
-            <div className="mock-part-row" onClick={() => setOpen(open === key ? '' : key)} role="button" tabIndex={0}>
+            <div className="mock-part-row" id={`part-${key}`} onClick={() => setOpen(open === key ? '' : key)} role="button" tabIndex={0} aria-expanded={open === key} onKeyDown={pressKey}>
               <span className="mock-part-icon"><Icon /></span>
               <div className="mock-part-text">
                 <span className="mock-part-name">{name}</span>
@@ -287,7 +300,7 @@ function WirdMob() {
       <div className="mob-sect"><h2>خطة الورد</h2><span>{planLabel}</span></div>
       <div className="mob-rows">
         {(['khatma', 'fixed'] as Plan[]).map((p) => (
-          <div key={p} className={`mob-row${plan === p ? ' is-next' : ''}`} onClick={() => state && writeWird({ ...state, plan: p })} role="button" tabIndex={0}>
+          <div key={p} className={`mob-row${plan === p ? ' is-next' : ''}`} onClick={() => state && writeWird({ ...state, plan: p })} role="button" tabIndex={0} aria-pressed={plan === p} onKeyDown={pressKey}>
             <div>
               <div className="mob-row-name">{p === 'khatma' ? 'ختمة' : 'ثابت'}</div>
               <div className="mob-row-note">{p === 'khatma' ? 'جزء كل يوم · تخلص في 30 يوم' : '20 آية كل يوم'}</div>
@@ -297,9 +310,9 @@ function WirdMob() {
         ))}
       </div>
 
-      <DebtMob />
+      <DebtMob onPay={() => showPart('quran')} />
 
-      <div className="mock-cta" onClick={() => setOpen(next)} role="button" tabIndex={0}>كمّل الورد</div>
+      <div className="mock-cta" onClick={() => showPart(next)} role="button" tabIndex={0} onKeyDown={pressKey}>كمّل الورد</div>
     </>
   );
 }
