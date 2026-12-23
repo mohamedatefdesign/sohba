@@ -742,6 +742,13 @@ body[data-theme="day"] .sabha-bead.is-on { fill: #6f5410; }
 
 /* ---------- uipolish pass: hit areas, focus, scroll containment, wrapping ---------- */
 /* every interactive element keeps a visible ring on a keyboard, on any surface */
+/* one hover and one pressed answer for the controls that had none */
+@media (hover: hover) {
+  :where(.set-font, .set-size, .set-toggle, .place-btn, .mob-item, .adhan-chip, .live-chip, .adhkar-back, .adhkar-play, .sabha-target, .sabha-reset, .desk-plan-opt, .pg-nav:not(:disabled), .mob-seg-opt):hover { filter: brightness(1.1); }
+  body[data-theme="day"] :where(.set-font, .set-size, .set-toggle, .place-btn, .mob-item, .adhan-chip, .live-chip, .adhkar-back, .adhkar-play, .sabha-target, .sabha-reset, .desk-plan-opt, .pg-nav:not(:disabled), .mob-seg-opt):hover { filter: brightness(0.96); }
+}
+:where(.set-font, .set-size, .set-toggle, .place-btn, .mob-item, .adhan-chip, .live-chip, .adhkar-back, .adhkar-play, .sabha-target, .sabha-reset, .desk-plan-opt, .pg-nav:not(:disabled), .mob-seg-opt):active { filter: brightness(0.92); }
+
 :where(a, button, [role="button"], summary, [tabindex]):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
