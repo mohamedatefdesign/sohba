@@ -92,7 +92,7 @@ function Body() {
       {/* where the text comes from, said on the page and not only in a footnote */}
       <p className="had-credit">
         مصدر نصوص الأحاديث:{' '}
-        <a href="https://sunnah.com" target="_blank" rel="noopener noreferrer">sunnah.com</a>
+        <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener noreferrer">fawazahmed0/hadith-api</a>
         {' '}· {numberingNote(slug)}
       </p>
       {!slug ? (
