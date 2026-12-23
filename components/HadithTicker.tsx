@@ -26,7 +26,7 @@ export default function HadithTicker({ items, variant }: { items: TickerItem[]; 
   const head = (
     <>
       <h2>من السنة</h2>
-      <Link className="mock-more" href="/friday">المزيد</Link>
+      <Link className="mock-more" href="/hadith">المزيد</Link>
     </>
   );
 

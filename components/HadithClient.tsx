@@ -6,18 +6,18 @@ import { IconFriday } from './icons';
 import { Count, FORMS } from './Count';
 import collectionsJson from '@/data/hadith-collections.json';
 import { LoadFail, Skeleton, useSlow } from './skel';
+import { getList, needleOf, searchHadiths, type Hit, type Row } from '@/lib/hadithData';
+import { hadithNumber, numberingNote } from '@/lib/hadithRef';
 
 type Collection = { slug: string; name: string; hadiths: number; chapters: number; mb: number };
 type Chapter = { id: string; a: number; b: number; n: number; en: string; ar?: string };
 type Hadith = { n: number; t: string };
-type Row = [number, string, string];
 
 const ar = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 const url = (p: string) => `${BASE_PATH}/data/hadith/${p}`;
-const plain = (s: string) => s.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 
 // every collection is bundled with the app and loaded only when it is opened;
-// the text is the printed text with the printed numbering, never rewritten
+// the text is never rewritten; which number is printed beside it: lib/hadithRef
 function Body() {
   // the list of collections is part of the app, not something to fetch: a
   // runtime request for a static file can come back empty (a 404 cached while a
@@ -28,10 +28,14 @@ function Body() {
   const [open, setOpen] = useState<Chapter | null>(null);
   const [hadiths, setHadiths] = useState<Hadith[] | null>(null);
   const [q, setQ] = useState('');
-  const [hits, setHits] = useState<{ slug: string; n: number; sid: string; t: string }[] | null>(null);
+  const [hits, setHits] = useState<Hit[] | null>(null);
   const [searched, setSearched] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [nonce, setNonce] = useState(0);
+  // a failed fetch is said out loud; it must not read as "nothing here"
+  const [failed, setFailed] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const run = useRef(0);
   const opened = useRef<Set<string>>(new Set());
   const cache = useRef<Record<string, Row[]>>({});
 
@@ -39,10 +43,10 @@ function Body() {
     if (!slug) return;
     let live = true;
     setChapters(null);
-    fetch(url(`${slug}/index.json`))
-      .then((r) => r.json())
-      .then((d: Chapter[]) => { if (live) setChapters(d); })
-      .catch(() => { if (live) setChapters([]); });
+    setFailed(false);
+    getList<Chapter>(url(`${slug}/index.json`))
+      .then((d) => { if (live) setChapters(d); })
+      .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [slug, nonce]);
 
@@ -50,34 +54,28 @@ function Body() {
     if (!slug || !open) return;
     let live = true;
     setHadiths(null);
-    fetch(url(`${slug}/${open.id}.json`))
-      .then((r) => r.json())
-      .then((d: Hadith[]) => { if (live) setHadiths(d); })
-      .catch(() => { if (live) setHadiths([]); });
+    setFailed(false);
+    getList<Hadith>(url(`${slug}/${open.id}.json`))
+      .then((d) => { if (live) setHadiths(d); })
+      .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [slug, open, nonce]);
 
   const search = async (term: string) => {
-    const needle = plain(term.trim());
-    if (needle.length < 3) { setHits(null); return; }
+    const mine = ++run.current;
+    setSearchFailed(false);
+    if (needleOf(term).length < 3) { setHits(null); setBusy(false); return; }
     setBusy(true);
-    const list = cols ?? [];
-    const done: string[] = [];
-    const out: { slug: string; n: number; sid: string; t: string }[] = [];
-    for (const c of list) {
-      if (!opened.current.has(c.slug)) continue;
-      if (!cache.current[c.slug]) {
-        cache.current[c.slug] = await fetch(url(`${c.slug}-search.json`)).then((r) => r.json());
-      }
-      done.push(c.name);
-      for (const [n, sid, t] of cache.current[c.slug]) {
-        if (plain(t).includes(needle)) out.push({ slug: c.slug, n, sid, t });
-        if (out.length >= 60) break;
-      }
-      if (out.length >= 60) break;
+    try {
+      const found = await searchHadiths(term, (cols ?? []).filter((c) => opened.current.has(c.slug)), cache.current, url);
+      if (mine !== run.current) return;
+      setSearched(found.searched);
+      setHits(found.hits);
+    } catch {
+      if (mine !== run.current) return;
+      setHits(null);
+      setSearchFailed(true);
     }
-    setSearched(done);
-    setHits(out.slice(0, 60));
     setBusy(false);
   };
 
@@ -85,6 +83,7 @@ function Body() {
   // collections comes with the app, so it never shows a skeleton
   const chaptersSlow = useSlow(!!slug && !open && chapters === null);
   const hadithsSlow = useSlow(!!open && hadiths === null);
+  const searchSlow = useSlow(busy);
   const col = (cols ?? []).find((c) => c.slug === slug) ?? null;
   const notLoaded = (cols ?? []).filter((c) => !opened.current.has(c.slug)).map((c) => c.name);
 
@@ -94,7 +93,7 @@ function Body() {
       <p className="had-credit">
         مصدر نصوص الأحاديث:{' '}
         <a href="https://sunnah.com" target="_blank" rel="noopener noreferrer">sunnah.com</a>
-        {' '}· الأرقام زي ما هي عندهم.
+        {' '}· {numberingNote(slug)}
       </p>
       {!slug ? (
         <>
@@ -108,6 +107,7 @@ function Body() {
             />
             <button type="button" onClick={() => void search(q)}>{busy ? '…' : 'بحث'}</button>
           </div>
+          {searchFailed || searchSlow ? <LoadFail onRetry={() => void search(q)} note="البحث ما كملش" /> : null}
           {hits ? (
             <>
               <p className="had-note">
@@ -119,7 +119,7 @@ function Body() {
                   <article className="adhkar-card" key={`${h.slug}-${h.n}`}>
                     <p className="adhkar-body">{h.t}</p>
                     <div className="adhkar-foot">
-                      <span className="adhkar-rep">{(cols ?? []).find((c) => c.slug === h.slug)?.name} · <bdi className="mock-num">{ar(h.n)}</bdi></span>
+                      <span className="adhkar-rep">{(cols ?? []).find((c) => c.slug === h.slug)?.name} · <bdi className="mock-num">{hadithNumber(h.slug, h.n).label}</bdi></span>
                     </div>
                   </article>
                 ))}
@@ -128,7 +128,7 @@ function Body() {
           ) : (
             <div className="adhkar-index had-cols">
               {(cols ?? []).map((c) => (
-                <button type="button" className="adhkar-row" key={c.slug} onClick={() => { opened.current.add(c.slug); setSlug(c.slug); setOpen(null); setHits(null); setQ(''); }}>
+                <button type="button" className="adhkar-row" key={c.slug} onClick={() => { opened.current.add(c.slug); setSlug(c.slug); setOpen(null); setHits(null); setQ(''); run.current++; setBusy(false); setSearchFailed(false); }}>
                   <span>
                     {c.name}
                     <i className="had-range"> · <Count n={c.chapters} forms={FORMS.bab} /></i>
@@ -148,12 +148,12 @@ function Body() {
           </div>
           <div className="adhkar-items">
             {hadiths === null ? (
-              hadithsSlow ? <LoadFail onRetry={() => setNonce((n) => n + 1)} note="أحاديث الباب ما وصلتش" /> : <Skeleton rows={4} h={96} />
+              failed || hadithsSlow ? <LoadFail onRetry={() => setNonce((n) => n + 1)} note="أحاديث الباب ما وصلتش" /> : <Skeleton rows={4} h={96} />
             ) : hadiths.filter((h) => h.t.trim()).map((h) => (
               <article className="adhkar-card" key={h.n}>
                 <p className="adhkar-body">{h.t}</p>
                 <div className="adhkar-foot">
-                  <span className="adhkar-rep">{col?.name} · <bdi className="mock-num">{ar(h.n)}</bdi></span>
+                  <span className="adhkar-rep">{col?.name} · <bdi className="mock-num">{hadithNumber(slug, h.n).label}</bdi></span>
                 </div>
               </article>
             ))}
@@ -168,7 +168,7 @@ function Body() {
           </div>
           <div className="adhkar-index">
             {chapters === null ? (
-              chaptersSlow ? <LoadFail onRetry={() => setNonce((n) => n + 1)} note="أبواب المجموعة ما وصلتش" /> : <Skeleton rows={6} h={72} />
+              failed || chaptersSlow ? <LoadFail onRetry={() => setNonce((n) => n + 1)} note="أبواب المجموعة ما وصلتش" /> : <Skeleton rows={6} h={72} />
             ) : null}
             {(chapters ?? []).map((c) => (
               <button type="button" className="adhkar-row" key={c.id} onClick={() => setOpen(c)}>
@@ -183,7 +183,7 @@ function Body() {
         </>
       )}
       <p className="adhkar-src">
-        النصّ العربي من مجموعات حديثية مضمّنة داخل التطبيق (fawazahmed0/hadith-api، رخصة Unlicense)، بأرقام كل كتاب كما في أصله، بلا دمج ولا إعادة صياغة
+        النصّ العربي من مجموعات حديثية مضمّنة داخل التطبيق (fawazahmed0/hadith-api، رخصة Unlicense)، بلا دمج ولا إعادة صياغة
       </p>
     </div>
   );
