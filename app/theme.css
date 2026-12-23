@@ -19,6 +19,12 @@
   --th-card-gold: linear-gradient(150deg, rgba(216, 178, 106, 0.13), rgba(255, 255, 255, 0.035) 58%, rgba(255, 255, 255, 0.02));
   --th-card-gold-border: rgba(216, 178, 106, 0.16);
   --th-card-blur: none;
+  /* text colour tokens: each is the exact literal it replaced in the other
+     sheets. no skin overrides them; the day skin still flips ink below */
+  --ink: #f4f1e8;
+  --ink-2: rgba(244, 241, 232, 0.68);
+  --accent: #e8c98c;
+  --ink-inverse: #14170e;
 }
 
 /* ---------- night: sky, stars, crescent, drawn mountains ---------- */
@@ -277,24 +283,16 @@ body[data-theme="day"] .app-grain { opacity: 0.07; mix-blend-mode: multiply; }
 /* the ink flips once, at the root, and every surface inherits it */
 body[data-theme="day"] :where(h1, h2, h3, h4, p, span, b, i, em, li, label, button, a, div, small, strong, td, th) { color: #1f2419 !important; }
 body[data-theme="day"] :where(small, i, em) { color: rgba(35, 42, 27, 0.72) !important; }
-body[data-theme="day"] :where(.brand-name, .mob-title, .mock-greet, .desk-tl-top h3, .set-card h2, .desk-card-head h2, .adhkar-head h2, .mock-part-name) { color: #1a1f14; }
-body[data-theme="day"] :where(.mob-sub, .mock-hijri, .had-note, .had-credit, .adhkar-src, .set-label i, .set-note, .set-about, .desk-tl-meta, .desk-tl-time, .mock-part-meta, .mock-caption) { color: rgba(35, 42, 27, 0.7); }
-body[data-theme="day"] :where(.brand-tag, .mock-card-src, .adhkar-row-n, .adhkar-sec-n, .desk-slot-chip, .mock-sky-time b, .mock-part-state, .had-range) { color: #6f5410; }
-body[data-theme="day"] :where(.mock-tab, .mock-more) { color: rgba(35, 42, 27, 0.68); }
-body[data-theme="day"] .mock-tab.is-active { color: #7a5a15; }
 body[data-theme="day"] :where(.set-input, .set-select) { background: rgba(255, 255, 255, 0.8); color: #1a1f14; }
 body[data-theme="day"] .set-select option { background: #f4f6ec; color: #1a1f14; }
 body[data-theme="day"] :where(.set-font, .set-toggle, .adhkar-row, .desk-tl-card, .mock-part-row) { background-color: rgba(255, 255, 255, 0.5); }
 body[data-theme="day"] .set-font.is-on, body[data-theme="day"] .set-toggle.is-on { background-color: rgba(122, 90, 21, 0.12); border-color: rgba(122, 90, 21, 0.3); }
 /* the surfaces that stay dark keep their light ink */
-body[data-theme="day"] :where(.hero-sky, .mock-sky, .video-win, .live-overlay-wait) :where(*) { color: #f4f1e8 !important; }
-body[data-theme="day"] .hero-sky :where(.mock-sky-time b, .mock-mer, .mock-sky-chip) { color: #e8c98c !important; }
-body[data-theme="day"] :where(.hero-sky, .mock-sky, .video-win) :where(.mock-sky-time b, .brand-tag) { color: #e8c98c; }
+body[data-theme="day"] :where(.mock-sky, .video-win, .live-overlay-wait) :where(*) { color: var(--ink) !important; }
 body[data-theme="day"] .hero-sky { background-color: rgba(30, 36, 26, 0.55); }
 body[data-theme="day"] .desk-b-side { background-color: rgba(255, 255, 255, 0.55); }
 body[data-theme="day"] .mock-more { background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(58, 70, 44, 0.14); border-radius: 999px; padding: 3px 10px; color: #1f2419 !important; }
 body[data-theme="day"] .desk-b-side :where(*) { color: #1f2419; }
-body[data-theme="day"] .desk-b-side .brand-tag { color: #6f5410; }
 
 /* ==========================================================================
    1) the material, stronger, and on every surface — not the home page only
@@ -738,7 +736,7 @@ body[data-theme="day"] .hero-sky {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 40px -26px rgba(52, 62, 40, 0.35);
 }
 body[data-theme="day"] .hero-sky :where(*) { color: #1f2419 !important; }
-body[data-theme="day"] .hero-sky .mock-sky-chip { color: #1f2419 !important; background-color: rgba(255, 255, 255, 0.66); border-color: rgba(58, 70, 44, 0.18); }
+body[data-theme="day"] .hero-sky .mock-sky-chip { background-color: rgba(255, 255, 255, 0.66); border-color: rgba(58, 70, 44, 0.18); }
 /* النهار: شريط السما والجسم سطح واحد. قبل كده الصورة والفيد كانوا بيقفوا عند
    150px بضباب أبيض ٠.٩٥، والجسم بيبدأ عند ٠.٨٥ — يعني فرق ٢٤ مستوى على خط
    أفقي مستقيم (مقيس على ١٢٨٠: ٢٥١ فوق الخط، ٢٢٧ تحته). الحل مش تخفيف التدرّج:
