@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ADHKAR, ADHKAR_TOTAL, TASBIH_TARGET, TASBIH_TEXT, quranPortion } from '@/lib/portion';
 import { APP } from '@/lib/config';
 import { hijriLabel, placeDay } from '@/lib/prayer';
@@ -142,7 +142,9 @@ function DebtCard() {
 function WeekCard() {
   const debt = useDebt();
   const days = ['السبت', 'الأحد', 'الاتنين', 'الثلاث', 'الأربع', 'الخميس', 'الجمعة'];
-  const today = new Date().getDay();
+  // the visitor's weekday, known only after mount: the prerendered page carries the build's
+  const [today, setToday] = useState<number | null>(null);
+  useEffect(() => setToday(new Date().getDay()), []);
   const order = [6, 0, 1, 2, 3, 4, 5];
   return (
     <section className="desk-week-card">
