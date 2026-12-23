@@ -1,4 +1,5 @@
 import data from '@/data/adhan.json';
+import { BASE_PATH } from '@/lib/config';
 
 export type AdhanVoice = { id: string; name: string; note: string; url: string; sec: number };
 export const ADHAN_VOICES = data.voices as AdhanVoice[];
@@ -11,6 +12,9 @@ export type AdhanPrefs = {
   /** minutes before the adhan for the reminder; 0 = no reminder */
   offset: number;
 };
+
+/** there is no push server: say so wherever the adhan is set up */
+export const ADHAN_LIMIT = 'الأذان بيشتغل بس والتطبيق مفتوح — مفيش سيرفر يبعتلك تنبيه وهو مقفول.';
 
 const KEY = 'sohba.adhan';
 const FIRED = 'sohba.adhan.fired';
@@ -104,9 +108,21 @@ export function chime() {
 }
 
 export async function notify(title: string, body: string): Promise<boolean> {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+  const options = { body, icon: `${BASE_PATH}/icons/icon-192.png`, tag: 'sohba-adhan', lang: 'ar', dir: 'rtl' as const };
+  // Android Chrome throws on `new Notification`: only the worker may show one.
+  // getRegistration, not `ready`: `ready` never settles when there is no worker
   try {
-    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
-    new Notification(title, { body, icon: '/sohba/icon.png', tag: 'sohba-adhan' });
+    const reg = await navigator.serviceWorker?.getRegistration(`${BASE_PATH}/`);
+    if (reg) {
+      await reg.showNotification(title, options);
+      return true;
+    }
+  } catch {
+    /* fall through to the constructor */
+  }
+  try {
+    new Notification(title, options);
     return true;
   } catch {
     return false;

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { APP } from '@/lib/config';
 import { CITIES, usePlace, setPlace } from '@/lib/place';
 import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS, useFontId, setFontId, useMethodId, setMethodId, useName, setName, useThemeId, setThemeId, useThemeAuto, setThemeAuto, useTypeId, setTypeId } from '@/lib/prefs';
-import { ADHAN_VOICES, getAdhanPrefs, setAdhanPrefs, type AdhanPrefs } from '@/lib/adhan';
+import { ADHAN_LIMIT, ADHAN_VOICES, primeChime, getAdhanPrefs, setAdhanPrefs, type AdhanPrefs } from '@/lib/adhan';
 import { RECITERS, useLive } from './live';
 import AppShell from './AppShell';
 import { IconMore } from './icons';
@@ -87,19 +87,31 @@ function ReciterField() {
 }
 
 function AdhanField() {
+  const { unlockAdhan, stopAdhan } = useLive();
   const [prefs, setPrefs] = useState<AdhanPrefs | null>(null);
   useEffect(() => setPrefs(getAdhanPrefs()), []);
   if (!prefs) return null;
   const patch = (p: Partial<AdhanPrefs>) => setPrefs(setAdhanPrefs(p));
+  const toggle = () => {
+    if (prefs.on) {
+      stopAdhan();
+    } else {
+      // the same tap the adhan card needs: it unlocks sound and asks to notify
+      unlockAdhan();
+      primeChime();
+      if (typeof Notification !== 'undefined' && Notification.permission === 'default') void Notification.requestPermission();
+    }
+    patch({ on: !prefs.on });
+  };
   return (
     <div className="set-field">
-      <span className="set-label"><b>تنبيه الأذان</b><i>يُشغَّل على الجهاز عند دخول الوقت</i></span>
+      <span className="set-label"><b>تنبيه الأذان</b><i>{ADHAN_LIMIT}</i></span>
       <div className="set-inline">
         <button
           type="button"
           className={`set-toggle${prefs.on ? ' is-on' : ''}`}
           aria-pressed={prefs.on}
-          onClick={() => patch({ on: !prefs.on })}
+          onClick={toggle}
         >
           <span className="set-toggle-dot" aria-hidden="true" />
           {prefs.on ? 'مُشغَّل' : 'مُوقَف'}
