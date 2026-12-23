@@ -74,12 +74,12 @@ const nextRecorded = (reciter: string, surah: number) => {
   return null;
 };
 import { Gapless } from './gapless';
+import { armLoadingTimeout, endedAction, tapAction, type Ayah, type Status } from '@/lib/playerState';
 import { SURAHS } from '@/lib/surahs';
 
 const reciterName = (id: string) => RECITERS.find((r) => r.id === id)?.name ?? RECITERS[0].name;
 export const CHANNELS = channelData.channels as Channel[];
 
-type Status = 'idle' | 'loading' | 'playing' | 'error';
 type LiveApi = {
   channels: Channel[];
   now: Channel | null;
@@ -97,7 +97,7 @@ type LiveApi = {
   rateUp: () => void;
   rateDown: () => void;
   playAyah: (r: Recitation) => void;
-  playPage: (p: { surah: number; surahName: string; from: number; to: number; total: number }) => void;
+  playPage: (ayahs: Ayah[]) => void;
   setEndGate: (fn: ((r: Recitation) => boolean) | null) => void;
   pageStop: Recitation | null;
   clearPageStop: () => void;
@@ -259,9 +259,22 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     try {
       await el.play();
       setStatus('playing');
-    } catch {
-      setStatus('error');
+    } catch (e) {
+      // a pause or a new source cuts a pending play(): that is not a failure
+      if ((e as { name?: string })?.name !== 'AbortError') setStatus('error');
     }
+  }, []);
+
+  const gaplessRef = useRef<Gapless | null>(null);
+  // the page being read aloud: whole, or what is left from a failed ayah
+  const pageRef = useRef<Ayah[] | null>(null);
+  const [failedAyah, setFailedAyah] = useState<number | null>(null);
+  // every other source starts here: one sound at a time, and no context left open
+  const dropPage = useCallback(() => {
+    gaplessRef.current?.stop();
+    gaplessRef.current = null;
+    pageRef.current = null;
+    setFailedAyah(null);
   }, []);
 
   const pause = useCallback(() => {
@@ -273,15 +286,14 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   const stop = useCallback(() => {
     wantPlay.current = false;
-    gaplessRef.current?.stop();
-    gaplessRef.current = null;
+    dropPage();
     videoRef.current?.pause();
     audioRef.current?.pause();
     setStatus('idle');
     setNow(null);
     // a stopped recitation is over: its ayah control goes with it
     setRecit(null);
-  }, []);
+  }, [dropPage]);
 
   const stopAdhan = useCallback(() => {
     const a = adhanRef.current;
@@ -329,13 +341,14 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const play = useCallback((id?: string) => {
     const target = CHANNELS.find((c) => c.id === (id ?? channelId)) ?? CHANNELS[0];
     stopAdhan();
+    dropPage();
     wantPlay.current = true;
     tries.current = 0;
     setStatus('loading');
     setRecit(null);
     setChannelId(target.id);
     setNow(target);
-  }, [channelId, stopAdhan]);
+  }, [channelId, stopAdhan, dropPage]);
 
   // a channel that leaves the list must not leave a dead window behind:
   // if what is playing is a TV channel no longer in the list, it stops and closes
@@ -346,6 +359,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   const playRadio = useCallback((r: RadioStation) => {
     stopAdhan();
+    dropPage();
     const item: Channel = {
       id: String(r.id),
       name: r.name,
@@ -360,31 +374,25 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     setStatus('loading');
     setRecit(null);
     setNow(item);
-  }, [stopAdhan]);
+  }, [stopAdhan, dropPage]);
 
   // a dhikr plays on the same element as the radios: one sound at a time,
   // one bar controlling it, whichever screen it was started from
   const playDhikr = useCallback((d: { key: string; label: string; sub: string; src: string }) => {
     stopAdhan();
-    gaplessRef.current?.stop();
-    gaplessRef.current = null;
+    dropPage();
     setPageStop(null);
     setRecit(null);
     wantPlay.current = true;
     tries.current = 0;
     setStatus('loading');
     setNow({ id: `dhikr-${d.key}`, name: d.label, sub: d.sub, kind: 'ذكر', tile: 'ذكر', stream: d.src, hls: false });
-  }, [stopAdhan]);
+  }, [stopAdhan, dropPage]);
 
   // nothing may sit on «جاري التحميل» forever: a stall becomes a failure
-  useEffect(() => {
-    if (status !== 'loading') return;
-    const t = window.setTimeout(() => setStatus((s) => (s === 'loading' ? 'error' : s)), 25000);
-    return () => window.clearTimeout(t);
-  }, [status]);
+  useEffect(() => armLoadingTimeout(status, setStatus), [status]);
 
   const gateRef = useRef<((r: Recitation) => boolean) | null>(null);
-  const gaplessRef = useRef<Gapless | null>(null);
   const rateRef = useRef(1);
   const [pageStop, setPageStop] = useState<Recitation | null>(null);
   const setEndGate = useCallback((fn: ((r: Recitation) => boolean) | null) => { gateRef.current = fn; }, []);
@@ -393,6 +401,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   // a reciter who exists only as whole-surah files: everything that would ask
   // for one ayah hands over to the surah file instead of fetching a 404
   const startSurahFile = useCallback((surah: number, surahName: string, total: number, sub: string) => {
+    dropPage();
     if (!surahRecorded(reciterRef.current, surah)) {
       wantPlay.current = false;
       setStatus('error');
@@ -423,55 +432,72 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       hls: false,
     });
     return true;
-  }, []);
+  }, [dropPage]);
 
   // a whole page read aloud: the ayahs are scheduled back to back on the Web
   // Audio clock, so there is no gap between them at all
-  const playPage = useCallback((p: { surah: number; surahName: string; from: number; to: number; total: number }) => {
+  const playPage = useCallback((ayahs: Ayah[]) => {
+    const first = ayahs[0];
+    if (!first) return;
     stopAdhan();
     setPageStop(null);
-    if (!hasAyahFiles(reciterRef.current)) {
-      audioRef.current?.pause();
-      videoRef.current?.pause();
-      gaplessRef.current?.stop();
-      startSurahFile(p.surah, p.surahName, p.total, `تلاوة كاملة · ${reciterName(reciterRef.current)}`);
-      return;
-    }
-    wantPlay.current = false;
     audioRef.current?.pause();
     videoRef.current?.pause();
-    gaplessRef.current?.stop();
+    dropPage();
+    const info = (n: number) => SURAHS.find((x) => x.n === n);
+    // a page can run from one surah into the next: the label follows the ayah
+    const recitOf = (x: Ayah): Recitation => ({ surah: x.s, surahName: info(x.s)?.name ?? '', ayah: x.a, total: info(x.s)?.verses ?? 0, mode: 'surah' });
+    if (!hasAyahFiles(reciterRef.current)) {
+      const r = recitOf(first);
+      startSurahFile(r.surah, r.surahName, r.total, `تلاوة كاملة · ${reciterName(reciterRef.current)}`);
+      return;
+    }
+    const show = (x: Ayah) => {
+      const r = recitOf(x);
+      setRecit(r);
+      setNow((cur) => (cur?.id === `recite-${x.s}` && !cur.stream ? cur : {
+        id: `recite-${x.s}`,
+        name: `سورة ${r.surahName}`,
+        sub: `تلاوة الصفحة · ${reciterName(reciterRef.current)}`,
+        kind: 'تلاوة',
+        tile: 'تلاوة',
+        stream: '',
+        hls: false,
+      }));
+    };
+    wantPlay.current = false;
     setStatus('loading');
-    setRecit({ surah: p.surah, surahName: p.surahName, ayah: p.from, total: p.total, mode: 'surah' });
-    setNow({
-      id: `recite-${p.surah}`,
-      name: `سورة ${p.surahName}`,
-      sub: `تلاوة الصفحة · ${reciterName(reciterRef.current)}`,
-      kind: 'تلاوة',
-      tile: 'تلاوة',
-      stream: '',
-      hls: false,
-    });
+    show(first);
     const g = new Gapless(
-      { surah: p.surah, from: p.from, to: p.to, rate: rateRef.current, urlOf: (a) => ayahUrl(p.surah, a, reciterRef.current) },
+      { ayahs, rate: rateRef.current, urlOf: (x) => ayahUrl(x.s, x.a, reciterRef.current) },
       {
-        onAyah: (a) => {
-          setRecit((r) => (r ? { ...r, ayah: a } : r));
+        onAyah: (x) => {
+          show(x);
           // the first ayah sounding is the moment the wait is over
           setStatus('playing');
         },
         onEnd: (last) => {
+          gaplessRef.current = null;
           setStatus('idle');
-          setPageStop({ surah: p.surah, surahName: p.surahName, ayah: last, total: p.total, mode: 'surah' });
+          setPageStop(recitOf(last));
+        },
+        onFail: (x, i) => {
+          gaplessRef.current = null;
+          pageRef.current = ayahs.slice(i);
+          show(x);
+          setFailedAyah(x.a);
+          setStatus('error');
         },
       }
     );
     gaplessRef.current = g;
-    void g.start();
-  }, [stopAdhan, startSurahFile]);
+    pageRef.current = ayahs;
+    void g.start().catch(() => setStatus('error'));
+  }, [stopAdhan, startSurahFile, dropPage]);
 
   const playAyah = useCallback((r: Recitation) => {
     stopAdhan();
+    dropPage();
     setPageStop(null);
     if (!hasAyahFiles(reciterRef.current) && r.mode !== 'surah') {
       if (startSurahFile(r.surah, r.surahName, r.total, `تلاوة كاملة · ${reciterName(reciterRef.current)}`)) return;
@@ -489,12 +515,13 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       stream: ayahUrl(r.surah, r.ayah, reciterRef.current),
       hls: false,
     });
-  }, [stopAdhan, startSurahFile]);
+  }, [stopAdhan, startSurahFile, dropPage]);
 
   // the play button beside the surah name: the whole surah as one file, so the
   // sound runs from first ayah to last with no cut between them
   const playSurah = useCallback((s: { surah: number; surahName: string; total: number }) => {
     stopAdhan();
+    dropPage();
     setPageStop(null);
     const rec = reciterRef.current;
     if (!surahRecorded(rec, s.surah) && startSurahFile(s.surah, s.surahName, s.total, '')) return;
@@ -526,7 +553,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       stream: ayahUrl(s.surah, 1, rec),
       hls: false,
     });
-  }, [stopAdhan]);
+  }, [stopAdhan, startSurahFile, dropPage]);
 
   // the end of a surah has to reach playSurah from inside an event listener
   const playSurahRef = useRef<(s: { surah: number; surahName: string; total: number }) => void>(() => {});
@@ -547,23 +574,30 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   const togglePlay = useCallback(() => {
     const g = gaplessRef.current;
-    if (g && g.active()) {
-      if (playing) {
-        void g.pause();
-        setStatus('idle');
-      } else {
-        void g.resume();
-        setStatus('playing');
-      }
-      return;
-    }
-    if (playing) {
+    const item = nowRef.current;
+    const tap = tapAction({ status, pageLive: Boolean(g?.active()), pageKept: Boolean(pageRef.current), hasStream: Boolean(item?.stream) });
+    if (tap === 'pause-page') {
+      void g?.pause();
+      setStatus('idle');
+    } else if (tap === 'resume-page') {
+      void g?.resume();
+      setStatus('playing');
+    } else if (tap === 'replay-page') {
+      // from the start of what is kept: the failed ayah, never the one after it
+      playPage(pageRef.current!);
+    } else if (tap === 'pause') {
       pause();
-      return;
+    } else if (tap === 'reload' && item) {
+      // an element that errored never fetches again by itself
+      wantPlay.current = true;
+      tries.current = 0;
+      setStatus('loading');
+      void attach(item).then(() => start());
+    } else if (tap === 'start') {
+      wantPlay.current = true;
+      void start();
     }
-    wantPlay.current = true;
-    void start();
-  }, [pause, playing, start]);
+  }, [attach, pause, playPage, start, status]);
 
   const toggle = useCallback(
     (id?: string) => {
@@ -599,55 +633,40 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     if (!el) return;
     const onEnded = () => {
       const r = recitRef.current;
-      if (!r || !wantPlay.current) return;
-      // the last ayah of the open page: stop and let the reader offer the next page
+      const nxt = r ? nextRecorded(reciterRef.current, r.surah) : null;
       const gate = gateRef.current;
-      if (r.mode === 'surah' && gate && gate(r)) {
-        wantPlay.current = false;
-        setStatus('idle');
-        setPageStop(r);
-        return;
-      }
-      // a whole surah played as one file: it ends there, and the dashboard
-      // offers the next surah on a countdown instead of starting it unasked
-      if (r.mode === 'surah' && r.ayah === 0) {
+      const act = endedAction({
+        kind: nowRef.current?.kind,
+        recit: r,
+        wantPlay: wantPlay.current,
+        gated: Boolean(r && r.mode === 'surah' && gate && gate(r)),
         // on the listen screen the next surah starts by itself, the way a
         // playlist runs; the reciter's own list decides what "next" means
-        const nxt = autoNext.current && wantPlay.current ? nextRecorded(reciterRef.current, r.surah) : null;
-        if (nxt) {
-          playSurahRef.current({ surah: nxt.n, surahName: nxt.name, total: nxt.verses });
-          return;
-        }
-        wantPlay.current = false;
-        setStatus('idle');
+        autoNext: autoNext.current,
+        hasNextSurah: Boolean(nxt),
+      });
+      if (act === 'ignore') return;
+      if (act === 'next-surah' && nxt) {
+        playSurahRef.current({ surah: nxt.n, surahName: nxt.name, total: nxt.verses });
+        return;
+      }
+      if (act === 'next-ayah' && r) {
+        playAyah({ ...r, ayah: r.ayah + 1, mode: 'surah' });
+        return;
+      }
+      wantPlay.current = false;
+      setStatus('idle');
+      // the last ayah of the open page: stop and let the reader offer the next page
+      if (act === 'page-gate') setPageStop(r);
+      // a dhikr is one short sound: it ends, and the bar leaves with it
+      if (act === 'dhikr-done') setNow(null);
+      // a whole surah played as one file: it ends there, and the dashboard
+      // offers the next surah on a countdown instead of starting it unasked
+      if (act === 'surah-done') {
         setNow(null);
         setRecit(null);
         setSurahEnd(r);
-        return;
       }
-      // a dhikr is one short sound: it ends, and the bar leaves with it
-      if (nowRef.current?.kind === 'ذكر') {
-        wantPlay.current = false;
-        setStatus('idle');
-        setNow(null);
-        return;
-      }
-      // the last ayah of a queue: the next surah takes over when the screen
-      // asked for a continuous run, otherwise the sound stops here
-      if (r.mode === 'surah' && r.ayah >= r.total && autoNext.current && wantPlay.current) {
-        const nxt = nextRecorded(reciterRef.current, r.surah);
-        if (nxt) {
-          playSurahRef.current({ surah: nxt.n, surahName: nxt.name, total: nxt.verses });
-          return;
-        }
-      }
-      // a single tapped ayah ends there: it does not walk on by itself
-      if (r.mode !== 'surah' || r.ayah >= r.total) {
-        wantPlay.current = false;
-        setStatus('idle');
-        return;
-      }
-      playAyah({ ...r, ayah: r.ayah + 1, mode: 'surah' });
     };
     el.addEventListener('ended', onEnded);
     return () => el.removeEventListener('ended', onEnded);
@@ -675,7 +694,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         setStatus('loading');
         window.setTimeout(() => {
           const item = nowRef.current;
-          if (!item) return;
+          if (!item || !wantPlay.current) return;
           void attach(item).then(() => start());
         }, 1200);
         return;
@@ -733,13 +752,6 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => () => hlsRef.current?.destroy(), []);
 
-  // the spinner must not spin forever: twelve seconds with no sound and the bar
-  // goes quiet. a late start still flips it back to playing, so nothing is lost
-  useEffect(() => {
-    if (status !== 'loading') return;
-    const t = window.setTimeout(() => setStatus((s) => (s === 'loading' ? 'idle' : s)), 12000);
-    return () => window.clearTimeout(t);
-  }, [status]);
   // and the moment the media reports its first frame of sound, the spinner goes
   useEffect(() => {
     const els = [audioRef.current, videoRef.current].filter(Boolean) as HTMLMediaElement[];
@@ -835,7 +847,11 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
           </button>
           <span className="pb-text">
             <b>{now.name}</b>
-            <i>{status === 'error' && now.id !== 'unavailable' ? 'تعذّر التشغيل، جرّب تاني' : status === 'loading' ? 'جاري التحميل…' : now.sub}</i>
+            {status === 'error' && failedAyah !== null ? (
+              <i className="pb-fail" role="alert">وقفنا عند الآية {arabicDigits(failedAyah)} · دوس تشغيل تكمّل منها</i>
+            ) : (
+              <i>{status === 'error' && now.id !== 'unavailable' ? 'تعذّر التشغيل، جرّب تاني' : status === 'loading' ? 'جاري التحميل…' : now.sub}</i>
+            )}
           </span>
           {recit && (
             <span className="live-rate pb-rate" role="group" aria-label="سرعة التلاوة">
