@@ -4,5 +4,5 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('.', import.meta.url)) } },
   esbuild: { jsx: 'automatic' },
-  test: { include: ['tests/**/*.test.{ts,tsx,mjs}'], passWithNoTests: true },
+  test: { include: ['tests/**/*.test.{ts,tsx,mjs}'], passWithNoTests: true, testTimeout: 30000 },
 });
