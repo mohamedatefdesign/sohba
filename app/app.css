@@ -168,6 +168,8 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 
 /* times desktop: let the week table own the height and keep each time on one line */
 .desk-times-grid { align-items: stretch; }
+/* fill a tall screen, never shrink below the content: a short one scrolls the page */
+.desk-times-grid { flex: 1 0 auto; min-height: auto; grid-template-rows: auto; }
 .desk-now-card { align-self: start; }
 .desk-week { align-self: stretch; display: flex; flex-direction: column; }
 .desk-week-table { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
