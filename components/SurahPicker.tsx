@@ -60,7 +60,7 @@ export default function SurahPicker({
       </button>
 
       <Menu open={open} anchor={trigger} onClose={() => setOpen(false)} className="surah-menu" width={320}>
-        <div role="listbox" aria-label="السورة" className="surah-body">
+        <div className="surah-body">
           <div className="surah-search">
             <input
               ref={input}
@@ -75,7 +75,7 @@ export default function SurahPicker({
             />
             <span className="surah-count"><Count n={list.length} forms={FORMS.surah} /></span>
           </div>
-          <div className="surah-list">
+          <div className="surah-list" role="listbox" aria-label="السورة">
             {list.map((s) => (
               <button
                 key={s.n}

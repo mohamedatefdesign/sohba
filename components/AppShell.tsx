@@ -6,7 +6,7 @@ import { APP } from '@/lib/config';
 import { clock, nextPrayer } from '@/lib/prayer';
 import { NowProvider, useNow } from '@/lib/useNow';
 import {
-  IconAdhkar, IconClock, IconFriday, IconHome, IconMoon, IconMore, IconPlay, IconQuran, IconRadio, IconRamadan, IconSources, IconWird, IconWirdTab,
+  IconAdhkar, IconClock, IconFriday, IconHadith, IconSabha, IconHome, IconMoon, IconMore, IconPlay, IconQuran, IconRadio, IconRamadan, IconSources, IconWird, IconWirdTab,
 } from './icons';
 import { loadPlace, usePlace } from '@/lib/place';
 import { loadPrefs, useFontId, useMethodId } from '@/lib/prefs';
@@ -18,11 +18,11 @@ const NAV = [
   { href: '/', label: 'الرئيسية', Icon: IconHome },
   { href: '/wird', label: 'الورد', Icon: IconWird },
   { href: '/adhkar', label: 'الأذكار', Icon: IconAdhkar },
-  { href: '/sabha', label: 'السبحة', Icon: IconWird },
+  { href: '/sabha', label: 'السبحة', Icon: IconSabha },
   { href: '/quran', label: 'المصحف', Icon: IconQuran },
   { href: '/listen', label: 'استماع', Icon: IconPlay },
   { href: '/times', label: 'المواقيت', Icon: IconClock },
-  { href: '/hadith', label: 'الحديث', Icon: IconFriday },
+  { href: '/hadith', label: 'الحديث', Icon: IconHadith },
   { href: '/friday', label: 'الجمعة', Icon: IconFriday },
   { href: '/ramadan', label: 'رمضان', Icon: IconRamadan },
   { href: '/radio', label: 'البث الحي', Icon: IconRadio },
@@ -77,7 +77,8 @@ export default function AppShell({
     document.body.dataset.route = (pathname ?? '/').replace(/\/+$/, '') || '/';
     return () => { delete document.body.dataset.route; };
   }, [pathname]);
-  const placeKey = `${place.id}:${place.lat},${place.lon}:${methodId}:${fontId}`;
+  // settings changes the very values this key is made of: remounting it would drop focus and scroll
+  const placeKey = active === '/settings' ? '' : `${place.id}:${place.lat},${place.lon}:${methodId}:${fontId}`;
   return (
     <NowProvider>
         <ThemeApplier />
@@ -98,9 +99,12 @@ export default function AppShell({
               </div>
             </div>
 
+            {/* asked once: above the nav so it is seen without scrolling */}
+            <div className="desk-place"><PlaceBar /></div>
+
             <nav className="desk-nav">
               {NAV.map(({ href, label, Icon }) => (
-                <Link key={href} href={href} className={`desk-nav-item${active === href ? ' is-active' : ''}`}>
+                <Link key={href} href={href} className={`desk-nav-item${active === href ? ' is-active' : ''}`} aria-current={active === href ? 'page' : undefined}>
                   <span className="desk-nav-ico"><Icon /></span>
                   <span className="desk-nav-label">{label}</span>
                 </Link>
@@ -112,8 +116,6 @@ export default function AppShell({
               <span className="desk-ayah-src">الكهف · <bdi className="mock-num">24</bdi></span>
             </div>
 
-            <div className="desk-place"><PlaceBar /></div>
-
             <div className="desk-side-foot"><SidebarFoot /></div>
           </aside>
 
@@ -124,12 +126,16 @@ export default function AppShell({
           <div className="mock-screen" dir="rtl" lang="ar">
             <div key={`${pathname}-${placeKey}`} className="mock-body route-in">{mobile}</div>
             <nav className="mock-tabs">
-              {TABS.map(({ href, label, Icon }) => (
-                <Link key={href} href={href} className={`mock-tab${active === href ? ' is-active' : ''}`}>
-                  <span className="mock-tab-icon"><Icon /></span>
-                  <span className="mock-tab-label">{label}</span>
-                </Link>
-              ))}
+              {TABS.map(({ href, label, Icon }) => {
+                // screens without a tab of their own are reached through «المزيد»
+                const on = active === href || (href === '/more' && !TABS.some((t) => t.href === active));
+                return (
+                  <Link key={href} href={href} className={`mock-tab${on ? ' is-active' : ''}`} aria-current={active === href ? 'page' : undefined}>
+                    <span className="mock-tab-icon"><Icon /></span>
+                    <span className="mock-tab-label">{label}</span>
+                  </Link>
+                );
+              })}
             </nav>
           </div>
         </div>

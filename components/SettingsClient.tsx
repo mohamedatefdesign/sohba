@@ -7,7 +7,7 @@ import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS, useFontId, s
 import { ADHAN_LIMIT, ADHAN_VOICES, primeChime, getAdhanPrefs, setAdhanPrefs, type AdhanPrefs } from '@/lib/adhan';
 import { RECITERS, useLive } from './live';
 import AppShell from './AppShell';
-import { IconMore } from './icons';
+import { IconHome } from './icons';
 
 function Avatar({ size }: { size: number }) {
   const name = useName();
@@ -111,6 +111,7 @@ function AdhanField() {
           type="button"
           className={`set-toggle${prefs.on ? ' is-on' : ''}`}
           aria-pressed={prefs.on}
+          aria-label={`تنبيه الأذان: ${prefs.on ? 'مُشغَّل' : 'مُوقَف'}`}
           onClick={toggle}
         >
           <span className="set-toggle-dot" aria-hidden="true" />
@@ -156,7 +157,7 @@ function SizeField() {
   return (
     <div className="set-field">
       <span className="set-label"><b>حجم الخط</b><i>يكبّر واجهة التطبيق كلها — سطور المصحف تفضل بحجمها</i></span>
-      <div className="set-sizes">
+      <div className="set-sizes" role="group" aria-label="حجم الخط">
         {TYPE_OPTIONS.map((o) => (
           <button
             key={o.id}
@@ -262,7 +263,6 @@ export default function SettingsClient() {
               <h2>الخط</h2>
               <FontField />
               <SizeField />
-      <SizeField />
             </section>
             <section className="set-card">
               <h2>المظهر</h2>
@@ -284,7 +284,7 @@ export default function SettingsClient() {
               <h1 className="mob-title">الإعدادات</h1>
               <p className="mock-hijri">{APP.name} · {APP.tagline}</p>
             </div>
-            <Link className="mock-icon-btn" href="/" aria-label="الرئيسية"><IconMore /></Link>
+            <Link className="mock-icon-btn" href="/" aria-label="الرئيسية"><IconHome /></Link>
           </header>
           <div className="set-mob">
             <Fields />
