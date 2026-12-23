@@ -7,6 +7,7 @@ import AppShell from './AppShell';
 import { IconPlay, IconPause } from './icons';
 import { useLive } from './live';
 import ReciterPicker from './ReciterPicker';
+import { pressKey } from './pressKey';
 import pageIndex from '@/data/mushaf-pages.json';
 import { ayahsOfPage } from '@/lib/playerState';
 import MushafPageView, { pageOfAyah, pageOfSurah, lastAyahOfPage, firstAyahOfPage, TOTAL_PAGES } from './MushafPage';
@@ -179,7 +180,7 @@ function Reader({
             const here = pos && pos.surah === surah.n && pos.ayah === n;
             const sounding = surahOn && recit.ayah === n;
             return (
-              <span key={n} className={`desk-ayah${here ? ' is-here' : ''}${soundingAyah === n ? ' is-sounding' : ''}`} onClick={() => start(n)} role="button" tabIndex={0}>
+              <span key={n} className={`desk-ayah${here ? ' is-here' : ''}${soundingAyah === n ? ' is-sounding' : ''}`} onClick={() => start(n)} role="button" tabIndex={0} onKeyDown={pressKey}>
                 {text} <span className="desk-ayah-num">
                   <span className="ayah-num-digit">{arabicDigits(n)}</span>
                   {soundingAyah === n ? (

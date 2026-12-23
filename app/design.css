@@ -584,6 +584,7 @@ body { background: var(--ds-page); }
 .desk-part-line b { font-weight: 600; color: rgba(244, 241, 232, 0.86); }
 .desk-part-actions { display: flex; gap: 10px; margin-top: auto; padding-top: 4px; }
 .desk-part-btn {
+  border: 0; cursor: pointer; font-family: inherit;
   display: grid; place-items: center; height: 36px; padding: 0 18px; border-radius: 999px; font-size: calc(12.5px * var(--type-scale)); font-weight: 600;
   color: var(--ink-inverse); background: linear-gradient(180deg, #e6c583, #c9a45b); box-shadow: 0 14px 26px -16px rgba(201, 164, 91, 0.7);
 }
@@ -690,6 +691,7 @@ body { background: var(--ds-page); }
 .desk-week-legend { font-size: calc(10.5px * var(--type-scale)); color: var(--ink-2); }
 .desk-week-table { margin-top: 12px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .desk-wrow:not(.is-head) { flex: 1 1 0; max-height: 74px; }
+.radio-row.is-next { border-color: var(--accent); }
 .desk-week-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: auto; padding-top: 14px; }
 .desk-week-stats span { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); font-size: calc(10px * var(--type-scale)); color: var(--ink-2); }
 .desk-week-stats b { font-size: calc(13px * var(--type-scale)); font-weight: 600; color: rgba(244, 241, 232, 0.78); }
@@ -774,8 +776,6 @@ body { background: var(--ds-page); }
 .desk-tl-badge.is-due { color: var(--ink-inverse); background: linear-gradient(180deg, #e6c583, #c9a45b); }
 .desk-tl-badge.is-soft { color: var(--accent); background: rgba(216, 178, 106, 0.12); box-shadow: inset 0 0 0 1px rgba(216, 178, 106, 0.18); }
 .desk-day-foot { padding: 11px 2px 13px; border-top: 1px solid rgba(255, 255, 255, 0.06); font-size: calc(10.5px * var(--type-scale)); line-height: 1.7; color: var(--ink-2); }
-.desk-friday-side { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
-.desk-friday-side > .desk-card:last-child { flex: 1; }
 .desk-due-list { display: flex; flex-direction: column; }
 .desk-due-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: calc(12px * var(--type-scale)); color: var(--ink-2); }
 .desk-due-row:first-child { border-top: none; }
