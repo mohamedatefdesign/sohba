@@ -109,9 +109,8 @@ function Body() {
           </div>
           {searchFailed || searchSlow ? <LoadFail onRetry={() => void search(q)} note="البحث ما كملش" /> : null}
           {q.trim() && needleOf(q).length < 3 ? <p className="had-note" role="status">اكتب ثلاثة أحرف على الأقل.</p> : null}
-          {hits && !searched.length ? (
-            <p className="had-note" role="status">افتح مجموعة أولًا ليُبحث فيها.</p>
-          ) : hits ? (
+          {hits && !searched.length ? <p className="had-note" role="status">افتح مجموعة أولًا ليُبحث فيها.</p> : null}
+          {hits && searched.length ? (
             <>
               {hits.length >= 60 ? <p className="had-note" role="status">تظهر أول ٦٠ نتيجة فقط، ولم يكتمل البحث. ضيّق كلمة البحث.</p> : null}
               <p className="had-note">

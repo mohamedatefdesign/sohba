@@ -27,7 +27,7 @@
   border: 1px solid rgba(255, 255, 255, 0.05); }
 .mob-row.is-next { background: linear-gradient(160deg, rgba(216, 178, 106, 0.16), rgba(216, 178, 106, 0.05));
   border-color: rgba(216, 178, 106, 0.22); }
-.mob-row.is-past { opacity: 0.55; }
+.mob-row.is-past { opacity: 0.8; }
 .mob-row-name { font-size: calc(14.5px * var(--type-scale)); font-weight: 600; color: var(--ink); }
 .mob-row-note { margin-top: 2px; font-size: calc(10.5px * var(--type-scale)); color: var(--ink-2); }
 .mob-row { font-family: inherit; color: inherit; text-align: start; cursor: pointer; }

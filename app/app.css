@@ -1224,6 +1224,7 @@ a:active,
 .set-select { min-height: 44px; }
 .set-toggle { min-height: 44px; }
 .set-input { min-height: 44px; }
+.set-input::placeholder { color: var(--th-ink-2); opacity: 1; }
 .adhan-btn { min-height: 44px; }
 .sabha-target { min-height: 44px; }
 .sabha-reset { min-height: 44px; }
@@ -1243,7 +1244,7 @@ a:active,
 .pg-nav { position: relative; width: 44px; min-width: 44px; height: 44px; }
 .pg-nav.pg-play { width: auto; }
 .pg-nav::after { content: ''; position: absolute; inset: -2px; border-radius: 12px; }
-.pg-play { width: auto; height: 40px; }
+.pg-play { width: auto; height: 44px; }
 .radio-row-play { position: relative; width: 40px; height: 40px; }
 .radio-row-play::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; }
 .live-chip, .adhan-chip { position: relative; }
@@ -1270,11 +1271,11 @@ a:active,
 
 /* 4 · opacity is a second multiplier on top of the text colour, so a dimmed
    state can fall back under 4.5:1 even though its colour token passes. */
-.mock-mer { opacity: 0.85; }
+.mock-mer { opacity: 0.95; }
 .surah-row-n { opacity: 0.78; }
 .surah-row-v { opacity: 0.78; }
 .adhkar-item.is-done { opacity: 0.7; }
-.mob-row.is-past { opacity: 0.7; }
+.mob-row.is-past { opacity: 0.85; }
 .pg-nav:disabled { opacity: 0.45; }
 
 /* visually hidden, still read by a screen reader */

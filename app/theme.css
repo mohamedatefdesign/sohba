@@ -12,7 +12,7 @@
   --bg-day: url('./bg/day-720.webp');
   --th-page: #0b0e08;
   --th-ink: #f4f1e8;
-  --th-ink-2: rgba(244, 241, 232, 0.78);
+  --th-ink-2: rgba(244, 241, 232, 0.82);
   --th-accent: #e8c98c;
   --th-card-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
   --th-card-border: rgba(255, 255, 255, 0.06);
@@ -22,7 +22,7 @@
   /* text colour tokens: each is the exact literal it replaced in the other
      sheets. no skin overrides them; the day skin still flips ink below */
   --ink: #f4f1e8;
-  --ink-2: rgba(244, 241, 232, 0.78);
+  --ink-2: rgba(244, 241, 232, 0.82);
   --focus: #e8c98c;
   --accent: #e8c98c;
   --ink-inverse: #14170e;
