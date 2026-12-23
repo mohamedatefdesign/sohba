@@ -1256,6 +1256,7 @@ a:active,
 @media (max-width: 420px) {
   /* 40px boxes: the ::after below still gives a 44px tap area */
   .pg-bar .pg-nav:not(.pg-play) { width: 40px; min-width: 40px; }
+  .pg-bar .pg-nav:not(.pg-play)::after { inset: -3px; }
   .pg-bar .pg-play { margin-inline: 0; padding-inline: 8px; }
   body[data-route="/quran"] .pg-bar { gap: 5px; padding-inline: 6px; }
   .pg-count { white-space: normal; text-align: center; min-width: 0; }
