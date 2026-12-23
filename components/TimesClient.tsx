@@ -6,7 +6,6 @@ import { placeDate } from '@/lib/time';
 import { useNow } from '@/lib/useNow';
 import AppShell from './AppShell';
 import AdhanCard from './AdhanCard';
-import { IconClock } from './icons';
 import { getPlace, placeLabel, usePlace } from '@/lib/place';
 import { methodLabel } from '@/lib/solar';
 
@@ -25,6 +24,16 @@ function weekRange(a: Date, b: Date, dash: string) {
   const month = (d: Date) => d.toLocaleDateString('ar-EG', { month: 'long' });
   const head = a.getMonth() === b.getMonth() ? `${a.getDate()}` : `${a.getDate()} ${month(a)}`;
   return `${head}${dash}${b.getDate()} ${month(b)}`;
+}
+
+/** how much a prayer moved over the week, with the noun agreeing with the number */
+function minutes(n: number) {
+  const a = Math.abs(n);
+  if (a === 0) return 'زي ما هو';
+  const dir = n > 0 ? 'بيتأخر' : 'بيتقدم';
+  if (a === 1) return `${dir} دقيقة`;
+  if (a === 2) return `${dir} دقيقتين`;
+  return `${dir} ${a} ${a <= 10 ? 'دقايق' : 'دقيقة'}`;
 }
 
 function useWeek(now: Date | null) {
@@ -61,9 +70,6 @@ function TimesDesk() {
             {placeLabel()}
             {day ? ` · ${day.weekday} ${day.hijriDay} ${day.hijriMonth} ${day.hijriYear} · تقديري` : ''}
           </p>
-        </div>
-        <div className="desk-b-head-actions">
-          <div className="desk-seg"><span className="desk-seg-opt is-on">الأسبوع</span></div>
         </div>
       </header>
 
@@ -124,8 +130,8 @@ function TimesDesk() {
           </div>
           <div className="desk-week-stats">
             <span><b>{Math.floor(daylight / 60)} س {daylight % 60} د</b>طول النهار</span>
-            <span><b>{drift(week[0]?.day.fajr, week[6]?.day.fajr) >= 0 ? '+' : ''}{drift(week[0]?.day.fajr, week[6]?.day.fajr)} دقايق</b>الفجر بيتغيّر</span>
-            <span><b>{drift(week[0]?.day.isha, week[6]?.day.isha) >= 0 ? '+' : ''}{drift(week[0]?.day.isha, week[6]?.day.isha)} دقايق</b>العشاء بيتغيّر</span>
+            <span><b>{minutes(drift(week[0]?.day.fajr, week[6]?.day.fajr))}</b>الفجر</span>
+            <span><b>{minutes(drift(week[0]?.day.isha, week[6]?.day.isha))}</b>العشاء</span>
           </div>
           <p className="desk-week-foot">الشروق مش صلاة — بيحدد آخر وقت الفجر.</p>
         </section>
@@ -156,12 +162,11 @@ function TimesMob() {
           <h1 className="mob-title">المواقيت</h1>
           <p className="mob-sub">{day ? `${day.weekday} ${day.hijriDay} ${day.hijriMonth} ${day.hijriYear} · تقديري · ${placeLabel()}` : placeLabel()}</p>
         </div>
-        <span className="mock-icon-btn" aria-hidden="true"><IconClock /></span>
       </header>
 
       <div className="mob-seg">
-        <button type="button" className={`mob-seg-opt${tab === 'today' ? ' is-on' : ''}`} onClick={() => setTab('today')}>النهاردة</button>
-        <button type="button" className={`mob-seg-opt${tab === 'week' ? ' is-on' : ''}`} onClick={() => setTab('week')}>الأسبوع</button>
+        <button type="button" className={`mob-seg-opt${tab === 'today' ? ' is-on' : ''}`} aria-pressed={tab === 'today'} onClick={() => setTab('today')}>النهاردة</button>
+        <button type="button" className={`mob-seg-opt${tab === 'week' ? ' is-on' : ''}`} aria-pressed={tab === 'week'} onClick={() => setTab('week')}>الأسبوع</button>
       </div>
 
       {tab === 'today' ? (

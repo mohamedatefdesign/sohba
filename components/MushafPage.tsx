@@ -5,6 +5,7 @@ import { addFont, fetchPage, keepSuccess, type Line, type PageData } from '@/lib
 import pageIndex from '@/data/mushaf-pages.json';
 import { useLive } from './live';
 import { IconPause, IconPlay } from './icons';
+import { pressKey } from './pressKey';
 
 // the real Madani mushaf: 604 pages, 15 lines each. the page layout and the
 // per-page glyph fonts come from the King Fahd Complex edition that quran.com
@@ -195,7 +196,7 @@ function Sheet({
   const innerH = sheetH - 2 * band - box.foot - VPAD;
   const byW = innerW / em;
   const byH = innerH / (LINES * PITCH);
-  const fs = byW && byH ? Math.max(8, Math.min(byW, byH)) : 0;
+  const fs = byW && byH ? Math.max(7, Math.min(byW, byH)) : 0;
   // the leading takes the height the frame has: the glyphs are set by the width,
   // and the space between the lines closes what is left, up to the cap. every
   // page gets the same leading for the same frame, so turning a page is not a
@@ -284,6 +285,7 @@ function Sheet({
                       onClick={() => onAyah(r.surah, r.ayah)}
                       role="button"
                       tabIndex={0}
+                      onKeyDown={pressKey}
                     >
                       {r.parts.map((p, j) =>
                         p.mark ? (

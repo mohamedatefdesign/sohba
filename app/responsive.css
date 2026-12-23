@@ -27,7 +27,7 @@
   border: 1px solid rgba(255, 255, 255, 0.05); }
 .mob-row.is-next { background: linear-gradient(160deg, rgba(216, 178, 106, 0.16), rgba(216, 178, 106, 0.05));
   border-color: rgba(216, 178, 106, 0.22); }
-.mob-row.is-past { opacity: 0.55; }
+.mob-row.is-past { opacity: 0.8; }
 .mob-row-name { font-size: calc(14.5px * var(--type-scale)); font-weight: 600; color: var(--ink); }
 .mob-row-note { margin-top: 2px; font-size: calc(10.5px * var(--type-scale)); color: var(--ink-2); }
 .mob-row { font-family: inherit; color: inherit; text-align: start; cursor: pointer; }
@@ -94,7 +94,8 @@
 .mob-check { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 10px;
   padding: 11px 13px; border-radius: 14px; background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.05); font-size: calc(13px * var(--type-scale)); color: rgba(244, 241, 232, 0.85); }
-.mob-check-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.4px solid rgba(244, 241, 232, 0.28); }
+.mob-check-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.4px solid rgba(244, 241, 232, 0.55); }
+body[data-theme="day"] .mob-check:not(.is-done) .mob-check-dot { border-color: rgba(31, 36, 25, 0.55); }
 .mob-check.is-done .mob-check-dot { border-color: rgba(216, 178, 106, 0.9); background: rgba(216, 178, 106, 0.9);
   box-shadow: 0 0 0 3px rgba(216, 178, 106, 0.12); }
 .mob-check.is-done { color: var(--ink-2); }
@@ -127,6 +128,7 @@ a.mock-tab { text-decoration: none; }
   background: rgba(216, 178, 106, 0.14); border: 1px solid rgba(216, 178, 106, 0.2); color: var(--accent); }
 .mob-item-ico svg { width: 19px; height: 19px; }
 .mob-item-text b { display: block; font-size: calc(13.5px * var(--type-scale)); font-weight: 600; }
+.mob-item-text b .src-kind { display: inline; margin: 0; margin-inline-start: 6px; }
 .mob-item-text i { display: block; margin-top: 3px; font-size: calc(10.5px * var(--type-scale)); font-style: normal;
   color: var(--ink-2); line-height: 1.6; }
 .mob-item-chev { display: grid; place-items: center; color: var(--ink-2); }

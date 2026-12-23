@@ -72,7 +72,7 @@ a { color: inherit; }
 @media (hover: hover) { .desk-nav-item.is-active:hover { background: linear-gradient(90deg, rgba(216, 178, 106, 0.16), rgba(216, 178, 106, 0.04)); } }
 .desk-wird-btn { color: var(--ink-inverse); }
 .mock-wird { color: inherit; }
-.mock-more { color: var(--ink-2); font-size: calc(11px * var(--type-scale)); }
+.mock-more { color: var(--ink-2); font-size: calc(11px * var(--type-scale)); padding: 3px 10px; border-radius: 999px; }
 
 /* ---------- desktop shell ---------- */
 @media (min-width: 1025px) {
@@ -238,7 +238,8 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
   .app-mobile .adhkar-row-n { font-size: calc(13px * var(--type-scale)); color: var(--accent); }
   .app-mobile .had-range { display: block; font-style: normal; font-size: calc(12px * var(--type-scale)); color: var(--ink-2); margin-top: 2px; }
   .app-mobile .adhkar-list { max-height: none; overflow: visible; }
-  .app-mobile .adhkar-text { display: block; -webkit-line-clamp: unset; overflow: visible; }
+  /* shown in full here, so a tap on the words marks the dhikr like the rest of the card */
+  .app-mobile .adhkar-text { display: block; -webkit-line-clamp: unset; overflow: visible; pointer-events: none; }
   .app-mobile .adhkar-item { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .app-mobile .adhkar-count { margin-top: 2px; }
 }
@@ -317,11 +318,13 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
     inset-inline: 8px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom));
     padding: 6px 8px; gap: 8px;
   }
-  .pb-play { width: 36px; height: 36px; }
+  .pb-play { width: 36px; height: 36px; position: relative; }
+  .pb-play::after { content: ''; position: absolute; inset: -4px; }
   .pb-text b { font-size: calc(12.5px * var(--type-scale)); }
   .pb-text i { font-size: calc(10.5px * var(--type-scale)); }
   .pb-btn { width: 32px; height: 32px; }
-  .pb-rate button { width: 22px; height: 22px; }
+  .pb-rate button { width: 28px; height: 28px; position: relative; }
+  .pb-rate button::after { content: ''; position: absolute; inset: -8px 0; }
 }
 /* the page keeps room at the foot for the bar, so nothing sits under it */
 @media (max-width: 1024px) {
@@ -368,6 +371,8 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 }
 .place-btn.is-main { color: var(--ink-inverse); background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: transparent; font-weight: 600; }
 .place-btn:disabled { opacity: 0.6; cursor: default; }
+body[data-theme="day"] .place-btn:not(.is-main) { border-color: rgba(58, 70, 44, 0.3); }
+body[data-theme="day"] .place-select { background: rgba(255, 255, 255, 0.85); color: #1f2419; }
 .place-select {
   padding: 7px 10px; border-radius: 11px; font-family: inherit; font-size: calc(12px * var(--type-scale)); color: var(--ink);
   background: rgba(20, 23, 14, 0.9); border: 1px solid rgba(255, 255, 255, 0.14);
@@ -412,8 +417,11 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 .sabha-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sabha-bead { fill: rgba(244, 241, 232, 0.14); transition: fill 140ms ease; }
 .sabha-bead.is-on { fill: #e8c98c; }
+body[data-theme="day"] .sabha-bead { fill: rgba(31, 36, 25, 0.18); }
+body[data-theme="day"] .sabha-bead.is-on { fill: #6f5410; }
 .sabha-count { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .sabha-count .mock-num { font-size: calc(64px * var(--type-scale)); line-height: 1; font-weight: 600; color: #f6e6c4; font-variant-numeric: tabular-nums; }
+body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 .sabha-of { font-size: calc(12px * var(--type-scale)); color: var(--ink-2); }
 .sabha-done {
   position: absolute; bottom: 22%; display: flex; align-items: center; gap: 6px;
@@ -504,6 +512,9 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 
 /* the city and the prayer times live at the foot of the sidebar on a computer */
 .desk-place { display: none; }
+.app-mobile .mock-screen { box-sizing: border-box; padding-top: env(safe-area-inset-top); }
+.app-top-place:not(:empty) { padding-top: env(safe-area-inset-top); }
+.app-top-place:not(:empty) ~ .app-mobile .mock-screen { padding-top: 0; }
 @media (min-width: 1025px) {
   .desk-place { display: block; margin-top: 10px; }
   .desk-place .place-bar, .desk-place .place-mini {
@@ -545,7 +556,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 .reciter-trigger::after { content: ''; position: absolute; inset: -4px -2px; border-radius: 12px; }
 @media (hover: hover) { .reciter-trigger:hover .reciter-value { color: #f8e9c4; } }
 @media (hover: hover) { .reciter-trigger:hover .reciter-caret { border-top-color: rgba(244, 241, 232, 0.9); } }
-.reciter-trigger:focus-visible { outline: 2px solid #e8c98c; outline-offset: 2px; }
+.reciter-trigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .reciter-key { font-size: calc(11px * var(--type-scale)); color: var(--ink-2); }
 .reciter-value { font-size: calc(12.5px * var(--type-scale)); font-weight: 600; color: #f0dcb4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
 .reciter-caret { width: 0; height: 0; border-inline: 4px solid transparent; border-top: 5px solid rgba(244, 241, 232, 0.6); }
@@ -563,7 +574,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 }
 .reciter-row + .reciter-row { margin-top: 2px; }
 @media (hover: hover) { .reciter-row:hover { background: rgba(255, 255, 255, 0.06); } }
-.reciter-row:focus-visible { outline: 2px solid #e8c98c; outline-offset: -2px; }
+.reciter-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .reciter-row.is-on { color: var(--ink-inverse); background: linear-gradient(180deg, #efd9a6, #d8b26a); font-weight: 600; }
 .reciter-tick { width: 8px; height: 8px; border-radius: 50%; background: #14170e; }
 
@@ -577,7 +588,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
   background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
 }
 @media (hover: hover) { .reciter-chip:hover { background: rgba(255, 255, 255, 0.09); } }
-.reciter-chip:focus-visible { outline: 2px solid #e8c98c; outline-offset: 2px; }
+.reciter-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .reciter-chip.is-on { color: var(--ink-inverse); background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: transparent; font-weight: 600; }
 
 /* on a phone both shapes come up from the bottom, where a thumb reaches */
@@ -732,8 +743,15 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 
 /* ---------- uipolish pass: hit areas, focus, scroll containment, wrapping ---------- */
 /* every interactive element keeps a visible ring on a keyboard, on any surface */
+/* one hover and one pressed answer for the controls that had none */
+@media (hover: hover) {
+  :where(.set-font, .set-size, .set-toggle, .place-btn, .mob-item, .adhan-chip, .live-chip, .adhkar-back, .adhkar-play, .sabha-target, .sabha-reset, .desk-plan-opt, .pg-nav:not(:disabled), .mob-seg-opt):hover { filter: brightness(1.1); }
+  body[data-theme="day"] :where(.set-font, .set-size, .set-toggle, .place-btn, .mob-item, .adhan-chip, .live-chip, .adhkar-back, .adhkar-play, .sabha-target, .sabha-reset, .desk-plan-opt, .pg-nav:not(:disabled), .mob-seg-opt):hover { filter: brightness(0.96); }
+}
+:where(.set-font, .set-size, .set-toggle, .place-btn, .mob-item, .adhan-chip, .live-chip, .adhkar-back, .adhkar-play, .sabha-target, .sabha-reset, .desk-plan-opt, .pg-nav:not(:disabled), .mob-seg-opt):active { filter: brightness(0.92); }
+
 :where(a, button, [role="button"], summary, [tabindex]):focus-visible {
-  outline: 2px solid #e8c98c;
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -820,6 +838,10 @@ p { text-wrap: pretty; }
 .pg-next { font-size: calc(11.5px * var(--type-scale)); color: var(--ink-2); }
 .pg-count { white-space: nowrap; }
 .pg-count .mock-num { color: var(--accent); }
+@media (max-width: 1024px) {
+  body[data-theme="day"] .pg-bar { background: rgba(251, 253, 249, 0.96); border-color: rgba(58, 70, 44, 0.18); }
+}
+body[data-theme="day"] .pg-count .mock-num { color: var(--th-accent); }
 .pg-credit { margin: 0; padding: 4px 0 0; text-align: center; font-size: calc(10.5px * var(--type-scale)); color: var(--ink-2); }
 /* the phone is a mushaf too: the page takes the width of the screen */
 @media (max-width: 1024px) {
@@ -854,7 +876,7 @@ p { text-wrap: pretty; }
 .adhkar-row-n { font-size: calc(13.5px * var(--type-scale)); font-weight: 500; color: #ecd39c; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .surah-row-v { white-space: nowrap; }
 .adhkar-back {
-  align-self: flex-start; padding: 6px 12px; border-radius: 10px; cursor: pointer; font-family: inherit;
+  align-self: flex-start; min-height: 44px; padding: 6px 12px; border-radius: 10px; cursor: pointer; font-family: inherit;
   background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07); color: var(--ink); font-size: calc(12px * var(--type-scale));
 }
 .adhkar-items { display: flex; flex-direction: column; gap: 10px; }
@@ -877,7 +899,7 @@ p { text-wrap: pretty; }
 .desk-reader-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .surah-pick { position: relative; display: inline-flex; min-width: 0; }
 .surah-trigger {
-  display: inline-flex; align-items: center; gap: 7px; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; margin: 0; border-radius: 12px;
   background: none; border: 0; cursor: pointer; font-family: inherit; color: inherit; text-align: start;
 }
 .surah-trigger h2 { margin: 0; font-size: calc(19px * var(--type-scale)); font-weight: 600; color: #f6efe0; }
@@ -887,7 +909,7 @@ p { text-wrap: pretty; }
 }
 .surah-pick.is-open .surah-caret { transform: rotate(180deg); }
 @media (hover: hover) { .surah-trigger:hover h2 { color: #f8e9c4; } }
-.surah-trigger:focus-visible { outline: 2px solid #e8c98c; outline-offset: 3px; border-radius: 6px; }
+.surah-trigger:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .surah-menu { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .surah-search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
 .surah-search input {
@@ -946,6 +968,8 @@ p { text-wrap: pretty; }
   color: var(--ink-inverse); background: linear-gradient(180deg, #efd9a6, #d8b26a);
   border: 1px solid rgba(216, 178, 106, 0.35);
 }
+.adhkar-play { position: relative; }
+.adhkar-play::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; }
 .adhkar-play svg { width: 12px; height: 12px; }
 .adhkar-play.is-on { background: rgba(255, 255, 255, 0.1); color: var(--ink); border-color: rgba(255, 255, 255, 0.18); }
 /* hadith: a search field over the text of the two Sahihs */
@@ -954,6 +978,9 @@ p { text-wrap: pretty; }
   flex: 1; min-width: 0; padding: 10px 14px; border-radius: 12px; font-family: inherit; font-size: calc(13px * var(--type-scale));
   color: var(--ink); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
 }
+.had-search input::placeholder { color: var(--ink-2); opacity: 1; }
+body[data-theme="day"] .had-search input { background: rgba(255, 255, 255, 0.85); border-color: rgba(58, 70, 44, 0.24); color: #1f2419; }
+body[data-theme="day"] .had-search input::placeholder { color: var(--th-ink-2); }
 .had-search button {
   flex: none; padding: 0 18px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: calc(13px * var(--type-scale));
   color: var(--ink-inverse); background: linear-gradient(180deg, #efd9a6, #d8b26a); border: 1px solid rgba(216, 178, 106, 0.35);
@@ -987,6 +1014,12 @@ p { text-wrap: pretty; }
 
 /* ---------- settings ---------- */
 .set-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-content: start; }
+@media (min-width: 1025px) {
+  .set-grid { display: block; columns: 2; column-gap: 14px; }
+  .set-grid > * { break-inside: avoid; margin-bottom: 14px; }
+}
+.set-adhan-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.set-hint { font-size: calc(12.5px * var(--type-scale)); line-height: 1.7; color: var(--th-ink-2); }
 .set-card {
   display: flex; flex-direction: column; gap: 14px; padding: 17px 18px; border-radius: 22px;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
@@ -1004,7 +1037,7 @@ p { text-wrap: pretty; }
   background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.09);
 }
 .set-select option { background: #171b14; color: var(--ink); }
-.set-input:focus, .set-select:focus { outline: 2px solid rgba(216, 178, 106, 0.55); outline-offset: 1px; }
+.set-input:focus, .set-select:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
 .set-name-row { display: flex; align-items: center; gap: 10px; }
 .set-avatar { flex: none; display: grid; place-items: center; border-radius: 50%; font-weight: 700; background: linear-gradient(180deg, #efd9a6, #d8b26a); color: #1b1608; }
 .set-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -1200,6 +1233,8 @@ a:active,
 .place-select { min-height: 44px; padding-block: 11px; }
 .set-select { min-height: 44px; }
 .set-toggle { min-height: 44px; }
+.set-input { min-height: 44px; }
+.set-input::placeholder { color: var(--th-ink-2); opacity: 1; }
 .adhan-btn { min-height: 44px; }
 .sabha-target { min-height: 44px; }
 .sabha-reset { min-height: 44px; }
@@ -1216,15 +1251,24 @@ a:active,
 
 /* controls that stay visually compact: the box is drawn small, the tap area
    is 44 tall and keeps a clear gap from its neighbours */
-.pg-nav { position: relative; width: 40px; height: 40px; }
+.pg-nav { position: relative; width: 44px; min-width: 44px; height: 44px; }
+.pg-nav.pg-play { width: auto; flex: none; }
+@media (max-width: 420px) {
+  /* 40px boxes: the ::after below still gives a 44px tap area */
+  .pg-bar .pg-nav:not(.pg-play) { width: 40px; min-width: 40px; }
+  .pg-bar .pg-nav:not(.pg-play)::after { inset: -3px; }
+  .pg-bar .pg-play { margin-inline: 0; padding-inline: 8px; }
+  body[data-route="/quran"] .pg-bar { gap: 5px; padding-inline: 6px; }
+  .pg-count { white-space: normal; text-align: center; min-width: 0; }
+}
 .pg-nav::after { content: ''; position: absolute; inset: -2px; border-radius: 12px; }
-.pg-play { width: auto; height: 40px; }
+.pg-play { width: auto; height: 44px; }
 .radio-row-play { position: relative; width: 40px; height: 40px; }
 .radio-row-play::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; }
 .live-chip, .adhan-chip { position: relative; }
-.live-chip { min-height: 34px; padding-block: 10px; }
+.live-chip { min-height: 44px; padding-block: 10px; }
 .live-chip::after { content: ''; position: absolute; inset: -5px 0; border-radius: 999px; }
-.adhan-chip { min-height: 36px; padding-block: 10px; }
+.adhan-chip { min-height: 44px; padding-block: 10px; }
 .adhan-chip::after { content: ''; position: absolute; inset: -4px 0; border-radius: 999px; }
 .mock-more { position: relative; }
 .mock-more::after { content: ''; position: absolute; inset: -13px -10px; }
@@ -1245,11 +1289,11 @@ a:active,
 
 /* 4 · opacity is a second multiplier on top of the text colour, so a dimmed
    state can fall back under 4.5:1 even though its colour token passes. */
-.mock-mer { opacity: 0.85; }
+.mock-mer { opacity: 0.95; }
 .surah-row-n { opacity: 0.78; }
 .surah-row-v { opacity: 0.78; }
 .adhkar-item.is-done { opacity: 0.7; }
-.mob-row.is-past { opacity: 0.7; }
+.mob-row.is-past { opacity: 0.85; }
 .pg-nav:disabled { opacity: 0.45; }
 
 /* visually hidden, still read by a screen reader */
@@ -1386,12 +1430,14 @@ body[data-font="amiri"] { --ui-font: 'Amiri'; }
 }
 
 /* ===== ramadan: the day row is a button on both shells, and the card is one card ===== */
+.desk-week:has(button.desk-wrow) { flex: 0 0 auto; }
+.desk-week button.desk-wrow:not(.is-head) { flex: 0 0 auto; height: 32px; }
 button.desk-wrow {
   display: grid; width: 100%; box-sizing: border-box;
   background: none; border: 0; font-family: inherit; color: inherit;
   text-align: start; cursor: pointer;
 }
-button.desk-wrow:focus-visible { outline: 2px solid rgba(216, 178, 106, 0.6); outline-offset: 2px; }
+button.desk-wrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) { button.desk-wrow:hover { background: rgba(255, 255, 255, 0.05); } }
 @media (hover: hover) { body[data-theme="day"] button.desk-wrow:hover { background: rgba(31, 36, 25, 0.06); } }
 @media (min-width: 1025px) {

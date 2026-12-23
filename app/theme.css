@@ -12,7 +12,7 @@
   --bg-day: url('./bg/day-720.webp');
   --th-page: #0b0e08;
   --th-ink: #f4f1e8;
-  --th-ink-2: rgba(244, 241, 232, 0.68);
+  --th-ink-2: rgba(244, 241, 232, 0.82);
   --th-accent: #e8c98c;
   --th-card-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
   --th-card-border: rgba(255, 255, 255, 0.06);
@@ -22,7 +22,8 @@
   /* text colour tokens: each is the exact literal it replaced in the other
      sheets. no skin overrides them; the day skin still flips ink below */
   --ink: #f4f1e8;
-  --ink-2: rgba(244, 241, 232, 0.68);
+  --ink-2: rgba(244, 241, 232, 0.82);
+  --focus: #e8c98c;
   --accent: #e8c98c;
   --ink-inverse: #14170e;
 }
@@ -213,12 +214,8 @@ body[data-theme="day"] .ticker-card .ticker-fade-bottom, body[data-theme="day"] 
 
 /* the ticker's edges fade by masking the viewport instead of painting an opaque
    band over the glass card */
-body[data-theme="night"] .ticker-fade-top,
-body[data-theme="night"] .ticker-fade-bottom,
-body[data-theme="day"] .ticker-fade-top,
-body[data-theme="day"] .ticker-fade-bottom { display: none !important; background: none !important; }
-body[data-theme="night"] .ticker-viewport,
-body[data-theme="day"] .ticker-viewport {
+.ticker-fade-top, .ticker-fade-bottom { display: none; }
+.ticker-viewport {
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
 }
@@ -255,11 +252,16 @@ body[data-theme="day"] .ticker-viewport {
   }
 }
 
+.mock-tabs { background-color: rgba(16, 20, 12, 0.82); }
+body[data-theme="night"] .mock-tabs { background-color: rgba(10, 15, 30, 0.82); }
+body[data-theme="day"] .mock-tabs { background-color: rgba(246, 248, 240, 0.9); }
+
 /* ---------- day: a real light skin, so the three moods read apart at a glance ---------- */
 body[data-theme="day"] {
   --th-page: #eef0e6;
   --th-ink: #1f2419;
-  --th-ink-2: rgba(31, 36, 25, 0.66);
+  --th-ink-2: rgba(31, 36, 25, 0.76);
+  --focus: #6f5410;
   --th-accent: #6f5410;
   --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.46));
   --glass-edge: rgba(58, 70, 44, 0.16);
@@ -281,11 +283,13 @@ body[data-theme="day"] .app-atmo::after { content: none; }
 body[data-theme="day"] .app-atmo .th-moon { display: none; }
 body[data-theme="day"] .app-grain { opacity: 0.07; mix-blend-mode: multiply; }
 /* the ink flips once, at the root, and every surface inherits it */
-body[data-theme="day"] :where(h1, h2, h3, h4, p, span, b, i, em, li, label, button, a, div, small, strong, td, th) { color: #1f2419 !important; }
-body[data-theme="day"] :where(small, i, em) { color: rgba(35, 42, 27, 0.72) !important; }
+body[data-theme="day"] :where(h1, h2, h3, h4, p, span, b, i, em, li, label, button, a, div, small, strong, td, th):not(:where(.mock-tab.is-active, .mock-tab.is-active *)) { color: #1f2419 !important; }
+body[data-theme="day"] .mock-tab.is-active, body[data-theme="day"] .mock-tab.is-active * { color: var(--th-accent); }
+body[data-theme="day"] :where(.surah-caret, .reciter-caret) { border-top-color: #1f2419; }
+body[data-theme="day"] :where(small, i, em) { color: rgba(35, 42, 27, 0.82) !important; }
 body[data-theme="day"] :where(.set-input, .set-select) { background: rgba(255, 255, 255, 0.8); color: #1a1f14; }
 body[data-theme="day"] .set-select option { background: #f4f6ec; color: #1a1f14; }
-body[data-theme="day"] :where(.set-font, .set-toggle, .adhkar-row, .desk-tl-card, .mock-part-row) { background-color: rgba(255, 255, 255, 0.5); }
+body[data-theme="day"] :where(.set-font, .set-toggle, .adhkar-row, .desk-tl-card) { background-color: rgba(255, 255, 255, 0.5); }
 body[data-theme="day"] .set-font.is-on, body[data-theme="day"] .set-toggle.is-on { background-color: rgba(122, 90, 21, 0.12); border-color: rgba(122, 90, 21, 0.3); }
 /* the surfaces that stay dark keep their light ink */
 body[data-theme="day"] :where(.mock-sky, .video-win, .live-overlay-wait) :where(*) { color: var(--ink) !important; }
@@ -325,7 +329,7 @@ body[data-theme="day"] {
 
 /* surfaces that were flat on the inner screens */
 .mock-radio-hero, .radio-row, .radio-hero, .player-bar, .reciter-menu, .surah-menu,
-.set-select, .set-input, .mock-part-row, .desk-b-side, .set-font, .set-toggle {
+.set-select, .set-input, .desk-b-side, .set-font, .set-toggle {
   background-color: transparent;
   background-image: var(--glass-noise), var(--glass-bg);
   background-size: 80px 80px, auto;
@@ -335,6 +339,9 @@ body[data-theme="day"] {
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   box-shadow: var(--glass-hi), var(--glass-drop);
 }
+body .menu-layer { background-color: rgba(20, 24, 15, 0.92); }
+body[data-theme="night"] .menu-layer { background-color: rgba(11, 16, 32, 0.92); }
+
 /* small repeated controls: same light, no blur */
 .lis-cell, .lis-now, .reciter-trigger, .surah-trigger, .mob-back, .mob-item-ico,
 .radio-row-play, .adhan-btn, .live-quran .surah-trigger, .mock-seg, .mob-seg,
@@ -347,17 +354,17 @@ body[data-theme="day"] {
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .mock-radio-hero, .radio-row, .radio-hero, .player-bar, .reciter-menu, .surah-menu,
-  .set-select, .set-input, .mock-part-row, .desk-b-side, .set-font, .set-toggle {
+  .set-select, .set-input, .desk-b-side, .set-font, .set-toggle {
     background-image: none;
     background-color: #1b2018;
   }
   body[data-theme="day"] :where(.mock-radio-hero, .radio-row, .radio-hero, .player-bar,
-  .set-select, .set-input, .mock-part-row, .desk-b-side, .set-font, .set-toggle) {
+  .set-select, .set-input, .desk-b-side, .set-font, .set-toggle) {
     background-color: rgba(255, 255, 255, 0.82);
   }
 }
 /* day skin: the flat fills from the earlier pass go, the tiles stay light */
-body[data-theme="day"] :where(.set-font:not(.is-on), .set-toggle:not(.is-on), .mock-part-row, .set-select, .set-input, .adhkar-row) {
+body[data-theme="day"] :where(.set-font:not(.is-on), .set-toggle:not(.is-on), .set-select, .set-input, .adhkar-row) {
   background-color: transparent;
   background-image: var(--tile-bg);
 }
@@ -375,19 +382,17 @@ body[data-theme="day"] :where(.mock-radio-hero, .radio-hero) {
    ========================================================================== */
 .radio-mob-list { gap: 10px; }
 .radio-mob-list .radio-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
+  display: flex;
   align-items: center;
-  gap: 10px 12px;
+  gap: 12px;
   padding: 14px;
   border-radius: 22px;
 }
-.radio-row-text { grid-column: 1; grid-row: 1 / span 2; gap: 5px; }
+.radio-row-text { gap: 5px; }
 .radio-row-text b { font-size: calc(18.5px * var(--type-scale)); line-height: 1.35; white-space: normal; overflow: visible; text-overflow: clip; }
 .radio-row-text span { font-size: calc(14.5px * var(--type-scale)); line-height: 1.45; }
-.radio-row-tile { grid-column: 2; grid-row: 1; width: 46px; height: 46px; border-radius: 14px; font-size: calc(12.5px * var(--type-scale)); }
-.radio-row-play { grid-column: 2; grid-row: 2; width: 46px; height: 46px; }
+.radio-row-tile { flex: none; width: 46px; height: 46px; border-radius: 14px; font-size: calc(12.5px * var(--type-scale)); }
+.radio-row-play { flex: none; width: 46px; height: 46px; }
 .radio-row-play svg { width: 16px; height: 16px; }
 .radio-chans .radio-row { padding: 14px; }
 .radio-chans .radio-row-tile { width: 46px; height: 46px; font-size: calc(12.5px * var(--type-scale)); }
@@ -404,7 +409,7 @@ body[data-theme="day"] :where(.mock-radio-hero, .radio-hero) {
 .live-chip { font-size: calc(14px * var(--type-scale)); padding: 10px 0; }
 .live-quran-label { font-size: calc(13.5px * var(--type-scale)); }
 .live-quran .surah-trigger h2 { font-size: calc(16px * var(--type-scale)); }
-.reciter-trigger { height: 40px; font-size: calc(14px * var(--type-scale)); }
+.reciter-trigger { height: 44px; font-size: calc(14px * var(--type-scale)); }
 .reciter-key { font-size: calc(13px * var(--type-scale)); }
 .reciter-value { font-size: calc(16px * var(--type-scale)); max-width: 200px; }
 .live-count button { font-size: calc(13px * var(--type-scale)); }
@@ -412,6 +417,7 @@ body[data-theme="day"] :where(.mock-radio-hero, .radio-hero) {
 
 /* the surah grid: two columns, a number you can see and a name you can read */
 .lis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 768px) { .lis-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
 .lis-cell { min-height: 64px; padding: 9px 12px; border-radius: 16px; }
 .lis-cell b { font-size: calc(13.5px * var(--type-scale)); }
 .lis-cell span { font-size: calc(17.5px * var(--type-scale)); line-height: 1.25; white-space: normal; }
@@ -527,7 +533,6 @@ body .pb-play, body .live-play, body .radio-row-play, body .reciter-play, body .
   border-color: var(--accent-btn-line);
   box-shadow: 0 12px 24px -14px var(--accent-btn-line), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
-body[data-theme="day"] .radio-row-play { background: linear-gradient(180deg, color-mix(in srgb, var(--th-accent) 55%, #ffffff), var(--th-accent)); }
 
 /* the bar's spinner: `.live-spin` comes later in the sheet and turned it on for
    good, so the pause glyph and the spinner sat on top of each other. the spinner
@@ -558,6 +563,8 @@ body[data-theme="day"] .radio-row-play { background: linear-gradient(180deg, col
 .live-quran-head .reciter-value, .listen-row .reciter-value { max-width: 100%; }
 /* أضيق من ٣٦٠: صف العنوان يبقى سطرين، وصف المصحف يبقى سطرين كمان */
 @media (max-width: 359px) {
+  /* every line of header given back is page: the juz and count are on the page itself */
+  body[data-route="/quran"] .mock-head .mob-sub { display: none; }
   .mock-head { flex-wrap: wrap; }
   .mock-head-acts { width: 100%; }
   /* صف المصحف في ٣٢٠: الزرار بيفضل أيقونته بس (aria-label موجود)، فالصف
@@ -586,7 +593,7 @@ body[data-theme="night"][data-route="/quran"] { background: #0d0f0c; }
 body[data-route="/quran"] .pg-sheet {
   position: relative; border-radius: 3px; overflow: hidden;
   background: #f8f2df; color: #1b1a15;
-  padding: 13.52%;
+  padding: var(--pg-band);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
 }
 body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; color: #191813; }
@@ -718,6 +725,9 @@ body[data-theme="night"] {
   --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.18), inset 0 0 46px rgba(255, 255, 255, 0.02);
 }
 body[data-theme="night"] .day-sheet { background-image: var(--glass-noise), var(--glass-bg); }
+body .day-sheet-wrap .day-sheet { background-color: rgba(18, 22, 13, 0.95); }
+body[data-theme="night"] .day-sheet-wrap .day-sheet { background-color: rgba(9, 14, 28, 0.95); }
+body[data-theme="day"] .day-sheet-wrap .day-sheet { background-color: rgba(246, 248, 240, 0.97); }
 
 /* ==========================================================================
    8) نهار: الكارت السماوي بيفضل غامق

@@ -99,7 +99,7 @@ function FridayDesk() {
         </section>
         <div className="desk-friday-col">
           <section className="desk-card">
-            <div className="desk-card-head"><h2>عليك النهاردة</h2><span className="mock-more"><bdi className="mock-num">{doneCount}</bdi> من <bdi className="mock-num">3</bdi></span></div>
+            <div className="desk-card-head"><h2>{f?.days === 0 ? 'عليك النهاردة' : 'عليك يوم الجمعة'}</h2><span className="mock-more"><bdi className="mock-num">{doneCount}</bdi> من <bdi className="mock-num">3</bdi></span></div>
             <Checks />
           </section>
         </div>
@@ -139,7 +139,7 @@ function FridayMob() {
         <div className="mock-track" aria-hidden="true"><span style={{ width: `${f ? ((7 - f.days) / 7) * 100 : 0}%` }} /></div>
       </section>
 
-      <div className="mob-sect"><h2>عليك النهاردة</h2><span><bdi className="mock-num">{doneCount}</bdi> من <bdi className="mock-num">3</bdi></span></div>
+      <div className="mob-sect"><h2>{f?.days === 0 ? 'عليك النهاردة' : 'عليك يوم الجمعة'}</h2><span><bdi className="mock-num">{doneCount}</bdi> من <bdi className="mock-num">3</bdi></span></div>
       <Checks />
 
       <div className="mob-sect"><h2>خطة اليوم</h2></div>

@@ -60,6 +60,14 @@ export default function Menu({
     };
   }, [open, anchor, width]);
 
+  const placed = box !== null;
+  useEffect(() => {
+    if (!open || !placed) return;
+    const el = layer.current?.querySelector<HTMLElement>('input, [aria-selected="true"], button');
+    el?.focus({ preventScroll: true });
+    if (el?.getAttribute('aria-selected') === 'true') el.scrollIntoView({ block: 'nearest' });
+  }, [open, placed]);
+
   useEffect(() => {
     if (!open) return;
     const onDown = (e: Event) => {
@@ -69,7 +77,10 @@ export default function Menu({
       onClose();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape' && !(e.key === 'Tab' && layer.current?.contains(e.target as Node))) return;
+      // the layer lives at the end of <body>: leaving it any other way loses the reader's place
+      if (e.key === 'Escape') { onClose(); anchor.current?.focus(); }
+      else if (!layer.current?.querySelector('input')) { e.preventDefault(); onClose(); anchor.current?.focus(); }
     };
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);

@@ -53,6 +53,12 @@ export const IconSparkle = (p: P) => (
 export const IconFriday = (p: P) => (
   <svg viewBox="0 0 24 24" {...s} {...p}><path d="M4 20h16M6 20v-6.4a6 6 0 0 1 12 0V20" /><path d="M12 4v3.2M10.6 5.6h2.8" /></svg>
 );
+export const IconSabha = (p: P) => (
+  <svg viewBox="0 0 24 24" {...s} {...p}><circle cx="12" cy="9.5" r="6" strokeDasharray="0.1 3.6" strokeWidth={2.8} /><path d="M12 15.5v3M10.4 20.5 12 18.5l1.6 2" /></svg>
+);
+export const IconHadith = (p: P) => (
+  <svg viewBox="0 0 24 24" {...s} {...p}><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H7.5A2.5 2.5 0 0 1 5 17z" /><path d="M9 9h6M9 12.5h4" /></svg>
+);
 export const IconRamadan = (p: P) => (
   <svg viewBox="0 0 24 24" {...s} {...p}><path d="M15.6 4.6a7.6 7.6 0 1 0 4.2 12.9 8.4 8.4 0 0 1-4.2-12.9z" /><path d="M18.6 5.2l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" stroke="none" /></svg>
 );

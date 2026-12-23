@@ -84,7 +84,7 @@ function Body() {
     <div className="adhkar-wrap">
       {cat ? <Section cat={cat} onBack={() => setOpen(null)} playing={playing} onPlay={onPlay} /> : <Index onPick={setOpen} />}
       <p className="adhkar-src">
-        الأذكار من حصن المسلم · {(data as { source: string }).source.split(' — ')[1] ?? ''} · لا تُغيّر ألفاظها
+        الأذكار من حصن المسلم · <bdi>{(data as { source: string }).source.split(' — ')[0]}</bdi> · لا تُغيّر ألفاظها
       </p>
     </div>
   );

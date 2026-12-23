@@ -83,7 +83,7 @@ function Listen() {
           </div>
         ) : null}
 
-        <div className="lis-grid" role="list" aria-label="السور">
+        <div className="lis-grid" role="group" aria-label="السور">
           {SURAHS.map((s) => {
             const off = !has(s.n);
             const on = currentName === s.name;
@@ -91,7 +91,7 @@ function Listen() {
               <button
                 key={s.n}
                 type="button"
-                role="listitem"
+                aria-current={on || undefined}
                 className={`lis-cell${on ? ' is-on' : ''}${off ? ' is-off' : ''}`}
                 disabled={off}
                 aria-disabled={off}

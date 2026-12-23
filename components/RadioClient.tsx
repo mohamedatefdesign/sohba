@@ -3,6 +3,10 @@ import channelData from '@/data/channels.json';
 import AppShell from './AppShell';
 import { IconPause, IconPlay } from './icons';
 import { useLive, type RadioStation } from './live';
+import { Count } from './Count';
+import { pressKey } from './pressKey';
+
+const STATIONS = { one: 'إذاعة واحدة', two: 'إذاعتين', few: 'إذاعات', many: 'إذاعة' };
 
 const RADIOS = channelData.radios as RadioStation[];
 
@@ -44,7 +48,7 @@ function RadioDesk() {
           <div className="desk-card-head"><h2>قنوات مباشرة</h2></div>
           <div className="mob-rows">
             {channels.map((c) => (
-              <div className={`mob-row${now?.id === c.id ? ' is-next' : ''}`} key={c.id} onClick={() => play(c.id)} role="button" tabIndex={0}>
+              <div className={`mob-row${now?.id === c.id ? ' is-next' : ''}`} key={c.id} onClick={() => play(c.id)} role="button" tabIndex={0} onKeyDown={pressKey}>
                 <div><div className="mob-row-name">{c.name}</div><div className="mob-row-note">{c.sub}</div></div>
                 <div className="mob-row-time">{now?.id === c.id && status === 'loading' ? 'جاري التحميل…' : now?.id === c.id && status === 'error' ? 'تعذّر' : now?.id === c.id && playing ? 'شغّال' : 'شغّل'}</div>
               </div>
@@ -53,10 +57,10 @@ function RadioDesk() {
         </section>
 
         <section className="desk-card">
-          <div className="desk-card-head"><h2>إذاعات</h2><span className="mock-more">{RADIOS.length} إذاعة</span></div>
+          <div className="desk-card-head"><h2>إذاعات</h2><span className="mock-more"><Count n={RADIOS.length} forms={STATIONS} /></span></div>
           <div className="mob-rows">
             {RADIOS.map((r) => (
-              <div className={`mob-row${isOn(r) ? ' is-next' : ''}`} key={r.id} onClick={() => pick(r)} role="button" tabIndex={0}>
+              <div className={`mob-row${isOn(r) ? ' is-next' : ''}`} key={r.id} onClick={() => pick(r)} role="button" tabIndex={0} onKeyDown={pressKey}>
                 <div><div className="mob-row-name">{r.name}</div><div className="mob-row-note">{r.category}</div></div>
                 <div className="mob-row-time">{isOn(r) ? 'إيقاف' : now?.id === String(r.id) && status === 'loading' ? 'جاري التحميل…' : now?.id === String(r.id) && status === 'error' ? 'تعذّر' : 'شغّل'}</div>
               </div>
@@ -105,21 +109,21 @@ function RadioMob() {
       <div className="mob-sect"><h2>قنوات مباشرة</h2></div>
       <div className="radio-mob-list">
         {channels.map((c) => (
-          <div className="radio-row" key={c.id} onClick={() => play(c.id)} role="button" tabIndex={0}>
+          <div className={`radio-row${now?.id === c.id ? ' is-next' : ''}`} key={c.id} onClick={() => play(c.id)}>
             <span className="radio-row-tile" aria-hidden="true">{c.tile}</span>
-            <span className="radio-row-text"><b>{c.name}</b><span>{c.sub}</span></span>
-            <button className="radio-row-play" type="button" aria-label={`تشغيل ${c.name}`}><IconPlay /></button>
+            <span className="radio-row-text"><b>{c.name}</b><span>{now?.id === c.id && status === 'loading' ? 'جاري التحميل…' : now?.id === c.id && status === 'error' ? 'تعذّر تشغيل البث، جرّب تاني' : c.sub}</span></span>
+            <button className="radio-row-play" type="button" aria-pressed={now?.id === c.id && playing} aria-label={`تشغيل ${c.name}`}>{now?.id === c.id && playing ? <IconPause /> : <IconPlay />}</button>
           </div>
         ))}
       </div>
 
-      <div className="mob-sect"><h2>إذاعات مختارة</h2><span>{RADIOS.length} إذاعة</span></div>
+      <div className="mob-sect"><h2>إذاعات مختارة</h2><span><Count n={RADIOS.length} forms={STATIONS} /></span></div>
       <div className="radio-mob-list">
         {RADIOS.map((r) => (
-          <div className={`radio-row${isOn(r) ? ' is-next' : ''}`} key={r.id} onClick={() => pick(r)} role="button" tabIndex={0}>
+          <div className={`radio-row${isOn(r) ? ' is-next' : ''}`} key={r.id} onClick={() => pick(r)}>
             <span className="radio-row-tile" aria-hidden="true">{r.category.slice(0, 6)}</span>
-            <span className="radio-row-text"><b>{r.name}</b><span>إذاعة · {r.category}</span></span>
-            <button className="radio-row-play" type="button" aria-label={`تشغيل ${r.name}`}><IconPlay /></button>
+            <span className="radio-row-text"><b>{r.name}</b><span>{now?.id === String(r.id) && status === 'loading' ? 'جاري التحميل…' : now?.id === String(r.id) && status === 'error' ? 'تعذّر التشغيل، جرّب تاني' : `إذاعة · ${r.category}`}</span></span>
+            <button className="radio-row-play" type="button" aria-label={`${isOn(r) ? 'إيقاف' : 'تشغيل'} ${r.name}`}>{isOn(r) ? <IconPause /> : <IconPlay />}</button>
           </div>
         ))}
       </div>

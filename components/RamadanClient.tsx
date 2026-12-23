@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { APP } from '@/lib/config';
 import { clock, hijriMonthView, type Day } from '@/lib/prayer';
@@ -37,7 +37,6 @@ function Table({ onPick }: { onPick: (key: string) => void }) {
             className={`desk-wrow${r.inMonth?.key === d.key ? ' is-today' : ''}`}
             key={d.key}
             onClick={() => onPick(d.key)}
-            aria-label={`مواعيد اليوم ${i + 1} من رمضان`}
           >
             <span className="desk-wday"><bdi className="mock-num">{arNum(i + 1)}</bdi>{r.inMonth?.key === d.key ? <b className="desk-wtag">اليوم</b> : null}</span>
             <span className="desk-wtime">{fmtDate(d.date)}</span>
@@ -63,7 +62,7 @@ function RamDesk() {
       <header className="desk-b-head">
         <div className="desk-b-head-text">
           <h1 className="ram-title"><IconRamadan aria-hidden="true" />رمضان</h1>
-          <p>{r ? `رمضان ${r.first.day.hijriYear} · ${fmtDate(r.first.date)} – ${fmtDate(r.last.date)} · تقديري · ${placeLabel()}` : placeLabel()}</p>
+          <p>{r ? `رمضان ${arNum(Number(r.first.day.hijriYear))} · ${fmtDate(r.first.date)} – ${fmtDate(r.last.date)} · تقديري · ${placeLabel()}` : placeLabel()}</p>
         </div>
         <div className="desk-b-head-actions">
           <span className="desk-b-chip">{r ? (r.inMonth ? `اليوم ${arNum(r.index)} من رمضان` : `باقي ${dayPhrase(r.daysToGo)} تقديري`) : ''}</span>
@@ -133,7 +132,6 @@ function RamMob() {
               className={`mob-row${r.inMonth?.key === d.key ? ' is-next' : ''}`}
               key={d.key}
               onClick={() => setSel(d.key)}
-              aria-label={`مواعيد اليوم ${i + 1} من رمضان`}
             >
               <div>
                 <div className="mob-row-name">اليوم {arNum(i + 1)} · {fmtDate(d.date)}</div>
@@ -161,6 +159,24 @@ function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day
   // display:none above 1025px — the desktop table opens the same card
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => setHost(document.body), []);
+  const close = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    if (!host) return;
+    const from = document.activeElement as HTMLElement | null;
+    close.current?.focus();
+    // one control in the sheet: Tab stays on it, Escape closes
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseRef.current();
+      if (e.key === 'Tab') { e.preventDefault(); close.current?.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      from?.focus();
+    };
+  }, [host]);
   // imsak is the fajr time itself (the page legend says so), so one row carries it
   const rows: { label: string; at: number }[] = [
     { label: 'الفجر · الإمساك', at: day.day.fajr },
@@ -176,7 +192,7 @@ function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day
       <div className="day-sheet" role="dialog" aria-modal="true" aria-label={`مواعيد اليوم ${n} من رمضان`} onClick={(e) => e.stopPropagation()}>
         <div className="day-sheet-head">
           <span>اليوم <bdi className="mock-num">{arNum(n)}</bdi> من رمضان · <bdi className="mock-num">{fmtDate(day.date)}</bdi></span>
-          <button type="button" onClick={onClose} aria-label="إغلاق">✕</button>
+          <button type="button" ref={close} onClick={onClose} aria-label="إغلاق">✕</button>
         </div>
         <p className="day-sheet-hint">الفجر هو آخر وقت الإمساك، والمغرب هو الإفطار.</p>
         <div className="day-sheet-times">
