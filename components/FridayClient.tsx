@@ -1,16 +1,14 @@
 'use client';
-import fridayData from '@/data/friday-hadith.json';
 import { APP } from '@/lib/config';
 import { clock, getDay } from '@/lib/prayer';
+import { fridayOf, getChecks, NO_CHECKS, subscribeChecks, toggleCheck } from '@/lib/friday';
+import { placeDate } from '@/lib/time';
 import { useNow } from '@/lib/useNow';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import AppShell from './AppShell';
 import { IconCheck } from './icons';
 import { arNum, dayPhrase, dayUnit } from './Count';
-import { placeLabel } from '@/lib/place';
-
-type Hadith = { book: string; number: number; text: string; source: string };
-const HADITHS = (fridayData.hadiths as Hadith[]).slice(0, 10);
+import { getPlace, placeLabel } from '@/lib/place';
 
 const CHECKS = [
   { key: 'ghusl', label: 'الغسل والتبكير', note: 'الفجر' },
@@ -18,40 +16,19 @@ const CHECKS = [
   { key: 'salah', label: 'صلاة الجمعة', note: 'بعد الخطبة' },
 ] as const;
 
-const KEY = 'sohba.friday.v1';
-function readChecks(): Record<string, boolean> {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, boolean>;
-  } catch {
-    return {};
-  }
-}
-
 function useChecks() {
-  const [state, setState] = useState<Record<string, boolean> | null>(null);
-  useEffect(() => setState(readChecks()), []);
-  const toggle = (k: string) => {
-    const next = { ...(state ?? {}), [k]: !(state ?? {})[k] };
-    setState(next);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
+  const now = useNow();
+  const key = now ? fridayOf(now, getPlace().tz).key : null;
+  const state = useSyncExternalStore(subscribeChecks, () => (key ? getChecks(key) : NO_CHECKS), () => NO_CHECKS);
+  const toggle = (k: string) => { if (key) toggleCheck(key, k); };
   return { state, toggle };
-}
-
-function nextFriday(now: Date) {
-  const d = new Date(now);
-  const delta = (5 - d.getDay() + 7) % 7;
-  d.setDate(d.getDate() + delta);
-  return { date: d, days: delta };
 }
 
 function useFriday(now: Date | null) {
   if (!now) return null;
-  const { date, days } = nextFriday(now);
+  const { tz } = getPlace();
+  const { days } = fridayOf(now, tz);
+  const date = placeDate(now, tz, days);
   const day = getDay(date);
   if (!day) return null;
   return { date, days, day, khutba: day.dhuhr };
@@ -90,23 +67,10 @@ function Checks({ compact }: { compact?: boolean }) {
   return (
     <div className="mob-checks">
       {CHECKS.map((c) => (
-        <div key={c.key} className={`mob-check${state?.[c.key] ? ' is-done' : ''}`} onClick={() => toggle(c.key)} role="button" tabIndex={0}>
-          <span className="mob-check-dot">{state?.[c.key] ? <IconCheck /> : null}</span>
+        <div key={c.key} className={`mob-check${state[c.key] ? ' is-done' : ''}`} onClick={() => toggle(c.key)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(c.key); } }} role="button" tabIndex={0} aria-pressed={!!state[c.key]}>
+          <span className="mob-check-dot">{state[c.key] ? <IconCheck /> : null}</span>
           <span>{c.label}</span>
           <span className="mob-check-time">{c.note}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function Hadiths() {
-  return (
-    <div className="desk-hadith-list">
-      {HADITHS.map((h) => (
-        <div className="desk-hadith-item" key={`${h.book}${h.number}`}>
-          <p className="desk-hadith-text">«{h.text}»</p>
-          <span className="desk-hadith-src">{h.source} · {h.number}</span>
         </div>
       ))}
     </div>
@@ -117,7 +81,7 @@ function FridayDesk() {
   const now = useNow();
   const f = useFriday(now);
   const { state } = useChecks();
-  const doneCount = CHECKS.filter((c) => state?.[c.key]).length;
+  const doneCount = CHECKS.filter((c) => state[c.key]).length;
 
   return (
     <>
@@ -138,10 +102,6 @@ function FridayDesk() {
             <div className="desk-card-head"><h2>عليك النهاردة</h2><span className="mock-more"><bdi className="mock-num">{doneCount}</bdi> من <bdi className="mock-num">3</bdi></span></div>
             <Checks />
           </section>
-          <section className="desk-card desk-friday-side">
-            <div className="desk-card-head"><h2>من السنة في الجمعة</h2><span className="mock-more">{HADITHS.length} حديث</span></div>
-            <Hadiths />
-          </section>
         </div>
       </div>
     </>
@@ -152,7 +112,7 @@ function FridayMob() {
   const now = useNow();
   const f = useFriday(now);
   const { state } = useChecks();
-  const doneCount = CHECKS.filter((c) => state?.[c.key]).length;
+  const doneCount = CHECKS.filter((c) => state[c.key]).length;
   const khutba = f ? clock(f.khutba) : null;
 
   return (
@@ -184,9 +144,6 @@ function FridayMob() {
 
       <div className="mob-sect"><h2>خطة اليوم</h2></div>
       <Timeline now={now} />
-
-      <div className="mob-sect"><h2>من السنة في الجمعة</h2><span>{HADITHS.length} حديث</span></div>
-      <Hadiths />
     </>
   );
 }

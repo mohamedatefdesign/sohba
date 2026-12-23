@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import { APP, BASE_PATH } from '@/lib/config';
 import PlayerHost from '@/components/PlayerHost';
+import ServiceWorker from '@/components/ServiceWorker';
 import './fonts.css';
 import './design.css';
 import './responsive.css';
 import './app.css';
 import './theme.css';
+import './states.css';
 
 export const metadata: Metadata = {
   title: { default: `${APP.name} — ${APP.tagline}`, template: `%s · ${APP.name}` },
@@ -13,7 +15,13 @@ export const metadata: Metadata = {
   applicationName: APP.name,
   manifest: `${BASE_PATH}/manifest.webmanifest`,
   appleWebApp: { capable: true, title: APP.name, statusBarStyle: 'black-translucent' },
-  icons: { icon: `${BASE_PATH}/icon.svg`, apple: `${BASE_PATH}/icon.svg` },
+  icons: {
+    icon: [
+      { url: `${BASE_PATH}/icon.svg`, type: 'image/svg+xml' },
+      { url: `${BASE_PATH}/icons/icon-192.png`, type: 'image/png', sizes: '192x192' },
+    ],
+    apple: { url: `${BASE_PATH}/icons/apple-touch-icon.png`, sizes: '180x180' },
+  },
   formatDetection: { telephone: false },
 };
 
@@ -29,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ar" dir="rtl">
       <body>
         <PlayerHost>{children}</PlayerHost>
+        <ServiceWorker />
       </body>
     </html>
   );

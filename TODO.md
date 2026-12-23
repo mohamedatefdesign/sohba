@@ -13,6 +13,10 @@ What the proper fix looks like, when it is scheduled:
 4. Verify day/classic/night screenshots of: home, times, quran (normal + full screen),
    adhkar, hadith, listen, settings, friday, radio.
 
+**Partly done:** `--ink`, `--ink-2`, `--accent`, `--ink-inverse` exist in `theme.css` and replace the
+literals that had exactly those values. Still open: the day `!important` block, the exception list and
+about 170 other literal colours. Removing the block changes how the day skin looks, so it needs a yes.
+
 ## 2. Mobile cost of `backdrop-filter`
 Liquid Glass runs blur(14px) + saturate(135%) on every card. Not yet profiled on a
 real phone. If scrolling drops frames, raise the blur radius only on large cards and
@@ -27,3 +31,11 @@ drop it on list rows.
 ## مفتوح
 - **الشمس مش بتتشاف على القوس في ثيم النهار**: القوس نفسه بقى بيقرأ (٢.٣٦–٢.٥:١)، لكن `.sky-body` و`.sky-wash` و`.sky-bloom` كلهم `mix-blend-mode: screen` — ضوء أبيض على كارت فاتح، فمفيش قرص شمس على القوس. الاختيارات: قرص ذهبي `#c9a04a` بوضع blend عادي، أو نسيب القوس خط مرسوم، أو نشيل القوس والشمس من ثيم النهار خالص.
 - **كارت الحديث في ثيم النهار — اتعمل نصه**: المادة اتغمقت درجة والوزن اتخن (ضربة شعرة ٠.٢px)، والحبر زي ما هو. اللي لسه مفتوح: أميري فيه ٤٠٠ و٧٠٠ بس، فـ500 مش موجود في الخط. لو محمد لسه حاسه باهت، الرافعتين الباقيين: أميري ٧٠٠ (تقيل) أو مقاس ١٤ → ١٥px.
+
+## من شغل الأساسات (docs/PHASES_REPORT.md)
+- أحاديث الشريط في الرئيسية مقصوصة: القرار عندك، والمقارنة في `docs/HADITH_TICKER_REVIEW.md`.
+- أغلب أرقام صحيح مسلم والموطأ لسه «ترقيم النسخة».
+- البحث في الأحاديث ما بيشتغلش أوفلاين (ملفات البحث حوالي ٣٩ ميجا).
+- الإعدادات على الديسكتوب بتعرض «حجم الخط» مرتين.
+- `.desk-friday-side` في الـCSS بقت من غير استخدام.
+- رابط التحميل المسبق للصفحات (`__next.*.txt`) بيرجع 404 في build ويندوز.

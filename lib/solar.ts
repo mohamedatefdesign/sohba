@@ -6,10 +6,18 @@
 
 import { getMethodId } from './prefs';
 
-export type Method = { fajr: number; isha: number; asrFactor: number; maghribMinutes: number };
+export type Method = {
+  fajr: number;
+  isha: number;
+  asrFactor: number;
+  /** Isha as minutes after Maghrib, for methods with no Isha angle (isha: 0) */
+  maghribMinutes: number;
+  /** the same gap during Ramadan, when it differs */
+  ramadanMinutes?: number;
+};
 
 export const EGYPTIAN: Method = { fajr: 19.5, isha: 17.5, asrFactor: 1, maghribMinutes: 0 };
-export const UMM_AL_QURA: Method = { fajr: 18.5, isha: 0, asrFactor: 1, maghribMinutes: 90 };
+export const UMM_AL_QURA: Method = { fajr: 18.5, isha: 0, asrFactor: 1, maghribMinutes: 90, ramadanMinutes: 120 };
 export const MWL: Method = { fajr: 18, isha: 17, asrFactor: 1, maghribMinutes: 0 };
 export const ISNA: Method = { fajr: 15, isha: 15, asrFactor: 1, maghribMinutes: 0 };
 export const KARACHI: Method = { fajr: 18, isha: 18, asrFactor: 1, maghribMinutes: 0 };
@@ -99,7 +107,8 @@ function asrAngle(factor: number, lat: number, decl: number): number {
 export type Times = { fajr: number; sunrise: number; dhuhr: number; asr: number; maghrib: number; isha: number };
 
 /**
- * Minutes after local midnight for one day at one place.
+ * Minutes after local midnight for one day at one place. An Isha that falls after
+ * the next midnight is 1440 or more, so the six values are always in order.
  * `offsetHours` is the place's UTC offset on that date (Egypt is +2, +3 in summer).
  */
 export function prayerTimes(date: Date, lat: number, lon: number, offsetHours: number, method: Method = EGYPTIAN): Times {
@@ -112,21 +121,32 @@ export function prayerTimes(date: Date, lat: number, lon: number, offsetHours: n
   const ishaH = method.isha > 0 ? hourAngle(method.isha, lat, decl) : NaN;
   const asrH = asrAngle(method.asrFactor, lat, decl);
 
-  // high latitude: fall back to a seventh of the night, so a city up north still gets times
-  const night = isNaN(sunriseH) ? 6 : 24 - 2 * sunriseH;
+  // high latitude, Aladhan's "angle based" rule: Fajr is never further than
+  // angle/60 of the night before sunrise (Isha likewise after sunset), and takes
+  // exactly that when the sun never reaches the angle
   const safe = (h: number, fallback: number) => (isNaN(h) ? fallback : h);
-  const fajr = safe(fajrH, (1 / 7) * night);
-  const isha = method.isha > 0 ? safe(ishaH, (1 / 7) * night) : NaN;
+  const halfDay = safe(sunriseH, 6);
+  const night = 24 - 2 * halfDay;
+  const capped = (h: number, angle: number) => {
+    const limit = halfDay + (angle / 60) * night;
+    return isNaN(h) || h > limit ? limit : h;
+  };
+  const fajr = capped(fajrH, method.fajr);
+  const isha = method.isha > 0 ? capped(ishaH, method.isha) : NaN;
+
+  const ramadan = method.ramadanMinutes !== undefined
+    && hijri(new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12)), 'UTC').monthNum === 9;
+  const afterMaghrib = ramadan ? method.ramadanMinutes! : method.maghribMinutes;
 
   const toMin = (h: number) => Math.round(h * 60);
-  const sunsetH = noon + safe(sunriseH, 6);
+  const sunsetH = noon + halfDay;
   return {
     fajr: toMin(noon - fajr),
-    sunrise: toMin(noon - safe(sunriseH, 6)),
+    sunrise: toMin(noon - halfDay),
     dhuhr: toMin(noon + 1 / 60),
     asr: toMin(noon + safe(asrH, 3)),
     maghrib: toMin(sunsetH),
-    isha: method.isha > 0 ? toMin(noon + isha) : toMin(sunsetH + method.maghribMinutes / 60),
+    isha: method.isha > 0 ? toMin(noon + isha) : toMin(sunsetH + afterMaghrib / 60),
   };
 }
 

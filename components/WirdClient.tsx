@@ -1,9 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ADHKAR, ADHKAR_TOTAL, TASBIH_TARGET, TASBIH_TEXT, quranPortion } from '@/lib/portion';
 import { APP } from '@/lib/config';
-import { getDay, hijriLabel } from '@/lib/prayer';
+import { hijriLabel, placeDay } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
 import { dayIndex, todayKey, updateToday, useWird, writeWird, type Plan } from '@/lib/wird';
 import AppShell from './AppShell';
@@ -142,7 +142,9 @@ function DebtCard() {
 function WeekCard() {
   const debt = useDebt();
   const days = ['السبت', 'الأحد', 'الاتنين', 'الثلاث', 'الأربع', 'الخميس', 'الجمعة'];
-  const today = new Date().getDay();
+  // the visitor's weekday, known only after mount: the prerendered page carries the build's
+  const [today, setToday] = useState<number | null>(null);
+  useEffect(() => setToday(new Date().getDay()), []);
   const order = [6, 0, 1, 2, 3, 4, 5];
   return (
     <section className="desk-week-card">
@@ -182,7 +184,7 @@ function DebtMob() {
 
 function WirdDesk() {
   const now = useNow();
-  const day = now ? getDay(now) : null;
+  const day = now ? placeDay(now) : null;
   const { state, portion, day: rec, quranDone, adhkarDone, tasbihDone, done } = useWirdToday();
   const [open, setOpen] = useState<string>('quran');
 
@@ -237,7 +239,7 @@ function WirdDesk() {
 
 function WirdMob() {
   const now = useNow();
-  const day = now ? getDay(now) : null;
+  const day = now ? placeDay(now) : null;
   const { state, portion, day: rec, quranDone, adhkarDone, tasbihDone, done } = useWirdToday();
   const [open, setOpen] = useState<string>('quran');
   const next = !quranDone ? 'quran' : !adhkarDone ? 'adhkar' : 'tasbih';

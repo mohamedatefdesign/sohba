@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { LoadFail, useSlow } from './skel';
+import { LoadFail } from './skel';
+import { addFont, fetchPage, keepSuccess, type Line, type PageData } from '@/lib/mushafSource';
 import pageIndex from '@/data/mushaf-pages.json';
 import { useLive } from './live';
 import { IconPause, IconPlay } from './icons';
@@ -23,56 +24,40 @@ for (const k of Object.keys(IDX.ayah)) {
   lastAyahOfPage[pg] = { s, a };
 }
 
-type Word = { location: string; qpcV2: string; word: string };
-type Line = {
-  line: number;
-  type: string;
-  text?: string;
-  verseRange?: string;
-  qpcV2?: string;
-  surah?: string;
-  words?: Word[];
-};
-type PageData = { page: number; lines: Line[] };
-
-const pageSrc = (p: number) =>
-  `https://raw.githubusercontent.com/zonetecde/mushaf-layout/v2/mushaf/QPC2/page-${String(p).padStart(3, '0')}.json`;
 const fontSrc = (p: number) => `https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p${p}.woff2`;
 const fontFam = (p: number) => `qpc2-p${p}`;
+const BSML = 'sohba-bsml';
 
-const pages = new Map<number, PageData>();
-const loading = new Map<number, Promise<PageData | null>>();
-const fonts = new Map<number, Promise<void>>();
+// only good results are kept: a page or font that failed is asked for again
+const pages = keepSuccess<PageData>((p) => {
+  const f = firstAyahOfPage[p];
+  const l = lastAyahOfPage[p];
+  return fetchPage(p, { first: `${f.s}:${f.a}`, last: `${l.s}:${l.a}` });
+});
+const fonts = keepSuccess<void>((p) => addFont(fontFam(p), fontSrc(p), 'woff2'));
 
-function loadPage(p: number) {
-  const hit = pages.get(p);
-  if (hit) return Promise.resolve(hit);
-  const run = loading.get(p);
-  if (run) return run;
-  const pr = fetch(pageSrc(p))
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d: PageData | null) => {
-      if (d) pages.set(p, d);
-      return d;
-    })
-    .catch(() => null);
-  loading.set(p, pr);
-  return pr;
+// the basmala font is the app's own file, at a hashed url only the stylesheet
+// knows. it is loaded as a face of our own so that a failed load can be retried
+function bsmlUrl() {
+  for (const sheet of Array.from(document.styleSheets)) {
+    let rules: CSSRule[] = [];
+    try { rules = Array.from(sheet.cssRules); } catch { continue; }
+    for (const r of rules) {
+      if (!(r instanceof CSSFontFaceRule) || !r.style.getPropertyValue('font-family').includes('QPC2 BSML')) continue;
+      const url = /url\(["']?([^"')]+)/.exec(r.style.getPropertyValue('src'))?.[1];
+      if (url) return new URL(url, sheet.href ?? window.location.href).href;
+    }
+  }
+  throw new Error('basmala font rule not found');
 }
+const basmalaFont = keepSuccess<void>(async () => addFont(BSML, bsmlUrl(), 'truetype'));
 
-function loadFont(p: number) {
-  const hit = fonts.get(p);
-  if (hit) return hit;
-  const fam = fontFam(p);
-  const el = document.createElement('style');
-  el.textContent = `@font-face{font-family:'${fam}';src:url('${fontSrc(p)}') format('woff2');font-display:block;}`;
-  document.head.appendChild(el);
-  const pr = Promise.all([
-    document.fonts.load(`100px '${fam}'`).catch(() => undefined),
-    document.fonts.load(`100px 'QPC2 BSML'`).catch(() => undefined),
-  ]).then(() => undefined);
-  fonts.set(p, pr);
-  return pr;
+// a page is handed to the screen only with every font it needs: glyph codes in
+// any other font are other words
+async function loadSheet(p: number) {
+  const [d] = await Promise.all([pages.get(p), fonts.get(p)]);
+  if (d.lines.some((l) => l.type === 'basmala')) await basmalaFont.get(0);
+  return d;
 }
 
 const arabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
@@ -282,7 +267,7 @@ function Sheet({
             }
             if (ln.type === 'basmala') {
               return (
-                <div className="pg-line pg-basmala-line" key={i} style={{ fontFamily: "'QPC2 BSML'" }}>
+                <div className="pg-line pg-basmala-line" key={i} style={{ fontFamily: BSML }}>
                   {ln.qpcV2}
                 </div>
               );
@@ -355,35 +340,30 @@ export default function MushafPageView({
   fs?: boolean;
   onFs?: () => void;
 }) {
-  const [data, setData] = useState<PageData | null>(pages.get(page) ?? null);
-  const [ready, setReady] = useState(false);
+  // which page the state speaks for travels with it: one page's data or failure
+  // is never shown under another's number
+  const [sheet, setSheet] = useState<{ page: number; data: PageData | null; failed: boolean }>({ page: 0, data: null, failed: false });
   const [nonce, setNonce] = useState(0);
-  const pageSlow = useSlow(!ready);
-  // a page's data arrives after the reader may already have moved on (or after
-  // the saved position restored another page). a late fetch must never speak for
-  // the page on screen, or the header names the surah of a page nobody is on
-  const pageRef = useRef(page);
-  pageRef.current = page;
+  const cur = sheet.page === page ? sheet : null;
 
   useEffect(() => {
     let alive = true;
-    setData(pages.get(page) ?? null);
-    setReady(false);
-    Promise.all([loadPage(page), loadFont(page)]).then(([d]) => {
-      if (!alive) return;
-      if (pageRef.current !== page) return;
-      setData(d);
-      setReady(true);
-      const head = d?.lines.find((l) => l.type === 'surah-header');
-      if (head?.surah) onSurah?.(Number(head.surah));
-    });
+    setSheet({ page, data: null, failed: false });
+    loadSheet(page).then(
+      (d) => {
+        // a late fetch must never speak for a page the reader has left
+        if (!alive) return;
+        setSheet({ page, data: d, failed: false });
+        const head = d.lines.find((l) => l.type === 'surah-header');
+        if (head?.surah) onSurah?.(Number(head.surah));
+      },
+      () => {
+        if (alive) setSheet({ page, data: null, failed: true });
+      },
+    );
     // the next page is worth having before it is asked for
     const next = page + 1;
-    if (next <= TOTAL_PAGES) {
-      loadPage(next).then((d) => {
-        if (d) loadFont(next);
-      });
-    }
+    if (next <= TOTAL_PAGES) void loadSheet(next).catch(() => {});
     return () => {
       alive = false;
     };
@@ -392,11 +372,11 @@ export default function MushafPageView({
   return (
     <>
       <div className="pg-wrap">
-        {data && ready ? (
-          <Sheet page={data} pos={pos} onAyah={onAyah} onPage={onPage} swipe={!!fs} />
-        ) : pageSlow ? (
+        {cur?.data ? (
+          <Sheet page={cur.data} pos={pos} onAyah={onAyah} onPage={onPage} swipe={!!fs} />
+        ) : cur?.failed ? (
           <div className="pg-stage" role="alert">
-            <LoadFail onRetry={() => { setReady(false); setNonce((n) => n + 1); }} note="صفحة المصحف ما وصلتش" />
+            <LoadFail onRetry={() => setNonce((n) => n + 1)} note="صفحة المصحف ما وصلتش" />
           </div>
         ) : (
           <div className="pg-stage pg-loading" role="status" aria-live="polite">

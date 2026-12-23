@@ -1,0 +1,3 @@
+/* loading, error and empty states. Imported last; big stylesheets stay untouched. */
+/* the stopped-at-this-ayah line is read whole, not cut with an ellipsis */
+.player-bar .pb-text i.pb-fail { white-space: normal; }

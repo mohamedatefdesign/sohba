@@ -1,23 +1,31 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { useNow } from '@/lib/useNow';
-import { clock, getDay } from '@/lib/prayer';
+import { useEffect, useRef, useState } from 'react';
+import { clock, dueAdhanEvents } from '@/lib/prayer';
+import { loadPlace } from '@/lib/place';
+import { loadPrefs } from '@/lib/prefs';
 import { alreadyFired, chime, getAdhanPrefs, markFired, notify, voiceById, type AdhanPrefs } from '@/lib/adhan';
 import { useLive } from './live';
-
-const PRAYERS: [string, string][] = [
-  ['fajr', 'الفجر'],
-  ['dhuhr', 'الظهر'],
-  ['asr', 'العصر'],
-  ['maghrib', 'المغرب'],
-  ['isha', 'العشاء'],
-];
 
 type Banner = { title: string; body: string; kind: 'remind' | 'adhan'; blocked?: boolean };
 
 // watches the clock and sounds the reminder and the adhan while the app is open
 export default function AdhanWatcher() {
-  const now = useNow();
+  // its own clock: this sits in the root layout, outside AppShell's NowProvider,
+  // where useNow() is always null and nothing would ever sound
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    loadPlace();
+    loadPrefs();
+    const tick = () => setNow(new Date());
+    tick();
+    const t = setInterval(tick, 1000);
+    // a sleeping tab catches up the moment it is looked at again
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, []);
   const live = useLive();
   const [prefs, setPrefs] = useState<AdhanPrefs>(() => getAdhanPrefs());
   const [banner, setBanner] = useState<Banner | null>(null);
@@ -32,30 +40,29 @@ export default function AdhanWatcher() {
     };
   }, []);
 
+  // also remembered here: with storage blocked, the late window must not repeat the adhan
+  const sounded = useRef(new Set<string>());
+
   useEffect(() => {
     if (!now || !prefs.on) return;
-    const day = getDay(now);
-    if (!day) return;
-    const minute = now.getHours() * 60 + now.getMinutes();
     const voice = voiceById(prefs.voice);
-    for (const [key, name] of PRAYERS) {
-      const at = day[key as 'fajr'];
-      const c = clock(at);
-      if (prefs.offset > 0 && minute === at - prefs.offset && !alreadyFired(day.key, `r-${key}`)) {
-        markFired(day.key, `r-${key}`);
+    const fired = (dayKey: string, what: string) => sounded.current.has(`${dayKey} ${what}`) || alreadyFired(dayKey, what);
+    for (const e of dueAdhanEvents(now, prefs.offset, fired)) {
+      sounded.current.add(`${e.dayKey} ${e.what}`);
+      const c = clock(e.at);
+      markFired(e.dayKey, e.what);
+      if (e.kind === 'remind') {
         chime();
-        const sent = notify(`أذان ${name} بعد ${prefs.offset} دقيقة`, `الميعاد ${c.time} ${c.mer}`);
-        setBanner({
-          title: `أذان ${name} بعد ${prefs.offset} دقيقة`,
-          body: `${c.time} ${c.mer} · ${voice.name}${sent ? ' · وصلك إشعار' : ' · التنبيه جوه الصفحة'}`,
-          kind: 'remind',
+        const title = `أذان ${e.name} بعد ${prefs.offset} دقيقة`;
+        const line = `${c.time} ${c.mer} · ${voice.name}`;
+        setBanner({ title, body: `${line} · التنبيه جوه الصفحة`, kind: 'remind' });
+        void notify(title, `الميعاد ${c.time} ${c.mer}`).then((sent) => {
+          if (sent) setBanner((b) => (b?.title === title ? { ...b, body: `${line} · وصلك إشعار` } : b));
         });
-      }
-      if (minute === at && !alreadyFired(day.key, `a-${key}`)) {
-        markFired(day.key, `a-${key}`);
-        notify(`أذان ${name}`, `${voice.name} · ${c.time} ${c.mer}`);
+      } else {
+        void notify(`أذان ${e.name}`, `${voice.name} · ${c.time} ${c.mer}`);
         live.playAdhan(prefs.voice);
-        setBanner({ title: `أذان ${name}`, body: `${voice.name} · ${c.time} ${c.mer}`, kind: 'adhan' });
+        setBanner({ title: `أذان ${e.name}`, body: `${voice.name} · ${c.time} ${c.mer}`, kind: 'adhan' });
       }
     }
   }, [now, prefs, live]);

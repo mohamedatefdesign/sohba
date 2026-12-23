@@ -7,6 +7,8 @@ import AppShell from './AppShell';
 import { IconPlay, IconPause } from './icons';
 import { useLive } from './live';
 import ReciterPicker from './ReciterPicker';
+import pageIndex from '@/data/mushaf-pages.json';
+import { ayahsOfPage } from '@/lib/playerState';
 import MushafPageView, { pageOfAyah, pageOfSurah, lastAyahOfPage, firstAyahOfPage, TOTAL_PAGES } from './MushafPage';
 import SurahPicker from './SurahPicker';
 import { Count, FORMS } from './Count';
@@ -17,6 +19,7 @@ const JUZS = meta.juzs as unknown as Record<string, { parts: { chapter: number; 
 
 const arabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 const POS_KEY = 'sohba.quran.pos';
+const pageAyahs = (p: number) => ayahsOfPage(pageIndex.ayah as Record<string, number>, p);
 // one breakpoint decides the reader: from here up the real 604-page mushaf,
 // below it the flowing text. flipping the phone over is this number alone
 const PAGE_VIEW_MIN = 1025;
@@ -73,22 +76,27 @@ function juzOfAyah(surah: number, ayah: number) {
 function useSurah(n: number) {
   const [verses, setVerses] = useState<string[] | null>(null);
   const [nonce, setNonce] = useState(0);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let alive = true;
     setVerses(null);
+    setFailed(false);
     fetch(`${BASE_PATH}/quran/${n}.json`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then((d: { verses: string[] }) => {
         if (alive) setVerses(d.verses);
       })
       .catch(() => {
-        if (alive) setVerses([]);
+        if (alive) setFailed(true);
       });
     return () => {
       alive = false;
     };
   }, [n, nonce]);
-  return { verses, retry: () => setNonce((v) => v + 1) };
+  return { verses, failed, retry: () => setNonce((v) => v + 1) };
 }
 
 function Reader({
@@ -99,7 +107,7 @@ function Reader({
   onSurahPick: (n: number) => void; allSurahs: Surah[]; mob?: boolean;
   fs?: boolean; onFs?: () => void;
 }) {
-  const { verses, retry: retrySurah } = useSurah(surah.n);
+  const { verses, failed: versesFailed, retry: retrySurah } = useSurah(surah.n);
   const versesSlow = useSlow(verses === null);
   const { recit, playing, playAyah, playPage, playSurah, togglePlay, reciter, setReciter, rate, rateUp, rateDown, stop, setEndGate, pageStop, clearPageStop } = useLive();
   const juz = juzOf(surah.n);
@@ -123,17 +131,12 @@ function Reader({
         clearInterval(iv);
         clearPageStop();
         const nextPage = Math.min(TOTAL_PAGES, page + 1);
-        const first = firstAyahOfPage[nextPage];
-        const last = lastAyahOfPage[nextPage];
-        if (first && last) {
-          const target = allSurahs.find((x) => x.n === first.s) ?? surah;
-          playPage({ surah: target.n, surahName: target.name, from: first.a, to: last.a, total: target.verses });
-        }
+        playPage(pageAyahs(nextPage));
         onPage(nextPage);
       }
     }, 1000);
     return () => clearInterval(iv);
-  }, [pageStop, clearPageStop, playPage, onPage, page, allSurahs, surah]);
+  }, [pageStop, clearPageStop, playPage, onPage, page]);
   const start = (ayah: number) => {
     playAyah({ surah: surah.n, surahName: surah.name, ayah, total: surah.verses });
     onPick(ayah);
@@ -145,11 +148,9 @@ function Reader({
 
   // the page row carries the start; the bar carries the control once it plays
   const playThisPage = () => {
-    const f = firstAyahOfPage[page];
-    const l = lastAyahOfPage[page];
-    if (!f || !l) { playSurah({ surah: surah.n, surahName: surah.name, total: surah.verses }); return; }
-    const target = allSurahs.find((x) => x.n === f.s) ?? surah;
-    playPage({ surah: target.n, surahName: target.name, from: f.a, to: l.a, total: target.verses });
+    const ayahs = pageAyahs(page);
+    if (!ayahs.length) { playSurah({ surah: surah.n, surahName: surah.name, total: surah.verses }); return; }
+    playPage(ayahs);
   };
 
   return (
@@ -172,7 +173,7 @@ function Reader({
         {surah.n !== 1 && surah.n !== 9 ? <p className="desk-basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p> : null}
         <div className="desk-mushaf">
           {verses === null ? (
-            versesSlow ? <LoadFail onRetry={retrySurah} note="نص السورة ما وصلش" /> : <Skeleton rows={5} h={56} />
+            versesFailed || versesSlow ? <LoadFail onRetry={retrySurah} note="نص السورة ما وصلش" /> : <Skeleton rows={5} h={56} />
           ) : verses.map((text, i) => {
             const n = i + 1;
             const here = pos && pos.surah === surah.n && pos.ayah === n;
@@ -368,17 +369,12 @@ function QuranMob() {
         clearInterval(iv);
         clearPageStop();
         const nextPage = Math.min(TOTAL_PAGES, page + 1);
-        const f = firstAyahOfPage[nextPage];
-        const l = lastAyahOfPage[nextPage];
-        if (f && l) {
-          const target = SURAHS.find((x) => x.n === f.s) ?? surah;
-          playPage({ surah: target.n, surahName: target.name, from: f.a, to: l.a, total: target.verses });
-        }
+        playPage(pageAyahs(nextPage));
         setPage(nextPage);
       }
     }, 1000);
     return () => clearInterval(iv);
-  }, [pageStop, clearPageStop, playPage, page, surah]);
+  }, [pageStop, clearPageStop, playPage, page]);
 
   return (
     <>

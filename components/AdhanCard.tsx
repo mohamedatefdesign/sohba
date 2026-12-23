@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ADHAN_VOICES, DEFAULT_PREFS, getAdhanPrefs, primeChime, setAdhanPrefs, voiceById, type AdhanPrefs } from '@/lib/adhan';
+import { ADHAN_LIMIT, ADHAN_VOICES, DEFAULT_PREFS, getAdhanPrefs, primeChime, setAdhanPrefs, voiceById, type AdhanPrefs } from '@/lib/adhan';
 import { useLive } from './live';
 
 const OFFSETS = [0, 5, 10, 15];
@@ -28,9 +28,9 @@ export default function AdhanCard({ variant }: { variant: 'desk' | 'mob' }) {
     live.unlockAdhan();
     primeChime();
     setPrefs(setAdhanPrefs({ on: true }));
-    setNote('الصوت اتفتح على الجهاز ده. لو التاب اتقفل، الصوت مش هيشتغل — سيب الصفحة مفتوحة.');
+    setNote('الصوت اتفتح على الجهاز ده. سيب الصفحة مفتوحة لحد ميعاد الصلاة.');
     if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      void Notification.requestPermission().then(() => setPrefs(getAdhanPrefs()));
+      void Notification.requestPermission().then(setPermission);
     }
   };
 
@@ -118,10 +118,12 @@ export default function AdhanCard({ variant }: { variant: 'desk' | 'mob' }) {
         <span className="adhan-note">
           {note ||
             (permission === 'granted'
-              ? 'إشعارات المتصفح مسموحة — هيوصلك إشعار برضه.'
+              ? 'إشعارات المتصفح مسموحة — هيوصلك إشعار برضه طول ما التطبيق مفتوح.'
               : permission === 'denied'
                 ? 'إشعارات المتصفح مرفوضة — التنبيه هيظهر جوه الصفحة بس.'
                 : 'التنبيه هيظهر جوه الصفحة. إشعارات المتصفح بتتطلب لما تفعّل.')}
+          <br />
+          {ADHAN_LIMIT}
         </span>
       </div>
     </section>
