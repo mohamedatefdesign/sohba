@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from 'next';
+import { preload } from 'react-dom';
+import plexRegular from './fonts/plex-400-arabic.woff2';
+import plexSemibold from './fonts/plex-600-arabic.woff2';
 import { APP, BASE_PATH } from '@/lib/config';
 import PlayerHost from '@/components/PlayerHost';
 import ServiceWorker from '@/components/ServiceWorker';
@@ -34,7 +37,13 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
+// the two arabic files the first screen needs: fetched with the stylesheet, so
+// the first lines are not laid out twice. the import gives the same hashed file
+// the stylesheet asks for
+const FIRST_FONTS = [plexRegular, plexSemibold].map((f) => (typeof f === 'string' ? f : (f as { src: string }).src));
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  for (const href of FIRST_FONTS) preload(href, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   return (
     <html lang="ar" dir="rtl">
       {/* the boot script writes the skin on <body> before React sees it */}
