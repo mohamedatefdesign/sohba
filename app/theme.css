@@ -1,9 +1,12 @@
 /* ============================================================
-   Skins. Every value a skin can change lives here as a token on
-   :root; a skin overrides tokens, never layout. The default skin
-   ("classic") carries the app's existing values, so choosing it
-   changes nothing about how the app already looks.
-   Add a new skin = add one body[data-theme="..."] block below.
+   Skins. Every value a skin can change lives here as a token: one
+   block for :root (classic, the app's own values) and one per skin.
+   A skin overrides tokens, never layout.
+
+   Text colours are role channels (--t-*), used in the other sheets as
+   rgba(var(--t-role), var(--flat, alpha)): each place keeps its own
+   alpha. The day skin sets every role to one dark ink and --flat to 1,
+   which is how a light page reads in the same markup.
    ============================================================ */
 :root {
   /* صور الخلفية (من محمد، ومصرّح باستخدامها) — نسخة صغيرة للموبايل وواحدة
@@ -19,16 +22,52 @@
   --th-card-gold: linear-gradient(150deg, rgba(216, 178, 106, 0.13), rgba(255, 255, 255, 0.035) 58%, rgba(255, 255, 255, 0.02));
   --th-card-gold-border: rgba(216, 178, 106, 0.16);
   --th-card-blur: none;
-  /* text colour tokens: each is the exact literal it replaced in the other
-     sheets. no skin overrides them; the day skin still flips ink below */
   --ink: #f4f1e8;
   --ink-2: rgba(244, 241, 232, 0.82);
   --focus: #e8c98c;
   --accent: #e8c98c;
   --ink-inverse: #14170e;
+  /* text roles */
+  --t-ink: 244, 241, 232;
+  --t-read: 246, 240, 228;
+  --t-title: 246, 239, 224;
+  --t-accent: 232, 201, 140;
+  --t-soft: 240, 220, 180;
+  --t-bright: 246, 230, 196;
+  --t-hover: 248, 233, 196;
+  --t-lit: 246, 227, 189;
+  --t-turn: 240, 227, 196;
+  --t-num: 236, 211, 156;
+  --t-gold: 216, 178, 106;
+  --t-sky: 255, 246, 232;
+  --t-inverse: 20, 23, 14;
+  --t-on-gold: 27, 22, 8;
+  --t-on-live: 36, 29, 15;
+  --t-paper: 27, 26, 21;
+  --t-folio: 93, 72, 28;
+  --t-band: 59, 47, 20;
+  /* Liquid Glass: one material, every card, three moods */
+  --glass-blur: 16px;
+  --glass-sat: 150%;
+  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.115), rgba(255, 255, 255, 0.035));
+  --glass-edge: rgba(255, 255, 255, 0.17);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 0 0 46px rgba(255, 255, 255, 0.045);
+  --glass-drop: 0 22px 46px -26px rgba(0, 0, 0, 0.66);
+  --glass-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='80' height='80' filter='url(%23n)' opacity='0.06'/></svg>");
+  --tile-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+  --tile-edge: rgba(255, 255, 255, 0.13);
+  --tile-hi: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --type-scale: 1;
+  /* every primary button takes its colour from the skin's accent.
+     plain tokens, not color-mix: the browser here drops the whole declaration
+     when it does not know the function, and the button keeps its old gold */
+  --accent-btn-top: #efd9a6;
+  --accent-btn-bottom: #d8b26a;
+  --accent-btn-ink: #14170e;
+  --accent-btn-line: #d8b26a;
 }
 
-/* ---------- night: the photo and its scrim ---------- */
+/* ---------- night: the photo, dark tinted glass ---------- */
 body[data-theme="night"] {
   --th-page: #070a16;
   --th-ink: #f2f4fb;
@@ -39,7 +78,59 @@ body[data-theme="night"] {
   --th-card-gold: linear-gradient(150deg, rgba(255, 196, 140, 0.16), rgba(255, 255, 255, 0.03) 62%);
   --th-card-gold-border: rgba(255, 196, 140, 0.2);
   --th-card-blur: blur(10px);
+  --t-paper: 25, 24, 19;
+  /* ليل: الزجاج بيتلوّن غامق مش فاتح. الصورة فيها بقعة فاتحة (أفق المسجد)
+     والكارت الزجاجي الفاتح فوقها كان بينزّل تباين النص لـ2:1 */
+  --glass-bg: linear-gradient(150deg, rgba(7, 11, 22, 0.68), rgba(7, 11, 22, 0.46));
+  --tile-bg: linear-gradient(160deg, rgba(7, 11, 22, 0.64), rgba(7, 11, 22, 0.44));
+  --glass-edge: rgba(214, 226, 255, 0.15);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.18), inset 0 0 46px rgba(255, 255, 255, 0.02);
+  --accent-btn-top: #f8ddb0;
+  --accent-btn-bottom: #f0cf9a;
+  --accent-btn-ink: #14170e;
+  --accent-btn-line: #f0cf9a;
   background: var(--th-page);
+}
+
+/* ---------- day: a real light skin, so the three moods read apart at a glance.
+   tinted glass, not flat white: on a pale page a white card has nothing to be
+   glass against ---------- */
+body[data-theme="day"] {
+  --th-page: #eef0e6;
+  --th-ink: #1f2419;
+  --th-ink-2: rgba(31, 36, 25, 0.76);
+  --th-accent: #6f5410;
+  --focus: #6f5410;
+  --th-card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03));
+  --th-card-border: rgba(238, 242, 228, 0.2);
+  --th-card-gold: linear-gradient(155deg, rgba(226, 220, 180, 0.16), rgba(255, 255, 255, 0.03) 64%);
+  --th-card-gold-border: rgba(232, 224, 190, 0.24);
+  --th-card-blur: blur(14px);
+  /* one dark ink for every text role */
+  --t-ink: 31, 36, 25; --t-read: 31, 36, 25; --t-title: 31, 36, 25; --t-accent: 31, 36, 25;
+  --t-soft: 31, 36, 25; --t-bright: 31, 36, 25; --t-hover: 31, 36, 25; --t-lit: 31, 36, 25;
+  --t-turn: 31, 36, 25; --t-num: 31, 36, 25; --t-gold: 31, 36, 25; --t-sky: 31, 36, 25;
+  --t-inverse: 31, 36, 25; --t-on-gold: 31, 36, 25; --t-on-live: 31, 36, 25; --t-paper: 31, 36, 25;
+  --t-folio: 31, 36, 25; --t-band: 31, 36, 25;
+  --flat: 1;
+  --flat-ink: #1f2419;
+  --quiet-ink: rgba(35, 42, 27, 0.82);
+  --faint-ink: rgba(35, 42, 27, 0.72);
+  --deep-accent: #5d4408;
+  --field-ink: #1a1f14;
+  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.60), rgba(222, 232, 202, 0.46));
+  --glass-edge: rgba(58, 70, 44, 0.24);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(58, 70, 44, 0.10), inset 0 0 40px rgba(255, 255, 255, 0.30);
+  --glass-drop: 0 20px 42px -26px rgba(52, 62, 40, 0.48);
+  --tile-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(226, 235, 209, 0.62));
+  --tile-edge: rgba(58, 70, 44, 0.20);
+  --tile-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --accent-btn-top: #e2c98d;
+  --accent-btn-bottom: #b8933f;
+  --accent-btn-ink: #1f2419;
+  --accent-btn-line: #8a6a1f;
+  background: var(--th-page);
+  color: var(--flat-ink);
 }
 
 /* the owner's photo: one image, one scrim, nothing painted on top of it */
@@ -76,21 +167,9 @@ body[data-theme="night"] .mock-wird {
 }
 body[data-theme="night"] .brand-tag,
 body[data-theme="night"] .mock-card-src,
-body[data-theme="night"] .desk-card-head h2 { color: var(--th-accent); }
+body[data-theme="night"] .desk-card-head h2 { color: var(--flat-ink, var(--th-accent)); }
 
 /* ---------- day: misty olive, drawn from the first reference ---------- */
-body[data-theme="day"] {
-  --th-page: #0e1310;
-  --th-ink: #f6f2e6;
-  --th-ink-2: rgba(240, 238, 226, 0.72);
-  --th-accent: #e4d3a4;
-  --th-card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03));
-  --th-card-border: rgba(238, 242, 228, 0.2);
-  --th-card-gold: linear-gradient(155deg, rgba(226, 220, 180, 0.16), rgba(255, 255, 255, 0.03) 64%);
-  --th-card-gold-border: rgba(232, 224, 190, 0.24);
-  --th-card-blur: blur(14px);
-  background: var(--th-page);
-}
 /* the haze: soft pale light top-left, mist band, deep olive floor */
 body[data-theme="day"] .app-atmo {
   background:
@@ -125,9 +204,6 @@ body[data-theme="day"] .mock-wird {
   background: var(--th-card-gold);
   border-color: var(--th-card-gold-border);
 }
-body[data-theme="day"] .brand-tag,
-body[data-theme="day"] .mock-card-src,
-body[data-theme="day"] .desk-card-head h2 { color: var(--th-accent); }
 
 /* the ticker's fade edges were olive; they follow the skin instead of banding over it */
 body[data-theme="night"] .ticker-fade-top { background: linear-gradient(180deg, rgba(11, 18, 38, 0.97) 0%, rgba(11, 18, 38, 0.6) 55%, rgba(11, 18, 38, 0) 100%); }
@@ -149,15 +225,6 @@ body[data-theme="day"] .ticker-card .ticker-fade-bottom, body[data-theme="day"] 
 }
 
 /* ---------- Liquid Glass: one material, every card, three moods ---------- */
-:root {
-  --glass-blur: 14px;
-  --glass-sat: 135%;
-  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
-  --glass-edge: rgba(255, 255, 255, 0.14);
-  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(255, 255, 255, 0.045), inset 0 0 40px rgba(255, 255, 255, 0.03);
-  --glass-drop: 0 20px 44px -28px rgba(0, 0, 0, 0.62);
-  --glass-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='80' height='80' filter='url(%23n)' opacity='0.06'/></svg>");
-}
 .desk-card, .desk-day-card, .desk-fast-card, .desk-tl-card, .desk-plan-card, .desk-debt-card,
 .desk-week-card, .desk-hadith-card, .mock-card, .mock-hadith, .mock-wird, .mock-more,
 .set-card, .stub, .place-bar, .adhkar-card, .adhkar-row, .mock-tabs, .live-card, .video-win {
@@ -184,20 +251,6 @@ body[data-theme="day"] .ticker-card .ticker-fade-bottom, body[data-theme="day"] 
 body[data-theme="night"] .mock-tabs { background-color: rgba(10, 15, 30, 0.82); }
 body[data-theme="day"] .mock-tabs { background-color: rgba(246, 248, 240, 0.9); }
 
-/* ---------- day: a real light skin, so the three moods read apart at a glance ---------- */
-body[data-theme="day"] {
-  --th-page: #eef0e6;
-  --th-ink: #1f2419;
-  --th-ink-2: rgba(31, 36, 25, 0.76);
-  --focus: #6f5410;
-  --th-accent: #6f5410;
-  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.46));
-  --glass-edge: rgba(58, 70, 44, 0.16);
-  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(58, 70, 44, 0.06), inset 0 0 40px rgba(255, 255, 255, 0.35);
-  --glass-drop: 0 18px 40px -26px rgba(52, 62, 40, 0.38);
-  background: var(--th-page);
-  color: #1f2419;
-}
 body[data-theme="day"] .app-atmo {
   background-image:
     linear-gradient(180deg, rgba(244, 247, 238, 0.60) 0%, rgba(240, 244, 232, 0.44) 40%, rgba(226, 233, 214, 0.52) 100%),
@@ -209,21 +262,52 @@ body[data-theme="day"] .app-atmo {
 body[data-theme="day"] .app-atmo::before,
 body[data-theme="day"] .app-atmo::after { content: none; }
 body[data-theme="day"] .app-grain { opacity: 0.07; mix-blend-mode: multiply; }
-/* the ink flips once, at the root, and every surface inherits it */
-body[data-theme="day"] :where(h1, h2, h3, h4, p, span, b, i, em, li, label, button, a, div, small, strong, td, th):not(:where(.mock-tab.is-active, .mock-tab.is-active *, .nav-up, .nav-up *, .nav-back, .nav-btn, .grp-ico, .grp-check, .sheet-done, .sheet .surah-count, .sheet .is-on, .sheet .is-on *)) { color: #1f2419 !important; }
 body[data-theme="day"] .mock-tab.is-active, body[data-theme="day"] .mock-tab.is-active * { color: var(--th-accent); }
-body[data-theme="day"] :where(.surah-caret, .reciter-caret) { border-top-color: #1f2419; }
-body[data-theme="day"] :where(small, i, em) { color: rgba(35, 42, 27, 0.82) !important; }
-body[data-theme="day"] :where(.set-input, .set-select) { background: rgba(255, 255, 255, 0.8); color: #1a1f14; }
-body[data-theme="day"] .set-select option { background: #f4f6ec; color: #1a1f14; }
+body[data-theme="day"] :where(.surah-caret, .reciter-caret) { border-top-color: var(--th-ink); }
+/* small print is a shade softer: the roles themselves carry it */
+body[data-theme="day"] :where(small, i, em) {
+  --t-ink: 35, 42, 27; --t-read: 35, 42, 27; --t-title: 35, 42, 27; --t-accent: 35, 42, 27;
+  --t-soft: 35, 42, 27; --t-bright: 35, 42, 27; --t-hover: 35, 42, 27; --t-lit: 35, 42, 27;
+  --t-turn: 35, 42, 27; --t-num: 35, 42, 27; --t-gold: 35, 42, 27; --t-sky: 35, 42, 27;
+  --t-inverse: 35, 42, 27; --t-on-gold: 35, 42, 27; --t-on-live: 35, 42, 27; --t-paper: 35, 42, 27;
+  --t-folio: 35, 42, 27; --t-band: 35, 42, 27;
+  --flat: 0.82;
+  --flat-ink: var(--quiet-ink);
+  color: var(--quiet-ink);
+}
+body[data-theme="day"] :where(.set-input, .set-select) { background: rgba(255, 255, 255, 0.8); color: var(--field-ink); }
+body[data-theme="day"] .set-select option { background: #f4f6ec; color: var(--field-ink); }
 body[data-theme="day"] :where(.set-font, .set-toggle, .adhkar-row, .desk-tl-card) { background-color: rgba(255, 255, 255, 0.5); }
 body[data-theme="day"] .set-font.is-on, body[data-theme="day"] .set-toggle.is-on { background-color: rgba(122, 90, 21, 0.12); border-color: rgba(122, 90, 21, 0.3); }
+/* a selected row in a bottom sheet keeps the app's own roles: it is a filled
+   control, not ink on the page */
+body[data-theme="day"] .sheet .is-on,
+body[data-theme="day"] .sheet .is-on * {
+  --t-ink: 244, 241, 232; --t-read: 246, 240, 228; --t-title: 246, 239, 224; --t-accent: 232, 201, 140;
+  --t-soft: 240, 220, 180; --t-bright: 246, 230, 196; --t-hover: 248, 233, 196; --t-lit: 246, 227, 189;
+  --t-turn: 240, 227, 196; --t-num: 236, 211, 156; --t-gold: 216, 178, 106; --t-sky: 255, 246, 232;
+  --t-inverse: 20, 23, 14; --t-on-gold: 27, 22, 8; --t-on-live: 36, 29, 15; --t-paper: 27, 26, 21;
+  --t-folio: 93, 72, 28; --t-band: 59, 47, 20;
+  --flat: initial;
+  --flat-ink: initial;
+}
+/* day has always shown the loading line's words; the other skins hide them */
+body[data-theme="day"] .pg-loading { color: var(--flat-ink); }
 /* the surfaces that stay dark keep their light ink */
-body[data-theme="day"] :where(.mock-sky, .video-win, .live-overlay-wait) :where(*) { color: var(--ink) !important; }
+body[data-theme="day"] :where(.mock-sky, .video-win, .live-overlay-wait) :where(*) {
+  --t-ink: 244, 241, 232; --t-read: 244, 241, 232; --t-title: 244, 241, 232; --t-accent: 244, 241, 232;
+  --t-soft: 244, 241, 232; --t-bright: 244, 241, 232; --t-hover: 244, 241, 232; --t-lit: 244, 241, 232;
+  --t-turn: 244, 241, 232; --t-num: 244, 241, 232; --t-gold: 244, 241, 232; --t-sky: 244, 241, 232;
+  --t-inverse: 244, 241, 232; --t-on-gold: 244, 241, 232; --t-on-live: 244, 241, 232; --t-paper: 244, 241, 232;
+  --t-folio: 244, 241, 232; --t-band: 244, 241, 232;
+  --flat: 1;
+  --flat-ink: var(--ink);
+  color: var(--ink);
+}
 body[data-theme="day"] .hero-sky { background-color: rgba(30, 36, 26, 0.55); }
 body[data-theme="day"] .desk-b-side { background-color: rgba(255, 255, 255, 0.55); }
-body[data-theme="day"] .mock-more { background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(58, 70, 44, 0.14); border-radius: 999px; padding: 3px 10px; color: #1f2419 !important; }
-body[data-theme="day"] .desk-b-side :where(*) { color: #1f2419; }
+body[data-theme="day"] .mock-more { background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(58, 70, 44, 0.14); border-radius: 999px; padding: 3px 10px; color: var(--flat-ink); }
+body[data-theme="day"] .desk-b-side :where(*) { color: var(--flat-ink); }
 
 /* ==========================================================================
    1) the material, stronger, and on every surface — not the home page only
@@ -233,26 +317,6 @@ body[data-theme="day"] .desk-b-side :where(*) { color: #1f2419; }
      small repeated controls — 114 surah cells each with a backdrop-filter
      would cost more than it shows
    ========================================================================== */
-:root {
-  --glass-blur: 16px;
-  --glass-sat: 150%;
-  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.115), rgba(255, 255, 255, 0.035));
-  --glass-edge: rgba(255, 255, 255, 0.17);
-  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 0 0 46px rgba(255, 255, 255, 0.045);
-  --glass-drop: 0 22px 46px -26px rgba(0, 0, 0, 0.66);
-  --tile-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
-  --tile-edge: rgba(255, 255, 255, 0.13);
-  --tile-hi: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-body[data-theme="day"] {
-  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.52));
-  --glass-edge: rgba(58, 70, 44, 0.18);
-  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(58, 70, 44, 0.07), inset 0 0 46px rgba(255, 255, 255, 0.42);
-  --glass-drop: 0 20px 44px -26px rgba(52, 62, 40, 0.42);
-  --tile-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.52));
-  --tile-edge: rgba(58, 70, 44, 0.16);
-  --tile-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-}
 
 /* surfaces that were flat on the inner screens */
 .mock-radio-hero, .radio-row, .radio-hero, .player-bar, .reciter-menu, .surah-menu,
@@ -366,20 +430,19 @@ body[data-theme="day"] :where(.mock-radio-hero, .radio-hero) {
   background-size: 80px 80px, auto;
   background-repeat: repeat, no-repeat;
   border: 1px solid var(--glass-edge);
-  color: var(--th-ink);
+  color: var(--flat-ink, var(--th-ink));
   box-shadow: var(--glass-hi), var(--glass-drop);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
 }
-.player-bar .pb-text b { color: var(--th-ink); }
-.player-bar .pb-text i, .player-bar .pb-x, .player-bar .live-rate button { color: var(--th-ink-2); }
-.player-bar .live-rate b { color: var(--th-accent); }
-.player-bar .pb-btn { color: var(--th-ink); background-image: var(--tile-bg); border: 1px solid var(--tile-edge); }
+.player-bar .pb-text b { color: var(--flat-ink, var(--th-ink)); }
+.player-bar .pb-text i, .player-bar .pb-x, .player-bar .live-rate button { color: var(--flat-ink, var(--th-ink-2)); }
+.player-bar .live-rate b { color: var(--flat-ink, var(--th-accent)); }
+.player-bar .pb-btn { color: var(--flat-ink, var(--th-ink)); background-image: var(--tile-bg); border: 1px solid var(--tile-edge); }
 .player-bar .pb-play { color: var(--accent-btn-ink); background: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom)); }
-body[data-theme="day"] .player-bar { color: #1f2419; }
-body[data-theme="day"] .player-bar :where(.pb-text b, .pb-btn, .pb-x) { color: #1f2419 !important; }
-body[data-theme="day"] .player-bar :where(.pb-text i, .live-rate button) { color: rgba(35, 42, 27, 0.72) !important; }
-body[data-theme="day"] .player-bar .live-rate b { color: #6f5410 !important; }
+body[data-theme="day"] .player-bar { color: var(--flat-ink); }
+body[data-theme="day"] .player-bar :where(.pb-text i, .live-rate button) { color: var(--faint-ink); }
+body[data-theme="day"] .player-bar .live-rate b { color: var(--th-accent); }
 
 /* ==========================================================================
    4) the listening card and the night sky: the graphic gets out of the text,
@@ -387,9 +450,9 @@ body[data-theme="day"] .player-bar .live-rate b { color: #6f5410 !important; }
    ========================================================================== */
 .lis-now { padding: 14px 16px; }
 .lis-now-text { gap: 4px; }
-.lis-by { font-size: calc(15px * var(--type-scale)); color: var(--th-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lis-meta { font-style: normal; font-size: calc(14.5px * var(--type-scale)); color: var(--th-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-body[data-theme="day"] .lis-meta, body[data-theme="day"] .lis-by { color: rgba(35, 42, 27, 0.72) !important; }
+.lis-by { font-size: calc(15px * var(--type-scale)); color: var(--flat-ink, var(--th-ink-2)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lis-meta { font-style: normal; font-size: calc(14.5px * var(--type-scale)); color: var(--flat-ink, var(--th-ink-2)); white-space: nowrap; font-variant-numeric: tabular-nums; }
+body[data-theme="day"] .lis-meta, body[data-theme="day"] .lis-by { color: var(--faint-ink); }
 /* the last row of surahs must not sit under the floating bar */
 body.has-bar[data-route="/listen"] .lis-wrap { padding-bottom: 8px; }
 
@@ -398,14 +461,6 @@ body.has-bar[data-route="/listen"] .lis-wrap { padding-bottom: 8px; }
    On a pale page a white card has nothing to be glass against, so the
    surface carries a faint green-cream tint and a visible edge instead.
    ========================================================================== */
-body[data-theme="day"] {
-  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.60), rgba(222, 232, 202, 0.46));
-  --glass-edge: rgba(58, 70, 44, 0.24);
-  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(58, 70, 44, 0.10), inset 0 0 40px rgba(255, 255, 255, 0.30);
-  --glass-drop: 0 20px 42px -26px rgba(52, 62, 40, 0.48);
-  --tile-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(226, 235, 209, 0.62));
-  --tile-edge: rgba(58, 70, 44, 0.20);
-}
 body[data-theme="day"] .mock-radio-hero,
 body[data-theme="day"] .radio-hero {
   background-image:
@@ -417,7 +472,6 @@ body[data-theme="day"] .radio-hero {
 /* ==========================================================================
    6) the reader's own type size, and the accent button that follows the skin
    ========================================================================== */
-:root { --type-scale: 1; }
 body[data-type="sm"] { --type-scale: 0.92; }
 body[data-type="lg"] { --type-scale: 1.2; }
 body[data-type="xl"] { --type-scale: 1.4; }
@@ -426,24 +480,18 @@ body[data-type="xl"] { --type-scale: 1.4; }
 .set-size {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   padding: 10px 4px; border-radius: 14px; cursor: pointer; font-family: inherit;
-  background-image: var(--tile-bg); border: 1px solid var(--tile-edge); color: var(--th-ink);
+  background-image: var(--tile-bg); border: 1px solid var(--tile-edge); color: var(--flat-ink, var(--th-ink));
   box-shadow: var(--tile-hi);
 }
 .set-size b { font-weight: 600; line-height: 1; }
-.set-size span { font-size: calc(13.5px * var(--type-scale)); color: var(--th-ink-2); }
+.set-size span { font-size: calc(13.5px * var(--type-scale)); color: var(--flat-ink, var(--th-ink-2)); }
 .set-size.is-on { border-color: var(--th-accent); box-shadow: var(--tile-hi), 0 0 0 1px var(--th-accent) inset; }
-.set-size.is-on span { color: var(--th-accent); }
-body[data-theme="day"] .set-size { color: #1f2419; }
-body[data-theme="day"] .set-size span { color: rgba(35, 42, 27, 0.72) !important; }
-body[data-theme="day"] .set-size.is-on { border-color: #6f5410; }
-body[data-theme="day"] .set-size.is-on span { color: #6f5410 !important; }
+.set-size.is-on span { color: var(--flat-ink, var(--th-accent)); }
+body[data-theme="day"] .set-size span { color: var(--faint-ink); }
+body[data-theme="day"] .set-size.is-on { border-color: var(--th-accent); }
+body[data-theme="day"] .set-size.is-on span { color: var(--th-accent); }
 
-/* every primary button takes its colour from the skin's accent.
-   plain tokens, not color-mix: the browser here drops the whole declaration
-   when it does not know the function, and the button keeps its old gold */
-:root { --accent-btn-top: #efd9a6; --accent-btn-bottom: #d8b26a; --accent-btn-ink: #14170e; --accent-btn-line: #d8b26a; }
-body[data-theme="night"] { --accent-btn-top: #f8ddb0; --accent-btn-bottom: #f0cf9a; --accent-btn-ink: #14170e; --accent-btn-line: #f0cf9a; }
-body[data-theme="day"] { --accent-btn-top: #e2c98d; --accent-btn-bottom: #b8933f; --accent-btn-ink: #1f2419; --accent-btn-line: #8a6a1f; }
+/* every primary button takes its colour from the skin's accent (--accent-btn-*) */
 body .pb-play, body .live-play, body .radio-row-play, body .reciter-play, body .lis-play, body .live-quran-play {
   background: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom));
   color: var(--accent-btn-ink) !important;
@@ -499,11 +547,11 @@ body[data-theme="night"][data-route="/quran"] { background: #0d0f0c; }
    نفس نسبة الأصل) فالنص بيقف جوه الإطار بالظبط */
 body[data-route="/quran"] .pg-sheet {
   position: relative; border-radius: 3px; overflow: hidden;
-  background: #f8f2df; color: #1b1a15;
+  background: #f8f2df; color: rgba(var(--t-paper), var(--flat, 1));
   padding: var(--pg-band);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
 }
-body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; color: #191813; }
+body[data-theme="night"][data-route="/quran"] .pg-sheet { background: #efe7d0; }
 
 /* صفحة القرآن كانت بتخفي الخلفية عشان الورقة تبقى ورق. لما بقى فيه صورة
    خلفية، بترجع تبان ورا الورقة في الثيمين اللي لهم صورة (ليل ونهار) بس —
@@ -543,7 +591,7 @@ body[data-theme="day"][data-route="/quran"] .app-atmo { display: block; }
 .pg-num {
   position: absolute; bottom: 0; left: 0; right: 0; height: 13.52%; z-index: 2;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Amiri', serif; font-size: 0.62em; color: #5d481c; pointer-events: none;
+  font-family: 'Amiri', serif; font-size: 0.62em; color: rgba(var(--t-folio), var(--flat, 1)); pointer-events: none;
 }
 
 /* شريط اسم السورة: الأصل المرسوم، والاسم في فتحته الوسطى */
@@ -553,7 +601,7 @@ body[data-route="/quran"] .pg-surah {
   aspect-ratio: 854.688 / 100;
   display: flex; align-items: center; justify-content: center;
 }
-body[data-route="/quran"] .pg-surah span { color: #3b2f14; font-size: 0.46em; }
+body[data-route="/quran"] .pg-surah span { color: rgba(var(--t-band), var(--flat, 1)); font-size: 0.46em; }
 
 body[data-route="/quran"] .pg-ayah.is-here {
   background: rgba(176, 138, 62, 0.20);
@@ -622,12 +670,6 @@ body[data-route="/quran"] .pg-ayah.is-here {
    بينزّل تباين النص لـ2:1. الحل على طبقة الزجاج نفسها: تلوين غامق شفاف
    فوق البلور، فالنص يفضل مقروء فوق أي جزء من الصورة.
    ========================================================================== */
-body[data-theme="night"] {
-  --glass-bg: linear-gradient(150deg, rgba(7, 11, 22, 0.68), rgba(7, 11, 22, 0.46));
-  --tile-bg: linear-gradient(160deg, rgba(7, 11, 22, 0.64), rgba(7, 11, 22, 0.44));
-  --glass-edge: rgba(214, 226, 255, 0.15);
-  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.18), inset 0 0 46px rgba(255, 255, 255, 0.02);
-}
 body[data-theme="night"] .day-sheet { background-image: var(--glass-noise), var(--glass-bg); }
 body .day-sheet-wrap .day-sheet { background-color: rgba(18, 22, 13, 0.95); }
 body[data-theme="night"] .day-sheet-wrap .day-sheet { background-color: rgba(9, 14, 28, 0.95); }
@@ -649,7 +691,11 @@ body[data-theme="day"] .hero-sky {
   border-color: rgba(58, 70, 44, 0.16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 40px -26px rgba(52, 62, 40, 0.35);
 }
-body[data-theme="day"] .hero-sky :where(*) { color: #1f2419 !important; }
+body[data-theme="day"] .hero-sky :where(*) {
+  --flat: 1;
+  --flat-ink: var(--th-ink);
+  color: var(--th-ink);
+}
 body[data-theme="day"] .hero-sky .mock-sky-chip { background-color: rgba(255, 255, 255, 0.66); border-color: rgba(58, 70, 44, 0.18); }
 /* النهار: شريط السما والجسم سطح واحد. قبل كده الصورة والفيد كانوا بيقفوا عند
    150px بضباب أبيض ٠.٩٥، والجسم بيبدأ عند ٠.٨٥ — يعني فرق ٢٤ مستوى على خط
