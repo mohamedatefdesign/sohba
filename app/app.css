@@ -480,11 +480,6 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
   font-family: inherit; font-size: calc(11.5px * var(--type-scale)); color: var(--ink);
   background: rgba(20, 23, 14, 0.9); border: 1px solid rgba(255, 255, 255, 0.14);
 }
-.listen-row {
-  display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
-  font-size: calc(11px * var(--type-scale)); color: var(--ink-2);
-}
-.listen-row .reciter-select { max-width: 200px; font-size: calc(11.5px * var(--type-scale)); }
 
 @media (min-width: 1025px) {
   .desk-reader-head .reciter-select { max-width: 210px; }
@@ -581,7 +576,6 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 
 /* on a phone both shapes come up from the bottom, where a thumb reaches */
 @media (max-width: 1024px) {
-  .listen-row .reciter-trigger { height: 36px; }
   .reciter-value { max-width: 190px; }
   .reciter-menu, .reciter-grid { padding: 8px; }
   .reciter-grid { grid-template-columns: 1fr; }
@@ -1007,7 +1001,6 @@ body[data-theme="day"] .had-search input::placeholder { color: var(--th-ink-2); 
 .set-toggle.is-on .set-toggle-dot { background: #d8b26a; box-shadow: 0 0 10px rgba(216, 178, 106, 0.8); }
 .set-note { margin: 0; font-size: calc(11px * var(--type-scale)); line-height: 1.7; color: var(--ink-2); }
 .set-about { margin: 0; font-size: calc(12px * var(--type-scale)); line-height: 1.9; color: var(--ink-2); }
-.set-mob { display: flex; flex-direction: column; gap: 18px; padding: 6px 2px 24px; }
 .mock-avatar {
   flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; text-decoration: none;
   font-weight: 700; font-size: calc(15px * var(--type-scale)); background: linear-gradient(180deg, #efd9a6, #d8b26a); color: #1b1608;
@@ -1116,11 +1109,6 @@ body[data-theme="day"] .had-search input::placeholder { color: var(--th-ink-2); 
 .had-credit { margin: 0 0 10px; font-size: calc(11.5px * var(--type-scale)); color: var(--ink-2); }
 .had-credit a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(232, 201, 140, 0.35); }
 
-.mob-back {
-  flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center;
-  text-decoration: none; color: #f0dcb4; font-size: calc(20px * var(--type-scale)); line-height: 1;
-  background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.08);
-}
 
 /* ============================================================================
    UI/UX Pro Max pass — corrections only.
@@ -1161,7 +1149,6 @@ a:active,
 .mob-check { min-height: 44px; }
 .desk-wird-btn { height: 44px; }
 .mock-icon-btn, .mock-avatar, .desk-avatar { width: 44px; height: 44px; }
-.mob-back { width: 44px; height: 44px; }
 .live-play { width: 44px; height: 44px; }
 .live-quran-play { width: 44px; height: 44px; }
 .reciter-trigger { height: 44px; }
@@ -1214,7 +1201,7 @@ a:active,
 }
 
 /* 5 · the last targets that a more specific rule was holding under 44 */
-.listen-row .reciter-trigger, .live-quran-head .reciter-trigger, .live-quran-row .reciter-trigger { height: 44px; }
+.live-quran-head .reciter-trigger, .live-quran-row .reciter-trigger { height: 44px; }
 .mock-body .had-search button, .had-search button { min-height: 44px; }
 .mock-more::after { inset: -14px -10px; }
 

@@ -47,7 +47,7 @@
     text-decoration: none; color: var(--accent); font-size: calc(15px * var(--type-scale));
   }
   .nav-up svg { width: 22px; height: 22px; }
-  body[data-theme="day"] .app-mobile .nav-up, body[data-theme="day"] .app-mobile .nav-up span { color: var(--th-accent) !important; }
+  body[data-theme="day"] .nav-up { color: #5d4408; }
   .nav-small {
     position: absolute; inset-inline: 92px; bottom: 0; height: 44px; line-height: 44px; text-align: center;
     overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: calc(16px * var(--type-scale)); font-weight: 600;
@@ -91,7 +91,7 @@
     content: ''; position: absolute; top: 0; inset-inline: 14px 0; height: 0.5px; background: rgba(255, 255, 255, 0.18);
   }
   .grp-row:has(.grp-ico) + .grp-row::before { inset-inline-start: 56px; }
-  body[data-theme="day"] .grp-row::before { background: rgba(58, 70, 44, 0.22) !important; }
+  body[data-theme="day"] .grp-row::before { background: rgba(58, 70, 44, 0.22); }
   .grp-row:active { background: rgba(255, 255, 255, 0.08); }
   .grp .reciter { display: block; }
   .grp-ico {
@@ -105,7 +105,7 @@
   .grp-value { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: calc(14px * var(--type-scale)); color: var(--ink-2); }
   .grp-chev { flex: none; width: 16px; height: 16px; opacity: 0.6; }
   .grp-check { flex: none; width: 20px; height: 20px; color: var(--accent); }
-  body[data-theme="day"] :is(.grp-check, .grp-ico) { color: var(--th-accent) !important; }
+  body[data-theme="day"] :is(.grp-check, .grp-ico) { color: #5d4408; }
   .grp-input, .grp-select {
     min-width: 0; max-width: 62%; min-height: 44px; border: 0; background: transparent; color: inherit;
     font-family: inherit; text-align: end; border-radius: 8px;
@@ -245,6 +245,10 @@
   body[data-theme="day"] .sheet-done { color: var(--th-accent); }
   .sheet-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
   .sheet .surah-list { overscroll-behavior: contain; }
+  body[data-theme="day"] .sheet .surah-search input { background: #fff; color: #1f2419; border-color: rgba(58, 70, 44, 0.3); }
+  body[data-theme="day"] .sheet .surah-search input::placeholder { color: rgba(31, 36, 25, 0.7); }
+  body[data-theme="day"] .sheet .surah-count { color: #5d4408; }
+  body[data-theme="day"] .grp-input::placeholder { color: rgba(31, 36, 25, 0.7); }
   .sheet .surah-row, .sheet .reciter-row { flex: none; min-height: 48px; border-radius: 0; padding-inline: 12px; }
   .sheet .surah-row + .surah-row, .sheet .reciter-row + .reciter-row { border-top: 1px solid rgba(255, 255, 255, 0.1); }
   .sheet .reciter-menu, .sheet .reciter-grid {
