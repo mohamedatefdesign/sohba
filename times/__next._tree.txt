@@ -1,6 +1,7 @@
-:HL["/sohba/_next/static/chunks/00gz-5c1ezx_x.css","style"]
-:HL["/sohba/_next/static/chunks/36nafup69d1dx.css","style"]
+:HL["/sohba/_next/static/chunks/15wz62wed8kob.css","style"]
+:HL["/sohba/_next/static/chunks/2hgkwwp0t_4ad.css","style"]
 :HC["/",""]
-2:[["children",{"s":"__PAGE__","h":160}]]
-1:[["children",{"s":"times","h":96,"c":"$Q2"}]]
-0:{"b":"Vn5sEzSNCJPKzDp9vhP_C","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"times","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"(app)","h":96,"c":"$Q2"}]]
+0:{"b":"ubCVrnT7_5tgG8AVKTQDl","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
