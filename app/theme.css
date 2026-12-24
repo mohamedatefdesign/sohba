@@ -426,13 +426,11 @@ body[data-theme="day"] :where(.mock-radio-hero, .radio-hero) {
 .lis-note { font-size: calc(13.5px * var(--type-scale)); }
 .lis-play { width: 48px; height: 48px; }
 .lis-play svg { width: 20px; height: 20px; }
-.mock-tab-label { font-size: calc(13.5px * var(--type-scale)); }
 
 @media (max-width: 359px) {
   .radio-row-text b { font-size: calc(17px * var(--type-scale)); }
   .radio-row-text span { font-size: calc(13.5px * var(--type-scale)); }
   .lis-cell span { font-size: calc(16px * var(--type-scale)); }
-  .mock-tab-label { font-size: calc(12.5px * var(--type-scale)); }
 }
 
 /* ==========================================================================
@@ -473,7 +471,6 @@ body[data-theme="night"]:not([data-route="/"]) .app-atmo .th-moon { display: non
 .lis-meta { font-style: normal; font-size: calc(13px * var(--type-scale)); color: var(--th-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 body[data-theme="day"] .lis-meta, body[data-theme="day"] .lis-by { color: rgba(35, 42, 27, 0.72) !important; }
 /* the last row of surahs must not sit under the floating bar */
-body.has-bar[data-route="/listen"] .app-mobile .mock-body { padding-bottom: calc(196px + env(safe-area-inset-bottom)); }
 body.has-bar[data-route="/listen"] .lis-wrap { padding-bottom: 8px; }
 
 /* ==========================================================================
@@ -570,9 +567,6 @@ body .pb-play, body .live-play, body .radio-row-play, body .reciter-play, body .
    بدل ما يزحم الاسم ويطلع بره الكارت */
 .mock-hero-main { flex-wrap: wrap; gap: 6px 10px; }
 .mock-count { min-width: 0; }
-/* لابل التاب في ١.٤ كان سطرُه أطول من البار بـ٣px — السطر بقى مضبوط على حجمه
-   بدل ما يتقص من تحت */
-.mock-tab-label { line-height: 1.2; }
 
 /* ===== صفحة القرآن: ورق مصحف مديني ===== */
 body[data-route="/quran"] .app-atmo,

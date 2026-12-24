@@ -101,15 +101,10 @@ a { color: inherit; }
   .app-mobile .mock-screen { position: relative; inset: auto; min-height: 100dvh; }
   .app-mobile .mock-island, .app-mobile .mock-home-bar, .app-mobile .mock-status { display: none; }
   .app-mobile .mock-body {
-    padding: 14px 20px calc(92px + env(safe-area-inset-bottom));
+    padding: 0 20px calc(var(--dock) + 20px);
     overflow: visible;
   }
   .app-mobile .mock-body > * { flex: none; }
-  .app-mobile .mock-tabs {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-    height: var(--tabbar);
-    padding-bottom: env(safe-area-inset-bottom);
-  }
 }
 
 /* ---------- placeholder screens (filled in the next stages) ---------- */
@@ -274,7 +269,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
   font-family: inherit;
 }
 @media (max-width: 1024px) {
-  .video-win { top: 8px; inset-inline: 8px; width: auto; }
+  .video-win { top: calc(env(safe-area-inset-top) + 8px); inset-inline: 8px; width: auto; }
   .video-win-stage { max-height: 32vh; }
 }
 
@@ -324,10 +319,6 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
   .pb-btn { width: 32px; height: 32px; }
   .pb-rate button { width: 28px; height: 28px; position: relative; }
   .pb-rate button::after { content: ''; position: absolute; inset: -8px 0; }
-}
-/* the page keeps room at the foot for the bar, so nothing sits under it */
-@media (max-width: 1024px) {
-  body.has-bar .app-mobile .mock-body { padding-bottom: calc(152px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 1025px) {
   body.has-bar .desk-b-main { padding-bottom: 92px; }
@@ -511,9 +502,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 
 /* the city and the prayer times live at the foot of the sidebar on a computer */
 .desk-place { display: none; }
-.app-mobile .mock-screen { box-sizing: border-box; padding-top: env(safe-area-inset-top); }
 .app-top-place:not(:empty) { padding-top: env(safe-area-inset-top); }
-.app-top-place:not(:empty) ~ .app-mobile .mock-screen { padding-top: 0; }
 @media (min-width: 1025px) {
   .desk-place { display: block; margin-top: 10px; }
   .desk-place .place-bar, .desk-place .place-mini {
@@ -720,8 +709,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
   color: var(--ink); background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1);
 }
 @media (max-width: 1024px) {
-  .adhan-banner { bottom: calc(92px + env(safe-area-inset-bottom)); }
-  body.has-bar .adhan-banner { bottom: calc(152px + env(safe-area-inset-bottom)); }
+  .adhan-banner { bottom: calc(var(--dock) + 12px); }
 }
 
 /* the adhan settings sit under the times grid, full width */
@@ -1321,7 +1309,6 @@ body[data-font="amiri"] { --ui-font: 'Amiri'; }
 .mob-sub, .mock-hijri { font-size: calc(14px * var(--type-scale)); }
 .brand-name { font-size: calc(16px * var(--type-scale)); }
 .brand-tag { font-size: calc(12px * var(--type-scale)); }
-.mock-tab-label { font-size: calc(12.5px * var(--type-scale)); }
 .desk-card-head h2 { font-size: calc(15.5px * var(--type-scale)); }
 .mock-part-name { font-size: calc(17px * var(--type-scale)); }
 .mock-part-meta, .mock-part-state { font-size: calc(13.5px * var(--type-scale)); }
@@ -1349,7 +1336,6 @@ body[data-font="amiri"] { --ui-font: 'Amiri'; }
   .adhkar-body { font-size: calc(19.5px * var(--type-scale)); }
   .adhkar-row-n { font-size: calc(15.5px * var(--type-scale)); }
   .app-mobile .had-range { font-size: calc(14px * var(--type-scale)); }
-  .mock-tabs { height: 76px; }
 }
 
 /* ===== ramadan: the day row is a button on both shells, and the card is one card ===== */

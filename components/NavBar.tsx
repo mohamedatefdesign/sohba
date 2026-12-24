@@ -1,0 +1,68 @@
+'use client';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { IconChevron } from './icons';
+import { willReturnTo } from './shellScroll';
+
+/**
+ * The phone's navigation bar: a large title in the page that hands over to a
+ * small centred one in the bar once it has scrolled away. A screen reached
+ * through «المزيد» gets a way back to it; a tab's own screen gets none.
+ */
+export default function NavBar({
+  title,
+  barTitle,
+  sub,
+  back,
+  icon,
+  kicker,
+  accessory,
+}: {
+  title: ReactNode;
+  /** the short title in the bar, where the large one is a sentence */
+  barTitle?: string;
+  sub?: ReactNode;
+  back?: boolean;
+  icon?: ReactNode;
+  kicker?: ReactNode;
+  accessory?: ReactNode;
+}) {
+  const bar = useRef<HTMLDivElement | null>(null);
+  const large = useRef<HTMLElement | null>(null);
+  const [at, setAt] = useState({ stuck: false, small: false });
+
+  useEffect(() => {
+    const on = () => {
+      if (!bar.current || !large.current || !bar.current.offsetHeight) return;
+      const edge = bar.current.getBoundingClientRect().bottom;
+      const heading = large.current.querySelector('h1') ?? large.current;
+      const next = { stuck: window.scrollY > 4, small: heading.getBoundingClientRect().bottom <= edge + 2 };
+      setAt((c) => (c.stuck === next.stuck && c.small === next.small ? c : next));
+    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+
+  return (
+    <>
+      <div ref={bar} className={`nav-bar${back ? '' : ' is-root'}${at.stuck ? ' is-stuck' : ''}${at.small ? ' is-small' : ''}`}>
+        {back ? (
+          <Link href="/more" scroll={false} className="nav-up" onClick={() => willReturnTo('/more')}>
+            <IconChevron className="nav-back-ico" />
+            <span>المزيد</span>
+          </Link>
+        ) : null}
+        <span className="nav-small" aria-hidden="true">{barTitle ?? title}</span>
+      </div>
+      <header ref={large} className="nav-large">
+        <div className="nav-large-text">
+          {kicker}
+          <h1 className={`mob-title${icon ? ' ram-title' : ''}`}>{icon}{title}</h1>
+          {sub ? <p className="mob-sub">{sub}</p> : null}
+        </div>
+        {accessory}
+      </header>
+    </>
+  );
+}
