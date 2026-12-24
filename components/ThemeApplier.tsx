@@ -1,37 +1,48 @@
 'use client';
 import { useEffect } from 'react';
-import { useThemeId, useThemeAuto, useTypeId } from '@/lib/prefs';
+import { useThemeId, useThemeAuto, useTypeId, usePrefsLoaded } from '@/lib/prefs';
 import { useNow } from '@/lib/useNow';
 import { usePlace } from '@/lib/place';
-import { isNight, placeDay } from '@/lib/prayer';
+import { autoWindow } from '@/lib/autoTheme';
+import { BAR, RESOLVED_KEY } from '@/lib/themeBoot';
 
-// what the browser paints its own bars with, per skin
-const BAR: Record<string, string> = { classic: '#0b0e08', night: '#070a16', day: '#e6eadc' };
-
-// Puts the chosen skin on <body data-theme>. With "auto" on, the night skin
-// takes over between maghrib and fajr using the same prayer numbers the rest
-// of the app shows, so nothing is guessed from the clock alone.
+// Keeps <body data-theme> on the chosen skin after the boot script has set it.
+// With "auto" on, the night skin takes over between maghrib and fajr using the
+// same prayer numbers the rest of the app shows. Nothing is written until the
+// stored choice, and with auto the time, are known.
 export default function ThemeApplier() {
   const theme = useThemeId();
   const auto = useThemeAuto();
   const now = useNow();
   const place = usePlace();
   const type = useTypeId();
+  const ready = usePrefsLoaded();
 
   useEffect(() => {
+    if (!ready) return;
     let id = theme;
-    if (auto && now) {
-      const day = placeDay(now);
-      if (day) id = isNight(now, day) ? 'night' : 'day';
+    if (auto) {
+      if (!now) return;
+      const resolved = autoWindow(now);
+      if (resolved) {
+        id = resolved.id;
+        try {
+          const next = JSON.stringify(resolved);
+          if (localStorage.getItem(RESOLVED_KEY) !== next) localStorage.setItem(RESOLVED_KEY, next);
+        } catch {
+          /* the next load guesses instead */
+        }
+      }
     }
-    document.body.dataset.theme = id;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR[id] ?? BAR.classic);
-  }, [theme, auto, now, place.id]);
+    if (document.body.dataset.theme !== id) document.body.dataset.theme = id;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && meta.getAttribute('content') !== BAR[id]) meta.setAttribute('content', BAR[id]);
+  }, [ready, theme, auto, now, place.id]);
 
   // the type size is a multiplier on the app's own scale, applied the same way
   useEffect(() => {
-    document.body.dataset.type = type;
-  }, [type]);
+    if (ready && document.body.dataset.type !== type) document.body.dataset.type = type;
+  }, [ready, type]);
 
   return null;
 }

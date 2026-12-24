@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import { useLevels } from './useLevels';
 import { BASE_PATH } from '@/lib/config';
@@ -211,8 +211,7 @@ function Body({ phone }: { phone?: boolean }) {
 
 export default function HadithClient() {
   return (
-    <AppShell
-      active="/hadith"
+    <Screen
       desktop={
         <>
           <header className="desk-b-head">

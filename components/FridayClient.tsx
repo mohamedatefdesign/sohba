@@ -5,7 +5,7 @@ import { fridayOf, getChecks, NO_CHECKS, subscribeChecks, toggleCheck } from '@/
 import { placeDate } from '@/lib/time';
 import { useNow } from '@/lib/useNow';
 import { useSyncExternalStore } from 'react';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import { IconCheck } from './icons';
 import { arNum, dayPhrase, dayUnit } from './Count';
@@ -35,18 +35,18 @@ function useFriday(now: Date | null) {
   return { date, days, day, khutba: day.dhuhr };
 }
 
+const at = (min: number | undefined) => (min == null ? '—:—' : `${clock(min).time} ${clock(min).mer}`);
+
 function Timeline({ now }: { now: Date | null }) {
   const f = useFriday(now);
-  const stations = f
-    ? [
-        { time: `${clock(f.day.fajr).time} ${clock(f.day.fajr).mer}`, title: 'الغسل والتبكير', meta: 'الغسل والتطيّب والبدري للمسجد — اليوم بيبدأ من هنا.', badge: 'عليك' },
+  const stations = [
+        { time: at(f?.day.fajr), title: 'الغسل والتبكير', meta: 'الغسل والتطيّب والبدري للمسجد — اليوم بيبدأ من هنا.', badge: 'عليك' },
         { time: 'بعد الفجر', title: 'سورة الكهف', meta: 'السورة كاملة، وبتتقرأ في أي وقت من يوم الجمعة.', badge: 'مستحب' },
         { time: 'قبل الظهر', title: 'أذكار الجمعة', meta: 'الصلاة على النبي والتكبير بين الخطبة والصلاة.', badge: 'مستحب' },
-        { time: `${clock(f.day.dhuhr).time} ${clock(f.day.dhuhr).mer}`, title: 'الظهر', meta: `وقت الظهر محسوب لـ${placeLabel()} · الخطبة والصلاة وقتهم بيحدده المسجد.`, badge: 'عليك' },
+        { time: at(f?.day.dhuhr), title: 'الظهر', meta: `وقت الظهر محسوب لـ${placeLabel()} · الخطبة والصلاة وقتهم بيحدده المسجد.`, badge: 'عليك' },
         { time: 'بعد الظهر', title: 'صلاة الجمعة', meta: 'ركعتين بعد الخطبة.', badge: 'عليك' },
-        { time: `${clock(f.day.asr).time} ${clock(f.day.asr).mer}`, title: 'بعد العصر', meta: 'وقت الدعاء آخر النهار.', badge: 'مستحب' },
-      ]
-    : [];
+        { time: at(f?.day.asr), title: 'بعد العصر', meta: 'وقت الدعاء آخر النهار.', badge: 'مستحب' },
+  ];
 
   return (
     <div className="mob-tl">
@@ -145,5 +145,5 @@ function FridayMob() {
 }
 
 export default function FridayClient() {
-  return <AppShell active="/friday" desktop={<FridayDesk />} mobile={<FridayMob />} />;
+  return <Screen desktop={<FridayDesk />} mobile={<FridayMob />} />;
 }

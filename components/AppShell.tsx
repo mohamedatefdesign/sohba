@@ -1,5 +1,5 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { APP } from '@/lib/config';
@@ -9,11 +9,12 @@ import {
   IconAdhkar, IconClock, IconFriday, IconHadith, IconSabha, IconHome, IconMoon, IconMore, IconPlay, IconQuran, IconRadio, IconRamadan, IconSources, IconWird, IconWirdTab,
 } from './icons';
 import { loadPlace, usePlace } from '@/lib/place';
-import { loadPrefs, useFontId, useMethodId } from '@/lib/prefs';
+import { loadPrefs, useFontId, useMethodId, usePrefsLoaded } from '@/lib/prefs';
 import { IconSettings } from './icons';
 import { PlaceBar } from './PlaceBar';
 import ThemeApplier from './ThemeApplier';
-import { tabOf, tabTap } from './shellNav';
+import { Slot } from './Screen';
+import { routeOf, tabOf, tabTap } from './shellNav';
 import { memory, restoreScroll, willReturnTo } from './shellScroll';
 
 const NAV = [
@@ -52,30 +53,25 @@ function SidebarFoot() {
   );
 }
 
-export default function AppShell({
-  active,
-  desktop,
-  mobile,
-}: {
-  active: string;
-  desktop: React.ReactNode;
-  mobile: React.ReactNode;
-}) {
-  const pathname = usePathname();
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  // static export hands back '/quran/'; the tabs and the stylesheet ask for '/quran'
+  const path = routeOf(usePathname());
   const place = usePlace();
   const methodId = useMethodId();
   const fontId = useFontId();
+  const ready = usePrefsLoaded();
   useEffect(() => {
     loadPlace();
     loadPrefs();
   }, []);
   useEffect(() => {
+    // until the stored choice is read, what the boot script wrote stands
+    if (!ready) return;
     document.body.classList.toggle('font-amiri', fontId === 'amiri');
     document.body.dataset.font = fontId;
-  }, [fontId]);
-  const path = (pathname ?? '/').replace(/\/+$/, '') || '/';
+  }, [ready, fontId]);
   // a tab comes back to where it was left
-  useEffect(() => restoreScroll(path), [path]);
+  useLayoutEffect(() => restoreScroll(path), [path]);
   const tapTab = (e: React.MouseEvent, href: string) => {
     if (tabTap(href, path) === 'top') {
       e.preventDefault();
@@ -85,18 +81,17 @@ export default function AppShell({
       willReturnTo(href);
     }
   };
-  // the stylesheet asks which route it is on
-  useEffect(() => {
-    // static export hands back '/quran/'; the stylesheet asks for '/quran'
-    document.body.dataset.route = (pathname ?? '/').replace(/\/+$/, '') || '/';
-    return () => { delete document.body.dataset.route; };
-  }, [pathname]);
+  // the stylesheet asks which route it is on: replaced in place, before the new
+  // screen is painted, and never taken away in between
+  useLayoutEffect(() => {
+    document.body.dataset.route = path;
+  }, [path]);
   // settings changes the very values this key is made of: remounting it would drop focus and scroll
-  const placeKey = active === '/settings' ? '' : `${place.id}:${place.lat},${place.lon}:${methodId}:${fontId}`;
+  const placeKey = path === '/settings' ? '' : `${place.id}:${place.lat},${place.lon}:${methodId}:${fontId}`;
   return (
     <NowProvider>
         <ThemeApplier />
-        <div className="app-atmo" aria-hidden="true"><span className="th-moon" /></div>
+        <div className="app-atmo" aria-hidden="true" />
         <div className="app-grain" aria-hidden="true">
           <svg><filter id="app-grain-f"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" /></filter><rect width="100%" height="100%" filter="url(#app-grain-f)" /></svg>
         </div>
@@ -118,7 +113,7 @@ export default function AppShell({
 
             <nav className="desk-nav">
               {NAV.map(({ href, label, Icon }) => (
-                <Link key={href} href={href} className={`desk-nav-item${active === href ? ' is-active' : ''}`} aria-current={active === href ? 'page' : undefined}>
+                <Link key={href} href={href} className={`desk-nav-item${path === href ? ' is-active' : ''}`} aria-current={path === href ? 'page' : undefined}>
                   <span className="desk-nav-ico"><Icon /></span>
                   <span className="desk-nav-label">{label}</span>
                 </Link>
@@ -133,19 +128,23 @@ export default function AppShell({
             <div className="desk-side-foot"><SidebarFoot /></div>
           </aside>
 
-          <main key={`${pathname}-${placeKey}`} className="desk-b-main route-in">{desktop}</main>
+          <main key={`${path}-${placeKey}`} className="desk-b-main">
+            <Slot.Provider value="desk">{children}</Slot.Provider>
+          </main>
         </div>
 
         {/* any link out of a screen notes where that screen was */}
         <div className="app-mobile mock-frame" onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) memory.save(path, window.scrollY); }}>
           <div className="mock-screen" dir="rtl" lang="ar">
-            <div key={`${pathname}-${placeKey}`} className="mock-body route-in">{mobile}</div>
+            <div key={`${path}-${placeKey}`} className="mock-body">
+              <Slot.Provider value="mobile">{children}</Slot.Provider>
+            </div>
             <nav className="mock-tabs">
               {TABS.map(({ href, label, Icon }) => {
                 // screens without a tab of their own are reached through «المزيد»
-                const on = tabOf(active) === href;
+                const on = tabOf(path) === href;
                 return (
-                  <Link key={href} href={href} scroll={false} onClick={(e) => tapTab(e, href)} className={`mock-tab${on ? ' is-active' : ''}`} aria-current={active === href ? 'page' : undefined}>
+                  <Link key={href} href={href} scroll={false} onClick={(e) => tapTab(e, href)} className={`mock-tab${on ? ' is-active' : ''}`} aria-current={path === href ? 'page' : undefined}>
                     <span className="mock-tab-icon"><Icon /></span>
                     <span className="mock-tab-label">{label}</span>
                   </Link>

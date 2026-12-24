@@ -4,7 +4,7 @@ import hadithData from '@/data/hadiths.json';
 import { APP } from '@/lib/config';
 import { greeting } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import adhkarData from '@/data/adhkar-full.json';
 import HadithTicker, { type TickerItem } from './HadithTicker';
@@ -90,5 +90,5 @@ function HomeMobile() {
 }
 
 export default function HomeClient() {
-  return <AppShell active="/" desktop={<HomeDesk />} mobile={<HomeMobile />} />;
+  return <Screen desktop={<HomeDesk />} mobile={<HomeMobile />} />;
 }

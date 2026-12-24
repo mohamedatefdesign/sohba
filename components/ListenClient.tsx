@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import ReciterPicker from './ReciterPicker';
 import { IconPause, IconPlay } from './icons';
@@ -113,5 +113,5 @@ function Listen({ phone }: { phone?: boolean }) {
 }
 
 export default function ListenClient() {
-  return <AppShell active="/listen" desktop={<Listen />} mobile={<Listen phone />} />;
+  return <Screen desktop={<Listen />} mobile={<Listen phone />} />;
 }

@@ -24,7 +24,7 @@ export const FONT_OPTIONS: { id: FontId; label: string; note: string }[] = [
 export const THEME_OPTIONS: { id: ThemeId; label: string; note: string }[] = [
   { id: 'classic', label: 'الحالي', note: 'التصميم الأساسي كما هو — زيتوني غامق وذهبي' },
   { id: 'day', label: 'نهار', note: 'ضباب طبيعة زيتوني، تدرّج غامق فوقه، وكروت زجاج بحدود فاتحة' },
-  { id: 'night', label: 'ليل', note: 'سماء كحلية بنجوم وهلال وجبال مرسومة، ووهج وردي عند الأفق' },
+  { id: 'night', label: 'ليل', note: 'صورة ليلية للمسجد بالهلال والنجوم، وكروت زجاج غامقة' },
 ];
 
 // how big the interface reads. one multiplier drives the whole UI scale, so a
@@ -69,12 +69,12 @@ export function loadPrefs() {
     themeAuto = localStorage.getItem(THEME_AUTO_KEY) === '1';
     const ty = localStorage.getItem(TYPE_KEY);
     if (ty && TYPE_OPTIONS.some((o) => o.id === ty)) type = ty as TypeId;
-    // whoever is already rendered reads these on mount, before this load ran:
-    // tell them the stored values are in
-    emit();
   } catch {
     /* defaults stand */
   }
+  // whoever is already rendered reads these on mount, before this load ran:
+  // tell them the stored values are in
+  emit();
 }
 
 export const getName = () => name;
@@ -149,6 +149,8 @@ const subscribe = (fn: () => void) => {
   return () => listeners.delete(fn);
 };
 
+/** false until the stored values are in: on the server and while hydrating too */
+export const usePrefsLoaded = () => useSyncExternalStore(subscribe, () => loaded, () => false);
 export const useName = () => useSyncExternalStore(subscribe, getName, () => '');
 export const useMethodId = () => useSyncExternalStore(subscribe, getMethodId, () => 'auto' as MethodId);
 export const useFontId = () => useSyncExternalStore(subscribe, getFontId, () => 'plex' as FontId);

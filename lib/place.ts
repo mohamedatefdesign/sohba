@@ -69,7 +69,10 @@ function read(): Place | null {
     if (!raw) return null;
     const p = JSON.parse(raw) as Place;
     if (typeof p?.lat !== 'number' || typeof p?.lon !== 'number') return null;
-    return p;
+    if (typeof p.id !== 'string' || typeof p.label !== 'string') return null;
+    // throws on a zone the clock does not know, which every screen would then do
+    new Intl.DateTimeFormat('en-US', { timeZone: p.tz });
+    return typeof p.tz === 'string' ? p : null;
   } catch {
     return null;
   }

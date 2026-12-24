@@ -4,13 +4,16 @@ import { APP } from '@/lib/config';
 import { clock, clockAt, nextPrayer, placeDay } from '@/lib/prayer';
 import { placeDate } from '@/lib/time';
 import { useNow } from '@/lib/useNow';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import AdhanCard from './AdhanCard';
 import { getPlace, placeLabel, usePlace } from '@/lib/place';
 import { methodLabel } from '@/lib/solar';
 
-type Row = { key: string; name: string; at: number; isPrayer: boolean };
+type Row = { key: string; name: string; at: number | null; isPrayer: boolean };
+// before the clock is known the rows hold their place, so nothing moves when it is
+const timeOf = (at: number | null) => (at == null ? { time: '—:—', mer: '' } : clock(at));
+const EMPTY_WEEK = Array.from({ length: 7 }, () => null);
 const order: [string, string, boolean][] = [
   ['fajr', 'الفجر', true],
   ['sunrise', 'الشروق', false],
@@ -58,7 +61,7 @@ function TimesDesk() {
   const nextClock = next ? clock(next.at) : null;
   const leftMin = next ? Math.ceil(next.minutesLeft) : 0;
 
-  const rows: Row[] = day ? order.map(([key, name, isPrayer]) => ({ key, name, at: day[key as 'fajr'], isPrayer })) : [];
+  const rows: Row[] = order.map(([key, name, isPrayer]) => ({ key, name, at: day ? day[key as 'fajr'] : null, isPrayer }));
   const drift = (a?: number, b?: number) => (a != null && b != null ? b - a : 0);
   const daylight = day ? day.maghrib - day.sunrise : 0;
 
@@ -93,9 +96,9 @@ function TimesDesk() {
           <span className="desk-bar" aria-hidden="true"><span style={{ width: `${next ? Math.round(next.progress * 100) : 0}%` }} /></span>
           <div className="desk-now-list">
             {rows.map((r) => {
-              const c = clock(r.at);
+              const c = timeOf(r.at);
               const isNext = next ? r.name === next.name : false;
-              const past = r.at <= minute && !isNext;
+              const past = r.at != null && r.at <= minute && !isNext;
               return (
                 <div className={`desk-now-row${isNext ? ' is-next' : ''}${past || !r.isPrayer ? ' is-dim' : ''}`} key={r.key}>
                   <span>{r.name}</span>
@@ -114,7 +117,13 @@ function TimesDesk() {
           </div>
           <div className="desk-week-table">
             <div className="desk-wrow is-head"><span>اليوم</span><span>الفجر</span><span>الظهر</span><span>العصر</span><span>المغرب</span><span>العشاء</span><span>النهار</span></div>
-            {week.map(({ date, day: d }, i) => (
+            {week.length === 0 ? EMPTY_WEEK.map((_, i) => (
+              <div className={`desk-wrow${i === 0 ? ' is-today' : ''}`} key={i} aria-hidden="true">
+                <span className="desk-wday">—<span><bdi className="mock-num">—</bdi></span>{i === 0 ? <b className="desk-wtag">اليوم</b> : null}</span>
+                {[0, 1, 2, 3, 4].map((k) => <span className="desk-wtime" key={k}><bdi className="mock-num">—:—</bdi></span>)}
+                <span className="desk-wtrack" />
+              </div>
+            )) : week.map(({ date, day: d }, i) => (
               <div className={`desk-wrow${i === 0 ? ' is-today' : ''}${date.getDay() === 5 ? ' is-friday' : ''}`} key={d.key}>
                 <span className="desk-wday">{d.weekday}<span><bdi className="mock-num">{date.getDate()}</bdi></span>
                   {i === 0 ? <b className="desk-wtag">اليوم</b> : date.getDay() === 5 ? <b className="desk-wtag is-soft">جمعة</b> : null}
@@ -153,7 +162,7 @@ function TimesMob() {
   const minute = now ? clockAt(now).minuteOfDay : 0;
   const nextClock = next ? clock(next.at) : null;
   const leftMin = next ? Math.ceil(next.minutesLeft) : 0;
-  const rows: Row[] = day ? order.map(([key, name, isPrayer]) => ({ key, name, at: day[key as 'fajr'], isPrayer })) : [];
+  const rows: Row[] = order.map(([key, name, isPrayer]) => ({ key, name, at: day ? day[key as 'fajr'] : null, isPrayer }));
   const daylight = day ? day.maghrib - day.sunrise : 0;
 
   return (
@@ -184,14 +193,14 @@ function TimesMob() {
 
           <div className="mob-rows">
             {rows.map((r) => {
-              const c = clock(r.at);
+              const c = timeOf(r.at);
               const isNext = next ? r.name === next.name : false;
-              const past = r.at <= minute && !isNext;
+              const past = r.at != null && r.at <= minute && !isNext;
               return (
                 <div className={`mob-row${isNext ? ' is-next' : ''}${past ? ' is-past' : ''}`} key={r.key}>
                   <div>
                     <div className="mob-row-name">{r.name}</div>
-                    <div className="mob-row-note">{isNext ? `الصلاة الجاية · باقي ${leftMin} دقيقة` : !r.isPrayer ? 'مش صلاة — بيحدد آخر وقت الفجر' : past ? 'عدّت' : ''}</div>
+                    <div className="mob-row-note">{isNext ? `الصلاة الجاية · باقي ${leftMin} دقيقة` : !r.isPrayer ? 'مش صلاة — بيحدد آخر وقت الفجر' : past ? 'عدّت' : <span aria-hidden="true">&nbsp;</span>}</div>
                   </div>
                   <div className="mob-row-time"><bdi className="mock-num">{c.time}</bdi><span className="mock-mer">{c.mer}</span></div>
                 </div>
@@ -204,7 +213,12 @@ function TimesMob() {
           <div className="mob-sect"><h2>الأسبوع</h2><span>{week.length ? weekRange(week[0].date, week[week.length - 1].date, ' – ') : ''}</span></div>
           <div className="mob-week">
             <div className="mob-wrow is-head"><span>اليوم</span><span>الفجر</span><span>الظهر</span><span>العصر</span><span>المغرب</span><span>العشاء</span></div>
-            {week.map(({ date, day: d }, i) => (
+            {week.length === 0 ? EMPTY_WEEK.map((_, i) => (
+              <div className={`mob-wrow${i === 0 ? ' is-today' : ''}`} key={i} aria-hidden="true">
+                <span className="mob-wd">— <b><bdi className="mock-num">—</bdi></b></span>
+                {[0, 1, 2, 3, 4].map((k) => <span key={k}><bdi className="mock-num">—:—</bdi></span>)}
+              </div>
+            )) : week.map(({ date, day: d }, i) => (
               <div className={`mob-wrow${i === 0 ? ' is-today' : ''}`} key={d.key}>
                 <span className="mob-wd">{d.weekday} <b><bdi className="mock-num">{date.getDate()}</bdi></b></span>
                 {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((k) => {
@@ -228,5 +242,5 @@ function TimesMob() {
 }
 
 export default function TimesClient() {
-  return <AppShell active="/times" desktop={<TimesDesk />} mobile={<TimesMob />} />;
+  return <Screen desktop={<TimesDesk />} mobile={<TimesMob />} />;
 }

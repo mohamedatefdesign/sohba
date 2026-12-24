@@ -28,7 +28,7 @@
   --ink-inverse: #14170e;
 }
 
-/* ---------- night: sky, stars, crescent, drawn mountains ---------- */
+/* ---------- night: the photo and its scrim ---------- */
 body[data-theme="night"] {
   --th-page: #070a16;
   --th-ink: #f2f4fb;
@@ -42,8 +42,7 @@ body[data-theme="night"] {
   background: var(--th-page);
 }
 
-/* the drawn sky (stars + mountains) is replaced by the owner's photo: one
-   image, one scrim, nothing painted on top of it. */
+/* the owner's photo: one image, one scrim, nothing painted on top of it */
 body[data-theme="night"] .app-atmo {
   background-image:
     linear-gradient(180deg, rgba(5, 9, 20, 0.62) 0%, rgba(5, 9, 20, 0.50) 38%, rgba(4, 7, 15, 0.72) 78%, rgba(3, 5, 11, 0.88) 100%),
@@ -54,72 +53,6 @@ body[data-theme="night"] .app-atmo {
 }
 body[data-theme="night"] .app-atmo::before,
 body[data-theme="night"] .app-atmo::after { content: none; }
-body[data-theme="night"] .app-atmo .th-moon { display: none; }
-body[data-theme="night"] .app-atmo::before {
-  content: '';
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(2px 2px at 32.74% 10.2%, rgba(255,255,255,0.38), rgba(255,255,255,0) 100%),
-    radial-gradient(1.6px 1.6px at 81.48% 6.74%, rgba(255,255,255,0.38), rgba(255,255,255,0) 100%),
-    radial-gradient(1.4px 1.4px at 50.73% 3.29%, rgba(255,255,255,0.6), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 24.58% 34.61%, rgba(255,255,255,0.85), rgba(255,255,255,0) 100%),
-    radial-gradient(2px 2px at 13.13% 14.62%, rgba(255,255,255,0.7), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 7.06% 36.72%, rgba(255,255,255,0.94), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 5.57% 53.37%, rgba(255,255,255,0.6), rgba(255,255,255,0) 100%),
-    radial-gradient(1.6px 1.6px at 53.99% 35.83%, rgba(255,255,255,0.84), rgba(255,255,255,0) 100%),
-    radial-gradient(2px 2px at 18.71% 36.48%, rgba(255,255,255,0.46), rgba(255,255,255,0) 100%),
-    radial-gradient(1.6px 1.6px at 10.55% 44.44%, rgba(255,255,255,0.39), rgba(255,255,255,0) 100%),
-    radial-gradient(1.4px 1.4px at 21.18% 42.5%, rgba(255,255,255,0.82), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 46.63% 57.33%, rgba(255,255,255,0.53), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 78.85% 43.64%, rgba(255,255,255,0.4), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 30.42% 31.2%, rgba(255,255,255,0.79), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 29.22% 60.79%, rgba(255,255,255,0.66), rgba(255,255,255,0) 100%),
-    radial-gradient(1.4px 1.4px at 17.17% 21.87%, rgba(255,255,255,0.6), rgba(255,255,255,0) 100%),
-    radial-gradient(1.6px 1.6px at 95.28% 5.73%, rgba(255,255,255,0.69), rgba(255,255,255,0) 100%),
-    radial-gradient(2px 2px at 86.8% 20.14%, rgba(255,255,255,0.56), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 49.67% 49.61%, rgba(255,255,255,0.85), rgba(255,255,255,0) 100%),
-    radial-gradient(2px 2px at 93.58% 29.92%, rgba(255,255,255,0.39), rgba(255,255,255,0) 100%),
-    radial-gradient(1.6px 1.6px at 72.65% 19.89%, rgba(255,255,255,0.95), rgba(255,255,255,0) 100%),
-    radial-gradient(1.4px 1.4px at 81.55% 18.36%, rgba(255,255,255,0.88), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 35.01% 58.38%, rgba(255,255,255,0.45), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 12.48% 4.6%, rgba(255,255,255,0.43), rgba(255,255,255,0) 100%),
-    radial-gradient(1.4px 1.4px at 25.27% 24.85%, rgba(255,255,255,0.4), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 45.02% 34.52%, rgba(255,255,255,0.84), rgba(255,255,255,0) 100%),
-    radial-gradient(1.4px 1.4px at 85.67% 17.98%, rgba(255,255,255,0.94), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 67.91% 24.21%, rgba(255,255,255,0.44), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 18.27% 15.15%, rgba(255,255,255,0.36), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 82.45% 12.12%, rgba(255,255,255,0.35), rgba(255,255,255,0) 100%),
-    radial-gradient(1.6px 1.6px at 42.06% 23.52%, rgba(255,255,255,0.54), rgba(255,255,255,0) 100%),
-    radial-gradient(1.6px 1.6px at 13.3% 53.41%, rgba(255,255,255,0.74), rgba(255,255,255,0) 100%),
-    radial-gradient(2px 2px at 73.5% 28.86%, rgba(255,255,255,0.83), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 39.45% 25.34%, rgba(255,255,255,0.64), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 40.24% 12.63%, rgba(255,255,255,0.61), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 11.77% 37.64%, rgba(255,255,255,0.35), rgba(255,255,255,0) 100%),
-    radial-gradient(1px 1px at 15.82% 7.19%, rgba(255,255,255,0.72), rgba(255,255,255,0) 100%),
-    radial-gradient(1.4px 1.4px at 7.89% 13.69%, rgba(255,255,255,0.44), rgba(255,255,255,0) 100%);
-  opacity: 0.9;
-}
-body[data-theme="night"] .app-atmo::after {
-  content: '';
-  position: absolute; inset: auto 0 0 0; height: 30vh;
-  background: linear-gradient(180deg, #101633 0%, #090d1c 100%);
-  clip-path: polygon(0 74%, 7% 52%, 13% 63%, 21% 38%, 29% 58%, 37% 44%, 45% 62%, 54% 40%, 62% 58%, 70% 34%, 78% 55%, 86% 42%, 93% 60%, 100% 48%, 100% 100%, 0 100%);
-  opacity: 0.95;
-}
-/* the crescent: one lit disc, one sky-coloured disc biting into it */
-body[data-theme="night"] .app-atmo .th-moon {
-  position: absolute; top: 7vh; inset-inline-start: 12%; width: 54px; height: 54px; border-radius: 50%;
-  background: #f6efdc; box-shadow: 0 0 46px 10px rgba(246, 239, 220, 0.28);
-  opacity: 0.9;
-}
-body[data-theme="night"] .app-atmo .th-moon::after {
-  content: ''; position: absolute; top: -9px; inset-inline-start: 15px; width: 54px; height: 54px; border-radius: 50%;
-  background: #0a1024;
-}
-@media (min-width: 1025px) {
-  body[data-theme="night"] .app-atmo .th-moon { top: 9vh; inset-inline-start: 16%; width: 64px; height: 64px; }
-}
-
 /* glass surfaces: same spacing, same sizes, only the material changes */
 body[data-theme="night"] .desk-card,
 body[data-theme="night"] .mock-card,
@@ -196,11 +129,6 @@ body[data-theme="day"] .brand-tag,
 body[data-theme="day"] .mock-card-src,
 body[data-theme="day"] .desk-card-head h2 { color: var(--th-accent); }
 
-/* the crescent sits in the sky card, not over the greeting */
-body[data-theme="night"] .app-atmo .th-moon { top: 176px; inset-inline-start: 16%; width: 44px; height: 44px; }
-@media (min-width: 1025px) {
-  body[data-theme="night"] .app-atmo .th-moon { top: 190px; inset-inline-start: 18%; width: 52px; height: 52px; }
-}
 /* the ticker's fade edges were olive; they follow the skin instead of banding over it */
 body[data-theme="night"] .ticker-fade-top { background: linear-gradient(180deg, rgba(11, 18, 38, 0.97) 0%, rgba(11, 18, 38, 0.6) 55%, rgba(11, 18, 38, 0) 100%); }
 body[data-theme="night"] .ticker-fade-bottom { background: linear-gradient(0deg, rgba(11, 18, 38, 0.97) 0%, rgba(11, 18, 38, 0.6) 55%, rgba(11, 18, 38, 0) 100%); }
@@ -280,7 +208,6 @@ body[data-theme="day"] .app-atmo {
 }
 body[data-theme="day"] .app-atmo::before,
 body[data-theme="day"] .app-atmo::after { content: none; }
-body[data-theme="day"] .app-atmo .th-moon { display: none; }
 body[data-theme="day"] .app-grain { opacity: 0.07; mix-blend-mode: multiply; }
 /* the ink flips once, at the root, and every surface inherits it */
 body[data-theme="day"] :where(h1, h2, h3, h4, p, span, b, i, em, li, label, button, a, div, small, strong, td, th):not(:where(.mock-tab.is-active, .mock-tab.is-active *, .nav-up, .nav-up *, .nav-back, .nav-btn, .grp-ico, .grp-check, .sheet-done, .sheet .surah-count, .sheet .is-on, .sheet .is-on *)) { color: #1f2419 !important; }
@@ -387,47 +314,47 @@ body[data-theme="day"] :where(.mock-radio-hero, .radio-hero) {
 }
 .radio-row-text { gap: 5px; }
 .radio-row-text b { font-size: calc(18.5px * var(--type-scale)); line-height: 1.35; white-space: normal; overflow: visible; text-overflow: clip; }
-.radio-row-text span { font-size: calc(14.5px * var(--type-scale)); line-height: 1.45; }
-.radio-row-tile { flex: none; width: 46px; height: 46px; border-radius: 14px; font-size: calc(12.5px * var(--type-scale)); }
+.radio-row-text span { font-size: calc(15.5px * var(--type-scale)); line-height: 1.45; }
+.radio-row-tile { flex: none; width: 46px; height: 46px; border-radius: 14px; font-size: calc(14px * var(--type-scale)); }
 .radio-row-play { flex: none; width: 46px; height: 46px; }
 .radio-row-play svg { width: 16px; height: 16px; }
 .radio-chans .radio-row { padding: 14px; }
-.radio-chans .radio-row-tile { width: 46px; height: 46px; font-size: calc(12.5px * var(--type-scale)); }
+.radio-chans .radio-row-tile { width: 46px; height: 46px; font-size: calc(14px * var(--type-scale)); }
 .radio-chans .radio-row-text b { font-size: calc(18.5px * var(--type-scale)); }
 .radio-hero-text h2, .mock-radio-hero .radio-hero-text h2 { font-size: calc(21px * var(--type-scale)); }
-.radio-hero-text p { font-size: calc(15px * var(--type-scale)); }
-.mock-radio-hero .radio-tile, .radio-tile { width: 54px; height: 54px; border-radius: 17px; font-size: calc(12.5px * var(--type-scale)); }
-.live-badge { font-size: calc(13px * var(--type-scale)); }
-.live-kind { font-size: calc(13px * var(--type-scale)); }
+.radio-hero-text p { font-size: calc(16px * var(--type-scale)); }
+.mock-radio-hero .radio-tile, .radio-tile { width: 54px; height: 54px; border-radius: 17px; font-size: calc(14px * var(--type-scale)); }
+.live-badge { font-size: calc(14.5px * var(--type-scale)); }
+.live-kind { font-size: calc(14.5px * var(--type-scale)); }
 .live-name { font-size: calc(19px * var(--type-scale)); line-height: 1.35; }
-.live-sub { font-size: calc(14px * var(--type-scale)); line-height: 1.45; }
-.live-tile { width: 50px; height: 50px; font-size: calc(12.5px * var(--type-scale)); border-radius: 16px; }
+.live-sub { font-size: calc(15px * var(--type-scale)); line-height: 1.45; }
+.live-tile { width: 50px; height: 50px; font-size: calc(14px * var(--type-scale)); border-radius: 16px; }
 .live-switch { gap: 8px; margin-top: 14px; }
-.live-chip { font-size: calc(14px * var(--type-scale)); padding: 10px 0; }
-.live-quran-label { font-size: calc(13.5px * var(--type-scale)); }
-.live-quran .surah-trigger h2 { font-size: calc(16px * var(--type-scale)); }
-.reciter-trigger { height: 44px; font-size: calc(14px * var(--type-scale)); }
-.reciter-key { font-size: calc(13px * var(--type-scale)); }
-.reciter-value { font-size: calc(16px * var(--type-scale)); max-width: 200px; }
-.live-count button { font-size: calc(13px * var(--type-scale)); }
-.live-count span { font-size: calc(13px * var(--type-scale)); }
+.live-chip { font-size: calc(15px * var(--type-scale)); padding: 10px 0; }
+.live-quran-label { font-size: calc(15px * var(--type-scale)); }
+.live-quran .surah-trigger h2 { font-size: calc(16.5px * var(--type-scale)); }
+.reciter-trigger { height: 44px; font-size: calc(15px * var(--type-scale)); }
+.reciter-key { font-size: calc(14.5px * var(--type-scale)); }
+.reciter-value { font-size: calc(16.5px * var(--type-scale)); max-width: 200px; }
+.live-count button { font-size: calc(14.5px * var(--type-scale)); }
+.live-count span { font-size: calc(14.5px * var(--type-scale)); }
 
 /* the surah grid: two columns, a number you can see and a name you can read */
 .lis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 768px) { .lis-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
 .lis-cell { min-height: 64px; padding: 9px 12px; border-radius: 16px; }
-.lis-cell b { font-size: calc(13.5px * var(--type-scale)); }
+.lis-cell b { font-size: calc(15px * var(--type-scale)); }
 .lis-cell span { font-size: calc(17.5px * var(--type-scale)); line-height: 1.25; white-space: normal; }
 .lis-now-text b { font-size: calc(19px * var(--type-scale)); }
-.lis-now-text span { font-size: calc(14px * var(--type-scale)); }
-.lis-note { font-size: calc(13.5px * var(--type-scale)); }
+.lis-now-text span { font-size: calc(15px * var(--type-scale)); }
+.lis-note { font-size: calc(15px * var(--type-scale)); }
 .lis-play { width: 48px; height: 48px; }
 .lis-play svg { width: 20px; height: 20px; }
 
 @media (max-width: 359px) {
   .radio-row-text b { font-size: calc(17px * var(--type-scale)); }
-  .radio-row-text span { font-size: calc(13.5px * var(--type-scale)); }
-  .lis-cell span { font-size: calc(16px * var(--type-scale)); }
+  .radio-row-text span { font-size: calc(15px * var(--type-scale)); }
+  .lis-cell span { font-size: calc(16.5px * var(--type-scale)); }
 }
 
 /* ==========================================================================
@@ -458,14 +385,10 @@ body[data-theme="day"] .player-bar .live-rate b { color: #6f5410 !important; }
    4) the listening card and the night sky: the graphic gets out of the text,
    the meta line stops breaking, and the grid clears the fixed bar
    ========================================================================== */
-/* the crescent sat exactly where the reciter's name is once the type grew:
-   it keeps the home page, where the sky card covers it, and leaves the
-   reading screens to their text */
-body[data-theme="night"]:not([data-route="/"]) .app-atmo .th-moon { display: none; }
 .lis-now { padding: 14px 16px; }
 .lis-now-text { gap: 4px; }
-.lis-by { font-size: calc(14px * var(--type-scale)); color: var(--th-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lis-meta { font-style: normal; font-size: calc(13px * var(--type-scale)); color: var(--th-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lis-by { font-size: calc(15px * var(--type-scale)); color: var(--th-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lis-meta { font-style: normal; font-size: calc(14.5px * var(--type-scale)); color: var(--th-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 body[data-theme="day"] .lis-meta, body[data-theme="day"] .lis-by { color: rgba(35, 42, 27, 0.72) !important; }
 /* the last row of surahs must not sit under the floating bar */
 body.has-bar[data-route="/listen"] .lis-wrap { padding-bottom: 8px; }
@@ -507,7 +430,7 @@ body[data-type="xl"] { --type-scale: 1.4; }
   box-shadow: var(--tile-hi);
 }
 .set-size b { font-weight: 600; line-height: 1; }
-.set-size span { font-size: calc(11.5px * var(--type-scale)); color: var(--th-ink-2); }
+.set-size span { font-size: calc(13.5px * var(--type-scale)); color: var(--th-ink-2); }
 .set-size.is-on { border-color: var(--th-accent); box-shadow: var(--tile-hi), 0 0 0 1px var(--th-accent) inset; }
 .set-size.is-on span { color: var(--th-accent); }
 body[data-theme="day"] .set-size { color: #1f2419; }

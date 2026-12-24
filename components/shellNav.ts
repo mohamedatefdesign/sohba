@@ -2,6 +2,9 @@
 
 export const TAB_ROOTS = ['/', '/quran', '/listen', '/times', '/more'] as const;
 
+/** the pathname as the tabs and the stylesheet spell it: no trailing slash */
+export const routeOf = (pathname: string | null) => (pathname ?? '/').replace(/\/+$/, '') || '/';
+
 export const isTabRoot = (path: string) => (TAB_ROOTS as readonly string[]).includes(path);
 
 /** the tab a screen lives under: screens without one of their own are under «المزيد» */

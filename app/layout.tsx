@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { APP, BASE_PATH } from '@/lib/config';
 import PlayerHost from '@/components/PlayerHost';
 import ServiceWorker from '@/components/ServiceWorker';
+import { BOOT_SCRIPT } from '@/lib/themeBoot';
 import './fonts.css';
 import './design.css';
 import './responsive.css';
@@ -27,7 +28,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0b0e08',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -36,7 +36,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl">
-      <body>
+      {/* the boot script writes the skin on <body> before React sees it */}
+      <body suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <PlayerHost>{children}</PlayerHost>
         <ServiceWorker />
       </body>

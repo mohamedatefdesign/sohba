@@ -1,9 +1,9 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import meta from '@/data/quran-meta.json';
 import { BASE_PATH } from '@/lib/config';
 import Link from 'next/link';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import { IconPlay, IconPause, IconChevron, IconExpand, IconShrink } from './icons';
 import { useLive } from './live';
 import ReciterPicker from './ReciterPicker';
@@ -51,8 +51,9 @@ type Pos = { surah: number; ayah: number };
 
 function readPos(): Pos | null {
   try {
-    const raw = localStorage.getItem(POS_KEY);
-    return raw ? (JSON.parse(raw) as Pos) : null;
+    const p = JSON.parse(localStorage.getItem(POS_KEY) ?? 'null') as Pos | null;
+    const s = SURAHS.find((x) => x.n === p?.surah);
+    return p && s && Number.isInteger(p.ayah) && p.ayah >= 1 && p.ayah <= s.verses ? p : null;
   } catch {
     return null;
   }
@@ -218,7 +219,7 @@ function QuranDesk() {
   const [page, setPage] = useState(1);
   const [fs, setFs] = useState(false);
   useFullScreen(fs);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const p = readPos();
     setPos(p);
     if (p) {
@@ -307,7 +308,7 @@ function QuranMob() {
   const [page, setPage] = useState(1);
   const [fs, setFs] = useState(false);
   useFullScreen(fs);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const p = readPos();
     setPos(p);
     if (p) {
@@ -452,5 +453,5 @@ function QuranMob() {
 }
 
 export default function QuranClient() {
-  return <AppShell active="/quran" desktop={<QuranDesk />} mobile={<QuranMob />} />;
+  return <Screen desktop={<QuranDesk />} mobile={<QuranMob />} />;
 }

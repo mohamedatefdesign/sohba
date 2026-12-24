@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { CitySheet } from './Grouped';
 import { CITIES, decline, hasChosen, placeFromCoords, setPlace, usePlace } from '@/lib/place';
 
@@ -10,6 +11,9 @@ export function PlaceBar() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  // the strip outlives the screen now: its sheet must not follow to the next one
+  const pathname = usePathname();
+  useEffect(() => setPicking(false), [pathname]);
 
   useEffect(() => {
     setReady(hasChosen());

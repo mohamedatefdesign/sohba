@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { APP } from '@/lib/config';
 import { clock, hijriMonthView, type Day } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import BottomSheet from './BottomSheet';
 import { usePhone } from './usePhone';
@@ -226,5 +226,5 @@ function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day
 }
 
 export default function RamadanClient() {
-  return <AppShell active="/ramadan" desktop={<RamDesk />} mobile={<RamMob />} />;
+  return <Screen desktop={<RamDesk />} mobile={<RamMob />} />;
 }
