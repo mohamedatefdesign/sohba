@@ -1,6 +1,6 @@
 'use client';
 import { APP } from '@/lib/config';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import { IconSources } from './icons';
 
@@ -80,8 +80,7 @@ function Note() {
 
 export default function SourcesClient() {
   return (
-    <AppShell
-      active="/sources"
+    <Screen
       desktop={
         <>
           <header className="desk-b-head">

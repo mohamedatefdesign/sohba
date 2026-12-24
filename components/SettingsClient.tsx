@@ -5,7 +5,7 @@ import { CITIES, usePlace, setPlace } from '@/lib/place';
 import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS, useFontId, setFontId, useMethodId, setMethodId, useName, setName, useThemeId, setThemeId, useThemeAuto, setThemeAuto, useTypeId, setTypeId } from '@/lib/prefs';
 import { ADHAN_LIMIT, ADHAN_VOICES, primeChime, getAdhanPrefs, setAdhanPrefs, type AdhanPrefs } from '@/lib/adhan';
 import { RECITERS, useLive } from './live';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import { Choice, CityRow, Group, Switch } from './Grouped';
 import ReciterPicker from './ReciterPicker';
@@ -308,8 +308,7 @@ function PhoneFields() {
 
 export default function SettingsClient() {
   return (
-    <AppShell
-      active="/settings"
+    <Screen
       desktop={
         <>
           <header className="desk-b-head">

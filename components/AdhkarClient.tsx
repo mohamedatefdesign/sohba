@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import data from '@/data/adhkar-full.json';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import { useLevels } from './useLevels';
 import { IconAdhkar, IconMore, IconPlay, IconPause } from './icons';
@@ -109,8 +109,7 @@ function Body({ phone }: { phone?: boolean }) {
 
 export default function AdhkarClient() {
   return (
-    <AppShell
-      active="/adhkar"
+    <Screen
       desktop={
         <>
           <header className="desk-b-head">

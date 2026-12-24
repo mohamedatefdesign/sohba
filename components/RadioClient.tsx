@@ -1,6 +1,6 @@
 'use client';
 import channelData from '@/data/channels.json';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import { IconPause, IconPlay } from './icons';
 import { useLive, type RadioStation } from './live';
@@ -128,5 +128,5 @@ function RadioMob() {
 }
 
 export default function RadioClient() {
-  return <AppShell active="/radio" desktop={<RadioDesk />} mobile={<RadioMob />} />;
+  return <Screen desktop={<RadioDesk />} mobile={<RadioMob />} />;
 }

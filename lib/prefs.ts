@@ -69,12 +69,12 @@ export function loadPrefs() {
     themeAuto = localStorage.getItem(THEME_AUTO_KEY) === '1';
     const ty = localStorage.getItem(TYPE_KEY);
     if (ty && TYPE_OPTIONS.some((o) => o.id === ty)) type = ty as TypeId;
-    // whoever is already rendered reads these on mount, before this load ran:
-    // tell them the stored values are in
-    emit();
   } catch {
     /* defaults stand */
   }
+  // whoever is already rendered reads these on mount, before this load ran:
+  // tell them the stored values are in
+  emit();
 }
 
 export const getName = () => name;
@@ -149,6 +149,8 @@ const subscribe = (fn: () => void) => {
   return () => listeners.delete(fn);
 };
 
+/** false until the stored values are in: on the server and while hydrating too */
+export const usePrefsLoaded = () => useSyncExternalStore(subscribe, () => loaded, () => false);
 export const useName = () => useSyncExternalStore(subscribe, getName, () => '');
 export const useMethodId = () => useSyncExternalStore(subscribe, getMethodId, () => 'auto' as MethodId);
 export const useFontId = () => useSyncExternalStore(subscribe, getFontId, () => 'plex' as FontId);

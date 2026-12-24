@@ -5,7 +5,7 @@ import { APP } from '@/lib/config';
 import { hijriLabel, placeDay } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
 import { dayIndex, todayKey, updateToday, useWird, writeWird, type Plan } from '@/lib/wird';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import { IconAdhkar, IconCheck, IconChevron, IconQuran, IconSparkle } from './icons';
 import { useWirdToday } from './WirdCard';
@@ -314,5 +314,5 @@ function WirdMob() {
 }
 
 export default function WirdClient() {
-  return <AppShell active="/wird" desktop={<WirdDesk />} mobile={<WirdMob />} />;
+  return <Screen desktop={<WirdDesk />} mobile={<WirdMob />} />;
 }

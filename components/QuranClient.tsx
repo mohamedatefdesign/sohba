@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import meta from '@/data/quran-meta.json';
 import { BASE_PATH } from '@/lib/config';
 import Link from 'next/link';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import { IconPlay, IconPause, IconChevron, IconExpand, IconShrink } from './icons';
 import { useLive } from './live';
 import ReciterPicker from './ReciterPicker';
@@ -452,5 +452,5 @@ function QuranMob() {
 }
 
 export default function QuranClient() {
-  return <AppShell active="/quran" desktop={<QuranDesk />} mobile={<QuranMob />} />;
+  return <Screen desktop={<QuranDesk />} mobile={<QuranMob />} />;
 }

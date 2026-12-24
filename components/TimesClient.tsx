@@ -4,7 +4,7 @@ import { APP } from '@/lib/config';
 import { clock, clockAt, nextPrayer, placeDay } from '@/lib/prayer';
 import { placeDate } from '@/lib/time';
 import { useNow } from '@/lib/useNow';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import AdhanCard from './AdhanCard';
 import { getPlace, placeLabel, usePlace } from '@/lib/place';
@@ -228,5 +228,5 @@ function TimesMob() {
 }
 
 export default function TimesClient() {
-  return <AppShell active="/times" desktop={<TimesDesk />} mobile={<TimesMob />} />;
+  return <Screen desktop={<TimesDesk />} mobile={<TimesMob />} />;
 }

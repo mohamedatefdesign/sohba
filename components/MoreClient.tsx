@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { APP } from '@/lib/config';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import { Group } from './Grouped';
 import { IconAdhkar, IconChevron, IconClock, IconFriday, IconHadith, IconSabha, IconSettings, IconQuran, IconRadio, IconRamadan, IconSources, IconWird } from './icons';
@@ -74,8 +74,7 @@ function About() {
 
 export default function MoreClient() {
   return (
-    <AppShell
-      active="/more"
+    <Screen
       desktop={
         <>
           <header className="desk-b-head">

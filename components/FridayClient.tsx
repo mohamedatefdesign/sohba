@@ -5,7 +5,7 @@ import { fridayOf, getChecks, NO_CHECKS, subscribeChecks, toggleCheck } from '@/
 import { placeDate } from '@/lib/time';
 import { useNow } from '@/lib/useNow';
 import { useSyncExternalStore } from 'react';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import { IconCheck } from './icons';
 import { arNum, dayPhrase, dayUnit } from './Count';
@@ -145,5 +145,5 @@ function FridayMob() {
 }
 
 export default function FridayClient() {
-  return <AppShell active="/friday" desktop={<FridayDesk />} mobile={<FridayMob />} />;
+  return <Screen desktop={<FridayDesk />} mobile={<FridayMob />} />;
 }

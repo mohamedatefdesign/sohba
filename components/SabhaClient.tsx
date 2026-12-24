@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import AppShell from './AppShell';
+import Screen from './Screen';
 import NavBar from './NavBar';
 import { IconCheck } from './icons';
 
@@ -191,5 +191,5 @@ function Sabha({ mode }: { mode: 'desk' | 'mob' }) {
 }
 
 export default function SabhaClient() {
-  return <AppShell active="/sabha" desktop={<Sabha mode="desk" />} mobile={<Sabha mode="mob" />} />;
+  return <Screen desktop={<Sabha mode="desk" />} mobile={<Sabha mode="mob" />} />;
 }

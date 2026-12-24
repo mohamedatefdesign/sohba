@@ -1,5 +1,4 @@
-// where each tab was left, kept for as long as the app is open. every screen
-// mounts its own shell, so this has to live outside them
+// where each tab was left, kept for as long as the app is open
 import { scrollMemory } from './shellNav';
 
 export const memory = scrollMemory();
@@ -8,7 +7,7 @@ let pending: string | null = null;
 /** ask the next screen to come back to where it was */
 export const willReturnTo = (path: string) => { pending = path; };
 
-/** called by the screen that just mounted */
+/** called by the shell when the screen changes */
 export function restoreScroll(path: string) {
   if (pending !== path) return undefined;
   const y = memory.read(path);
