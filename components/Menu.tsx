@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import BottomSheet from './BottomSheet';
+import { usePhone } from './usePhone';
 
 type Box = { top: number; right: number; width: number; maxH: number };
 
@@ -16,8 +18,11 @@ export default function Menu({
   onClose,
   width,
   className,
+  title = '',
   children,
 }: {
+  /** the heading of the phone's sheet */
+  title?: string;
   open: boolean;
   anchor: RefObject<HTMLElement | null>;
   onClose: () => void;
@@ -29,8 +34,10 @@ export default function Menu({
   const [box, setBox] = useState<Box | null>(null);
   const layer = useRef<HTMLDivElement | null>(null);
 
+  const phone = usePhone();
+
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open || phone) return;
     const place = () => {
       const el = anchor.current;
       if (!el) return;
@@ -58,18 +65,18 @@ export default function Menu({
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };
-  }, [open, anchor, width]);
+  }, [open, anchor, width, phone]);
 
   const placed = box !== null;
   useEffect(() => {
-    if (!open || !placed) return;
+    if (!open || !placed || phone) return;
     const el = layer.current?.querySelector<HTMLElement>('input, [aria-selected="true"], button');
     el?.focus({ preventScroll: true });
     if (el?.getAttribute('aria-selected') === 'true') el.scrollIntoView({ block: 'nearest' });
-  }, [open, placed]);
+  }, [open, placed, phone]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || phone) return;
     const onDown = (e: Event) => {
       const t = e.target as Node;
       if (layer.current?.contains(t)) return;
@@ -88,9 +95,12 @@ export default function Menu({
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open, anchor, onClose]);
+  }, [open, anchor, onClose, phone]);
 
   if (!open) return null;
+  if (phone) {
+    return <BottomSheet title={title} onClose={onClose} className={className}>{children}</BottomSheet>;
+  }
   return createPortal(
     <div
       ref={layer}

@@ -283,7 +283,7 @@ body[data-theme="day"] .app-atmo::after { content: none; }
 body[data-theme="day"] .app-atmo .th-moon { display: none; }
 body[data-theme="day"] .app-grain { opacity: 0.07; mix-blend-mode: multiply; }
 /* the ink flips once, at the root, and every surface inherits it */
-body[data-theme="day"] :where(h1, h2, h3, h4, p, span, b, i, em, li, label, button, a, div, small, strong, td, th):not(:where(.mock-tab.is-active, .mock-tab.is-active *)) { color: #1f2419 !important; }
+body[data-theme="day"] :where(h1, h2, h3, h4, p, span, b, i, em, li, label, button, a, div, small, strong, td, th):not(:where(.mock-tab.is-active, .mock-tab.is-active *, .nav-up, .nav-up *, .nav-back, .nav-btn, .grp-ico, .grp-check, .sheet-done, .sheet .surah-count, .sheet .is-on, .sheet .is-on *)) { color: #1f2419 !important; }
 body[data-theme="day"] .mock-tab.is-active, body[data-theme="day"] .mock-tab.is-active * { color: var(--th-accent); }
 body[data-theme="day"] :where(.surah-caret, .reciter-caret) { border-top-color: #1f2419; }
 body[data-theme="day"] :where(small, i, em) { color: rgba(35, 42, 27, 0.82) !important; }
@@ -343,10 +343,7 @@ body .menu-layer { background-color: rgba(20, 24, 15, 0.92); }
 body[data-theme="night"] .menu-layer { background-color: rgba(11, 16, 32, 0.92); }
 
 /* small repeated controls: same light, no blur */
-.lis-cell, .lis-now, .reciter-trigger, .surah-trigger, .mob-back, .mob-item-ico,
-.radio-row-play, .adhan-btn, .live-quran .surah-trigger, .mock-seg, .mob-seg,
-.mob-seg-opt:not(.is-on), .live-chip:not(.is-on), .adhan-chip, .mock-more,
-.set-font:not(.is-on), .set-toggle:not(.is-on), .reciter-row {
+.lis-cell, .lis-now, .reciter-trigger, .surah-trigger, .mob-item-ico, .radio-row-play, .adhan-btn, .live-quran .surah-trigger, .mock-seg, .mob-seg, .mob-seg-opt:not(.is-on), .live-chip:not(.is-on), .adhan-chip, .mock-more, .set-font:not(.is-on), .set-toggle:not(.is-on), .reciter-row {
   background-color: transparent;
   background-image: var(--tile-bg);
   border: 1px solid var(--tile-edge);
@@ -426,13 +423,11 @@ body[data-theme="day"] :where(.mock-radio-hero, .radio-hero) {
 .lis-note { font-size: calc(13.5px * var(--type-scale)); }
 .lis-play { width: 48px; height: 48px; }
 .lis-play svg { width: 20px; height: 20px; }
-.mock-tab-label { font-size: calc(13.5px * var(--type-scale)); }
 
 @media (max-width: 359px) {
   .radio-row-text b { font-size: calc(17px * var(--type-scale)); }
   .radio-row-text span { font-size: calc(13.5px * var(--type-scale)); }
   .lis-cell span { font-size: calc(16px * var(--type-scale)); }
-  .mock-tab-label { font-size: calc(12.5px * var(--type-scale)); }
 }
 
 /* ==========================================================================
@@ -473,7 +468,6 @@ body[data-theme="night"]:not([data-route="/"]) .app-atmo .th-moon { display: non
 .lis-meta { font-style: normal; font-size: calc(13px * var(--type-scale)); color: var(--th-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 body[data-theme="day"] .lis-meta, body[data-theme="day"] .lis-by { color: rgba(35, 42, 27, 0.72) !important; }
 /* the last row of surahs must not sit under the floating bar */
-body.has-bar[data-route="/listen"] .app-mobile .mock-body { padding-bottom: calc(196px + env(safe-area-inset-bottom)); }
 body.has-bar[data-route="/listen"] .lis-wrap { padding-bottom: 8px; }
 
 /* ==========================================================================
@@ -558,28 +552,18 @@ body .pb-play, body .live-play, body .radio-row-play, body .reciter-play, body .
 .mock-head-acts { flex: 0 1 auto; min-width: 0; }
 /* اسم المقرئ: يتمطّط للعرض المتاح بدل ما يدفع الصف */
 .live-quran-head { min-width: 0; }
-.live-quran-head .reciter, .listen-row .reciter { min-width: 0; max-width: 100%; }
-.live-quran-head .reciter-trigger, .listen-row .reciter-trigger { max-width: 100%; min-width: 0; }
-.live-quran-head .reciter-value, .listen-row .reciter-value { max-width: 100%; }
+.live-quran-head .reciter { min-width: 0; max-width: 100%; }
+.live-quran-head .reciter-trigger { max-width: 100%; min-width: 0; }
+.live-quran-head .reciter-value { max-width: 100%; }
 /* أضيق من ٣٦٠: صف العنوان يبقى سطرين، وصف المصحف يبقى سطرين كمان */
 @media (max-width: 359px) {
-  /* every line of header given back is page: the juz and count are on the page itself */
-  body[data-route="/quran"] .mock-head .mob-sub { display: none; }
   .mock-head { flex-wrap: wrap; }
   .mock-head-acts { width: 100%; }
-  /* صف المصحف في ٣٢٠: الزرار بيفضل أيقونته بس (aria-label موجود)، فالصف
-     يفضل سطر واحد والورقة ما تتغطاش */
-  .pg-play span { display: none; }
-  .pg-play { padding-inline: 8px; margin-inline: 4px; }
-  .pg-bar { gap: 8px; }
 }
 /* العدّاد الكبير + اسم الصلاة: لما ما يتسعوش في سطر واحد، العدّاد ينزل سطر تحته
    بدل ما يزحم الاسم ويطلع بره الكارت */
 .mock-hero-main { flex-wrap: wrap; gap: 6px 10px; }
 .mock-count { min-width: 0; }
-/* لابل التاب في ١.٤ كان سطرُه أطول من البار بـ٣px — السطر بقى مضبوط على حجمه
-   بدل ما يتقص من تحت */
-.mock-tab-label { line-height: 1.2; }
 
 /* ===== صفحة القرآن: ورق مصحف مديني ===== */
 body[data-route="/quran"] .app-atmo,
@@ -651,9 +635,6 @@ body[data-route="/quran"] .pg-surah span { color: #3b2f14; font-size: 0.46em; }
 body[data-route="/quran"] .pg-ayah.is-here {
   background: rgba(176, 138, 62, 0.20);
   box-shadow: inset 0 0 0 1px rgba(140, 106, 40, 0.35);
-}
-@media (max-width: 1024px) {
-  body[data-route="/quran"] .pg-wrap { padding-inline: 6px; }
 }
 
 @media (min-width: 900px) {

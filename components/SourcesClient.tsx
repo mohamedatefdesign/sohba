@@ -1,6 +1,7 @@
 'use client';
 import { APP } from '@/lib/config';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
 import { IconSources } from './icons';
 
 // every link here was opened and read before it shipped; the line under each
@@ -97,12 +98,7 @@ export default function SourcesClient() {
       }
       mobile={
         <>
-          <header className="mock-head">
-            <div className="mock-head-text">
-              <h1 className="mob-title">مصادر دينية</h1>
-              <p className="mob-sub">للرجوع للنص الأصلي</p>
-            </div>
-          </header>
+          <NavBar back title="مصادر دينية" sub="للرجوع للنص الأصلي" />
           <List />
           <Note />
         </>

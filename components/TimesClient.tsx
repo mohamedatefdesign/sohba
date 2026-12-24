@@ -5,6 +5,7 @@ import { clock, clockAt, nextPrayer, placeDay } from '@/lib/prayer';
 import { placeDate } from '@/lib/time';
 import { useNow } from '@/lib/useNow';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
 import AdhanCard from './AdhanCard';
 import { getPlace, placeLabel, usePlace } from '@/lib/place';
 import { methodLabel } from '@/lib/solar';
@@ -157,12 +158,7 @@ function TimesMob() {
 
   return (
     <>
-      <header className="mock-head">
-        <div className="mock-head-text">
-          <h1 className="mob-title">المواقيت</h1>
-          <p className="mob-sub">{day ? `${day.weekday} ${day.hijriDay} ${day.hijriMonth} ${day.hijriYear} · تقديري · ${placeLabel()}` : placeLabel()}</p>
-        </div>
-      </header>
+      <NavBar title="المواقيت" sub={day ? `${day.weekday} ${day.hijriDay} ${day.hijriMonth} ${day.hijriYear} · تقديري · ${placeLabel()}` : placeLabel()} />
 
       <div className="mob-seg">
         <button type="button" className={`mob-seg-opt${tab === 'today' ? ' is-on' : ''}`} aria-pressed={tab === 'today'} onClick={() => setTab('today')}>النهاردة</button>

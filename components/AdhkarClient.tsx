@@ -3,6 +3,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import data from '@/data/adhkar-full.json';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
+import { useLevels } from './useLevels';
 import { IconAdhkar, IconMore, IconPlay, IconPause } from './icons';
 import { BASE_PATH } from '@/lib/config';
 import { useLive } from './live';
@@ -15,10 +17,10 @@ const byName = (n: string) => CATS.find((c) => c.name === n) ?? null;
 
 const ar = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 
-function Section({ cat, onBack, playing, onPlay }: { cat: Cat; onBack: () => void; playing: string | null; onPlay: (key: string, src: string) => void }) {
+function Section({ cat, onBack, playing, onPlay }: { cat: Cat; onBack?: () => void; playing: string | null; onPlay: (key: string, src: string) => void }) {
   return (
     <>
-      <button type="button" className="adhkar-back" onClick={onBack}>› رجوع للأقسام</button>
+      {onBack ? <button type="button" className="adhkar-back" onClick={onBack}>› رجوع للأقسام</button> : null}
       <div className="adhkar-head">
         <h2>{cat.name}</h2>
         <span><Count n={cat.items.length} forms={FORMS.dhikr} /></span>
@@ -66,8 +68,9 @@ function Index({ onPick }: { onPick: (n: string) => void }) {
   );
 }
 
-function Body() {
+function Body({ phone }: { phone?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
+  const levels = useLevels(open ? 1 : 0);
   const { now, playing: sounding, playDhikr, pause } = useLive();
   const cat = open ? byName(open) : null;
   // the dhikr's own sound reports into the same bottom bar as the Quran and the
@@ -80,13 +83,27 @@ function Body() {
     }
     playDhikr({ key, label: cat?.name ?? 'ذكر', sub: 'ذكر · حصن المسلم', src });
   };
+  const pick = (name: string) => {
+    if (phone) levels.down();
+    setOpen(name);
+  };
   return (
-    <div className="adhkar-wrap">
-      {cat ? <Section cat={cat} onBack={() => setOpen(null)} playing={playing} onPlay={onPlay} /> : <Index onPick={setOpen} />}
-      <p className="adhkar-src">
-        الأذكار من حصن المسلم · <bdi>{(data as { source: string }).source.split(' — ')[0]}</bdi> · لا تُغيّر ألفاظها
-      </p>
-    </div>
+    <>
+      {phone ? (
+        <NavBar
+          back
+          up={cat ? { label: 'الأبواب', onUp: () => { levels.up(); setOpen(null); } } : null}
+          title="الأذكار"
+          sub={<><bdi className="mock-num">{ar(267)}</bdi> ذكرًا في <bdi className="mock-num">{ar(CATS.length)}</bdi> بابًا</>}
+        />
+      ) : null}
+      <div className="adhkar-wrap">
+        {cat ? <Section cat={cat} onBack={phone ? undefined : () => setOpen(null)} playing={playing} onPlay={onPlay} /> : <Index onPick={pick} />}
+        <p className="adhkar-src">
+          الأذكار من حصن المسلم · <bdi>{(data as { source: string }).source.split(' — ')[0]}</bdi> · لا تُغيّر ألفاظها
+        </p>
+      </div>
+    </>
   );
 }
 
@@ -105,17 +122,7 @@ export default function AdhkarClient() {
           <Body />
         </>
       }
-      mobile={
-        <>
-          <header className="mock-head">
-            <div className="mock-head-text">
-              <h1 className="mob-title">الأذكار</h1>
-              <p className="mob-sub"><bdi className="mock-num">{ar(267)}</bdi> ذكرًا في <bdi className="mock-num">{ar(CATS.length)}</bdi> بابًا</p>
-            </div>
-          </header>
-          <Body />
-        </>
-      }
+      mobile={<Body phone />}
     />
   );
 }

@@ -24,7 +24,6 @@ drop it on list rows.
 
 ## 3. Open product questions for Mohamed
 - «اسمع الصفحة»: keep or remove.
-- Tab bar height (now 76px on mobile).
 - استماع in the desktop sidebar: keep or remove.
 - Hide the 83 surahs محمد رفعت has no recording of.
 
@@ -45,3 +44,9 @@ drop it on list rows.
 - بحث في الاستماع وفلتر لأبواب الأذكار: مستنيين قرار.
 - سبحة الورد بتصفّر بضغطة زيادة بعد ٣٣: مستنية قرار.
 - قنوات متكررة في صفحة الراديو، وعمودين الإمساك/الفجر متطابقين في جدول رمضان.
+
+## من شغل الموبايل (docs/IOS_MOBILE_REPORT.md)
+- تجربة على iPhone حقيقي: safe areas، الكيبورد، السحب، قفل الـscroll.
+- landscape: الظاهر من صفحة المصحف حوالي 240px.
+- مصحف الموبايل مابيتبعش التلاوة للصفحة اللي بعدها لو التلاوة من استماع (كان كده قبل الشغل).
+- CSS مابقاش مستخدم: `.set-mob`، `.mob-back`.

@@ -101,15 +101,10 @@ a { color: inherit; }
   .app-mobile .mock-screen { position: relative; inset: auto; min-height: 100dvh; }
   .app-mobile .mock-island, .app-mobile .mock-home-bar, .app-mobile .mock-status { display: none; }
   .app-mobile .mock-body {
-    padding: 14px 20px calc(92px + env(safe-area-inset-bottom));
+    padding: 0 20px calc(var(--dock) + 20px);
     overflow: visible;
   }
   .app-mobile .mock-body > * { flex: none; }
-  .app-mobile .mock-tabs {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-    height: calc(72px + env(safe-area-inset-bottom));
-    padding-bottom: calc(6px + env(safe-area-inset-bottom));
-  }
 }
 
 /* ---------- placeholder screens (filled in the next stages) ---------- */
@@ -181,9 +176,6 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 .desk-ayah { cursor: pointer; }
 .desk-ayah.is-here { background: rgba(216, 178, 106, 0.12); border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(216, 178, 106, 0.18); }
 .ayah-playing { display: inline-block; width: 6px; height: 6px; margin-inline-start: 6px; border-radius: 50%; background: #e8c98c; vertical-align: middle; }
-.mob-reader .desk-reader { padding: 0; background: none; border: 0; box-shadow: none; }
-.mob-reader .desk-reader-head, .mob-reader .desk-reader-foot { display: none; }
-.mob-reader .desk-reader-scroll { max-height: none; overflow: visible; }
 .mob-chip { cursor: pointer; }
 .desk-surah { cursor: pointer; }
 
@@ -277,7 +269,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
   font-family: inherit;
 }
 @media (max-width: 1024px) {
-  .video-win { top: 8px; inset-inline: 8px; width: auto; }
+  .video-win { top: calc(env(safe-area-inset-top) + 8px); inset-inline: 8px; width: auto; }
   .video-win-stage { max-height: 32vh; }
 }
 
@@ -314,10 +306,12 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 }
 .pb-x { color: var(--ink-2); }
 @media (max-width: 1024px) {
+  /* docked on the tab bar, one compact row of a known height (--player) */
   .player-bar {
-    inset-inline: 8px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom));
-    padding: 6px 8px; gap: 8px;
+    inset-inline: 0; width: auto; bottom: var(--tabbar); height: var(--player); box-sizing: border-box;
+    padding: 4px 8px; gap: 8px; border-radius: 0;
   }
+  body.quran-fs .player-bar { top: env(safe-area-inset-top); bottom: auto; }
   .pb-play { width: 36px; height: 36px; position: relative; }
   .pb-play::after { content: ''; position: absolute; inset: -4px; }
   .pb-text b { font-size: calc(12.5px * var(--type-scale)); }
@@ -325,10 +319,6 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
   .pb-btn { width: 32px; height: 32px; }
   .pb-rate button { width: 28px; height: 28px; position: relative; }
   .pb-rate button::after { content: ''; position: absolute; inset: -8px 0; }
-}
-/* the page keeps room at the foot for the bar, so nothing sits under it */
-@media (max-width: 1024px) {
-  body.has-bar .app-mobile .mock-body { padding-bottom: calc(152px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 1025px) {
   body.has-bar .desk-b-main { padding-bottom: 92px; }
@@ -490,11 +480,6 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
   font-family: inherit; font-size: calc(11.5px * var(--type-scale)); color: var(--ink);
   background: rgba(20, 23, 14, 0.9); border: 1px solid rgba(255, 255, 255, 0.14);
 }
-.listen-row {
-  display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
-  font-size: calc(11px * var(--type-scale)); color: var(--ink-2);
-}
-.listen-row .reciter-select { max-width: 200px; font-size: calc(11.5px * var(--type-scale)); }
 
 @media (min-width: 1025px) {
   .desk-reader-head .reciter-select { max-width: 210px; }
@@ -512,9 +497,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 
 /* the city and the prayer times live at the foot of the sidebar on a computer */
 .desk-place { display: none; }
-.app-mobile .mock-screen { box-sizing: border-box; padding-top: env(safe-area-inset-top); }
 .app-top-place:not(:empty) { padding-top: env(safe-area-inset-top); }
-.app-top-place:not(:empty) ~ .app-mobile .mock-screen { padding-top: 0; }
 @media (min-width: 1025px) {
   .desk-place { display: block; margin-top: 10px; }
   .desk-place .place-bar, .desk-place .place-mini {
@@ -593,7 +576,6 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 
 /* on a phone both shapes come up from the bottom, where a thumb reaches */
 @media (max-width: 1024px) {
-  .listen-row .reciter-trigger { height: 36px; }
   .reciter-value { max-width: 190px; }
   .reciter-menu, .reciter-grid { padding: 8px; }
   .reciter-grid { grid-template-columns: 1fr; }
@@ -721,9 +703,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
   color: var(--ink); background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1);
 }
 @media (max-width: 1024px) {
-  .adhan-banner { bottom: calc(92px + env(safe-area-inset-bottom)); }
-  body.has-bar .adhan-banner { bottom: calc(152px + env(safe-area-inset-bottom)); }
-  body.has-bar .pg-turn-mob { bottom: calc(152px + env(safe-area-inset-bottom)); }
+  .adhan-banner { bottom: calc(var(--dock) + 12px); }
 }
 
 /* the adhan settings sit under the times grid, full width */
@@ -824,37 +804,11 @@ p { text-wrap: pretty; }
 /* the surah list button says what it counts: a bare ١١٤ reads as a number with no noun */
 .mock-icon-surahs { display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 44px; padding-inline: 9px; gap: 4px; font-size: calc(11px * var(--type-scale)); white-space: nowrap; }
 
-/* on a phone the page row sticks to the foot of the screen, just above the
-   player bar when it is up, so starting the page is one tap from anywhere */
-@media (max-width: 1024px) {
-  .pg-bar {
-    position: sticky; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 45;
-    margin-top: 8px; padding: 8px 10px; border-radius: 14px; gap: 10px;
-    background: rgba(14, 18, 10, 0.95); border: 1px solid rgba(216, 178, 106, 0.18);
-    backdrop-filter: blur(12px);
-  }
-  body.has-bar .pg-bar { bottom: calc(138px + env(safe-area-inset-bottom)); }
-}
 .pg-next { font-size: calc(11.5px * var(--type-scale)); color: var(--ink-2); }
 .pg-count { white-space: nowrap; }
 .pg-count .mock-num { color: var(--accent); }
-@media (max-width: 1024px) {
-  body[data-theme="day"] .pg-bar { background: rgba(251, 253, 249, 0.96); border-color: rgba(58, 70, 44, 0.18); }
-}
 body[data-theme="day"] .pg-count .mock-num { color: var(--th-accent); }
 .pg-credit { margin: 0; padding: 4px 0 0; text-align: center; font-size: calc(10.5px * var(--type-scale)); color: var(--ink-2); }
-/* the phone is a mushaf too: the page takes the width of the screen */
-@media (max-width: 1024px) {
-  .mob-reader { padding: 0; margin-inline: -20px; }
-  .pg-stage { height: calc(100dvh - 402px); }
-  .pg-sheet { border-radius: 0; box-shadow: none; background: transparent; }
-  .pg-wrap { padding-inline: 4px; }
-  .pg-credit { display: none; }
-}
-
-
-
-
 /* ===== adhkar ===== */
 .adhkar-wrap { display: flex; flex-direction: column; gap: 12px; }
 .adhkar-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
@@ -956,11 +910,6 @@ body[data-theme="day"] .pg-count .mock-num { color: var(--th-accent); }
   flex: none; padding: 4px 12px; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: calc(12px * var(--type-scale));
   color: var(--ink); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
 }
-/* the phone countdown floats above the tab bar, clear of the page */
-.pg-turn-mob {
-  position: fixed; top: auto; bottom: 92px; inset-inline: 0; margin-inline: auto;
-  z-index: 60; max-width: calc(100% - 24px);
-}
 /* a dhikr can be heard: one small control per card, and the count beside it */
 .adhkar-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
 .adhkar-play {
@@ -1052,7 +1001,6 @@ body[data-theme="day"] .had-search input::placeholder { color: var(--th-ink-2); 
 .set-toggle.is-on .set-toggle-dot { background: #d8b26a; box-shadow: 0 0 10px rgba(216, 178, 106, 0.8); }
 .set-note { margin: 0; font-size: calc(11px * var(--type-scale)); line-height: 1.7; color: var(--ink-2); }
 .set-about { margin: 0; font-size: calc(12px * var(--type-scale)); line-height: 1.9; color: var(--ink-2); }
-.set-mob { display: flex; flex-direction: column; gap: 18px; padding: 6px 2px 24px; }
 .mock-avatar {
   flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; text-decoration: none;
   font-weight: 700; font-size: calc(15px * var(--type-scale)); background: linear-gradient(180deg, #efd9a6, #d8b26a); color: #1b1608;
@@ -1084,24 +1032,7 @@ body[data-theme="day"] .had-search input::placeholder { color: var(--th-ink-2); 
 .pg-fs { font-size: calc(13px * var(--type-scale)); }
 .pg-fs.is-on { color: var(--ink-inverse); background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: rgba(216, 178, 106, 0.35); }
 @media (max-width: 1024px) {
-  body.quran-fs .app-mobile .mock-head,
-  body.quran-fs .app-mobile .listen-row,
-  body.quran-fs .app-mobile .mock-tabs,
-  body.quran-fs .app-mobile .mob-place { display: none; }
-  /* the header, the chips and the tab bar are gone here, so the page owns the
-     whole height: the stage runs from the top edge to the page row, the row sits
-     against the foot (just above the player when it is up) and nothing is left
-     over at the bottom */
-  body.quran-fs .app-mobile .mock-body { padding-top: 6px; padding-bottom: 0; }
-  /* in full screen the player rides at the top: it belongs at the head of a
-     reading screen, and it takes the place the header left instead of the page
-     stretching into empty space */
-  body.quran-fs[data-route="/quran"] .player-bar { top: 0; bottom: auto; border-radius: 0 0 16px 16px; }
-  body.quran-fs[data-route="/quran"].has-bar .app-mobile .mock-body { padding-top: 56px; }
-  body.quran-fs[data-route="/quran"] .pg-bar,
-  body.quran-fs[data-route="/quran"].has-bar .pg-bar { bottom: calc(8px + env(safe-area-inset-bottom)); }
-  body.quran-fs[data-route="/quran"] .pg-stage { height: calc(100dvh - 70px); }
-  body.quran-fs[data-route="/quran"].has-bar .pg-stage { height: calc(100dvh - 120px); }
+  body.quran-fs .app-mobile .mock-tabs { display: none; }
 }
 @media (min-width: 1025px) {
   body.quran-fs .desk-b-side, body.quran-fs .desk-b-head { display: none; }
@@ -1178,30 +1109,6 @@ body[data-theme="day"] .had-search input::placeholder { color: var(--th-ink-2); 
 .had-credit { margin: 0 0 10px; font-size: calc(11.5px * var(--type-scale)); color: var(--ink-2); }
 .had-credit a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(232, 201, 140, 0.35); }
 
-/* ===== the mushaf owns the phone screen =====
-   he asked for the page at the full height of the screen with the player as the
-   last thing at the bottom. that means the tab bar steps aside on this page only,
-   the page row and the player stack against the bottom edge, and the header keeps
-   a way back home. */
-@media (max-width: 1024px) {
-  /* the tab bar is back on this page, in the flow at the foot: the page takes
-     what is left above it, and the row and the player stack on top of it */
-  body[data-route="/quran"] .app-mobile .mock-body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-  body[data-route="/quran"] .player-bar { bottom: calc(72px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; inset-inline: 0; width: auto; }
-  /* fixed, not sticky: the row must not take flow space under the page, or the
-     page scrolls by its own height on a screen it is meant to fill */
-  body[data-route="/quran"] .pg-bar { position: fixed; inset-inline: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); }
-  body[data-route="/quran"].has-bar .pg-bar { bottom: calc(130px + env(safe-area-inset-bottom)); }
-  /* the page takes the rest of the screen: from under the header to the bottom
-     edge. the row and the player float on its foot margin, which the page
-     reserves (--pg-foot) so no line hides behind them */
-  body[data-route="/quran"] .pg-stage { height: calc(100dvh - 216px - env(safe-area-inset-bottom)); }
-}
-.mob-back {
-  flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center;
-  text-decoration: none; color: #f0dcb4; font-size: calc(20px * var(--type-scale)); line-height: 1;
-  background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.08);
-}
 
 /* ============================================================================
    UI/UX Pro Max pass — corrections only.
@@ -1242,7 +1149,6 @@ a:active,
 .mob-check { min-height: 44px; }
 .desk-wird-btn { height: 44px; }
 .mock-icon-btn, .mock-avatar, .desk-avatar { width: 44px; height: 44px; }
-.mob-back { width: 44px; height: 44px; }
 .live-play { width: 44px; height: 44px; }
 .live-quran-play { width: 44px; height: 44px; }
 .reciter-trigger { height: 44px; }
@@ -1253,14 +1159,6 @@ a:active,
    is 44 tall and keeps a clear gap from its neighbours */
 .pg-nav { position: relative; width: 44px; min-width: 44px; height: 44px; }
 .pg-nav.pg-play { width: auto; flex: none; }
-@media (max-width: 420px) {
-  /* 40px boxes: the ::after below still gives a 44px tap area */
-  .pg-bar .pg-nav:not(.pg-play) { width: 40px; min-width: 40px; }
-  .pg-bar .pg-nav:not(.pg-play)::after { inset: -3px; }
-  .pg-bar .pg-play { margin-inline: 0; padding-inline: 8px; }
-  body[data-route="/quran"] .pg-bar { gap: 5px; padding-inline: 6px; }
-  .pg-count { white-space: normal; text-align: center; min-width: 0; }
-}
 .pg-nav::after { content: ''; position: absolute; inset: -2px; border-radius: 12px; }
 .pg-play { width: auto; height: 44px; }
 .radio-row-play { position: relative; width: 40px; height: 40px; }
@@ -1303,7 +1201,7 @@ a:active,
 }
 
 /* 5 · the last targets that a more specific rule was holding under 44 */
-.listen-row .reciter-trigger, .live-quran-head .reciter-trigger, .live-quran-row .reciter-trigger { height: 44px; }
+.live-quran-head .reciter-trigger, .live-quran-row .reciter-trigger { height: 44px; }
 .mock-body .had-search button, .had-search button { min-height: 44px; }
 .mock-more::after { inset: -14px -10px; }
 
@@ -1398,7 +1296,6 @@ body[data-font="amiri"] { --ui-font: 'Amiri'; }
 .mob-sub, .mock-hijri { font-size: calc(14px * var(--type-scale)); }
 .brand-name { font-size: calc(16px * var(--type-scale)); }
 .brand-tag { font-size: calc(12px * var(--type-scale)); }
-.mock-tab-label { font-size: calc(12.5px * var(--type-scale)); }
 .desk-card-head h2 { font-size: calc(15.5px * var(--type-scale)); }
 .mock-part-name { font-size: calc(17px * var(--type-scale)); }
 .mock-part-meta, .mock-part-state { font-size: calc(13.5px * var(--type-scale)); }
@@ -1426,7 +1323,6 @@ body[data-font="amiri"] { --ui-font: 'Amiri'; }
   .adhkar-body { font-size: calc(19.5px * var(--type-scale)); }
   .adhkar-row-n { font-size: calc(15.5px * var(--type-scale)); }
   .app-mobile .had-range { font-size: calc(14px * var(--type-scale)); }
-  .mock-tabs { height: 76px; }
 }
 
 /* ===== ramadan: the day row is a button on both shells, and the card is one card ===== */

@@ -38,6 +38,15 @@ export const IconCheck = (p: P) => (
 export const IconChevron = (p: P) => (
   <svg viewBox="0 0 24 24" {...s} strokeWidth={1.8} {...p}><path d="M14 6.5 8.5 12 14 17.5" /></svg>
 );
+export const IconExpand = (p: P) => (
+  <svg viewBox="0 0 24 24" {...s} strokeWidth={1.8} {...p}><path d="M14.5 4.5h5v5M19.5 4.5 14 10M9.5 19.5h-5v-5M4.5 19.5 10 14" /></svg>
+);
+export const IconShrink = (p: P) => (
+  <svg viewBox="0 0 24 24" {...s} strokeWidth={1.8} {...p}><path d="M19 10h-5V5M14 10l5.5-5.5M5 14h5v5M10 14l-5.5 5.5" /></svg>
+);
+export const IconVoice = (p: P) => (
+  <svg viewBox="0 0 24 24" {...s} strokeWidth={1.8} {...p}><path d="M5 14v-2a7 7 0 0 1 14 0v2" /><rect x="4" y="13.5" width="4" height="6" rx="1.6" /><rect x="16" y="13.5" width="4" height="6" rx="1.6" /></svg>
+);
 export const IconPlay = (p: P) => (
   <svg viewBox="0 0 24 24" fill="currentColor" {...p}><path d="M8 5.2v13.6L19 12z" /></svg>
 );

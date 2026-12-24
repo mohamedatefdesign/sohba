@@ -6,6 +6,8 @@ import pageIndex from '@/data/mushaf-pages.json';
 import { useLive } from './live';
 import { IconPause, IconPlay } from './icons';
 import { pressKey } from './pressKey';
+import { fitPage } from './pageFit';
+import { EDGE, swipeTurn } from './shellNav';
 
 // the real Madani mushaf: 604 pages, 15 lines each. the page layout and the
 // per-page glyph fonts come from the King Fahd Complex edition that quran.com
@@ -60,6 +62,9 @@ async function loadSheet(p: number) {
   if (d.lines.some((l) => l.type === 'basmala')) await basmalaFont.get(0);
   return d;
 }
+
+// the turn replaces the sheet, so what a swipe must silence is kept outside it
+let swipedAt = 0;
 
 const arabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 
@@ -117,10 +122,13 @@ function Sheet({
   onAyah,
   onPage,
   swipe,
+  phone,
 }: {
   page: PageData;
+  /** the phone sizes the page from the free box; the controls are outside it */
+  phone?: boolean;
   pos: { surah: number; ayah: number } | null;
-  /** turning the page by hand is a full-screen gesture only */
+  /** turning the page by hand: always on a phone, in full screen elsewhere */
   swipe: boolean;
   onAyah: (s: number, a: number) => void;
   onPage: (p: number) => void;
@@ -138,13 +146,21 @@ function Sheet({
   const [col, setCol] = useState({ p: 0, em: 0 });
   // turning the page by hand: a swipe to the right brings the next page and a
   // swipe to the left goes back (محمد asked for this direction on 22 Dec)
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  const touch = useRef<{ x: number; y: number; top: number } | null>(null);
 
   // the foot is whatever the page row and the player take at the bottom of the
   // screen: the paper runs under them, the text stops above them
   const fit = () => {
     const el = stageRef.current;
     if (!el) return;
+    if (phone) {
+      // nothing sits over the phone's stage: its own inner box is all there is
+      const cs = getComputedStyle(el);
+      const w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const h = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      setBox((b) => (b.w === w && b.h === h ? b : { w, h, foot: 0 }));
+      return;
+    }
     const box = el.getBoundingClientRect();
     const bottom = box.bottom;
     const mid = box.top + box.height / 2;
@@ -192,17 +208,18 @@ function Sheet({
   const sheetH = box.h ? (box.foot > 0 ? box.h : Math.min(box.h, textH0)) : textH0;
   // the band is the asset's own 9.3382 of 69.0843, so it follows the sheet width
   const band = sheetW * BAND;
+  const mob = phone ? fitPage(box.w, box.h, em) : null;
   const innerW = sheetW - 2 * band;
   const innerH = sheetH - 2 * band - box.foot - VPAD;
   const byW = innerW / em;
   const byH = innerH / (LINES * PITCH);
-  const fs = byW && byH ? Math.max(7, Math.min(byW, byH)) : 0;
+  const fs = mob ? mob.fs : phone ? 0 : byW && byH ? Math.max(7, Math.min(byW, byH)) : 0;
   // the leading takes the height the frame has: the glyphs are set by the width,
   // and the space between the lines closes what is left, up to the cap. every
   // page gets the same leading for the same frame, so turning a page is not a
   // change of spacing
   const headExtra = heads * (0.24 * fs + 2);
-  const pitch = fs ? Math.min(PITCH_MAX, Math.max(PITCH, (innerH - headExtra) / (LINES * fs))) : PITCH;
+  const pitch = mob ? mob.pitch : fs ? Math.min(PITCH_MAX, Math.max(PITCH, (innerH - headExtra) / (LINES * fs))) : PITCH;
 
   useLayoutEffect(() => {
     const sh = sheetRef.current;
@@ -219,6 +236,10 @@ function Sheet({
     if (Math.abs(next - (col.p === page.page ? col.em : 0)) > 0.01) setCol({ p: page.page, em: next });
   }, [fs, page.page, col]);
 
+  useEffect(() => {
+    if (stageRef.current) stageRef.current.scrollTop = 0;
+  }, [page.page]);
+
   const sounding = recit && recit.ayah > 0 ? `${recit.surah}:${recit.ayah}` : null;
   const here = pos ? `${pos.surah}:${pos.ayah}` : null;
   const fam = fontFam(page.page);
@@ -229,27 +250,35 @@ function Sheet({
       className="pg-stage"
       ref={stageRef}
       onTouchStart={(e) => {
-        if (!swipe) return;
+        // a second finger is a pinch, not a turn
+        if (!swipe || e.touches.length > 1) { touch.current = null; return; }
         const t0 = e.touches[0];
-        touch.current = { x: t0.clientX, y: t0.clientY };
+        touch.current = { x: t0.clientX, y: t0.clientY, top: e.currentTarget.scrollTop };
       }}
+      onTouchCancel={() => { touch.current = null; }}
       onTouchEnd={(e) => {
         const s0 = touch.current;
         touch.current = null;
         if (!swipe || !s0) return;
+        // a zoomed page is being moved around, and a scrolled one was scrolled
+        if (phone && ((window.visualViewport?.scale ?? 1) > 1.01 || Math.abs(e.currentTarget.scrollTop - s0.top) > 4)) return;
         const t1 = e.changedTouches[0];
-        const dx = t1.clientX - s0.x;
-        const dy = t1.clientY - s0.y;
-        if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-        if (dx > 0) onPage(Math.min(TOTAL_PAGES, page.page + 1));
-        else onPage(Math.max(1, page.page - 1));
+        const turn = swipeTurn(s0, { x: t1.clientX, y: t1.clientY }, window.innerWidth, phone ? EDGE : 0);
+        if (!turn) return;
+        swipedAt = Date.now();
+        onPage(turn === 'next' ? Math.min(TOTAL_PAGES, page.page + 1) : Math.max(1, page.page - 1));
       }}
+      // the click a swipe may leave behind must not play the ayah under it
+      onClickCapture={(e) => { if (Date.now() - swipedAt < 400) { e.stopPropagation(); e.preventDefault(); } }}
     >
       {fs > 0 ? (
         <div
           ref={sheetRef}
           className={`pg-sheet${short ? ' is-short' : ''}`}
-          style={{ width: sheetW, height: sheetH, fontSize: fs, lineHeight: `${fs * pitch}px`, ['--pg-band' as string]: `${band}px` }}
+          style={mob
+            // the phone's sheet grows with its lines, so no line can be cut off
+            ? { width: mob.width, minHeight: mob.height, fontSize: fs, lineHeight: `${fs * pitch}px`, ['--pg-band' as string]: `${mob.band}px` }
+            : { width: sheetW, height: sheetH, fontSize: fs, lineHeight: `${fs * pitch}px`, ['--pg-band' as string]: `${band}px` }}
         >
           {/* the frame is the printed page's own border, drawn from the traced
               asset: four corners and four repeating edges */}
@@ -330,8 +359,11 @@ export default function MushafPageView({
   onPlayPage,
   fs,
   onFs,
+  phone,
 }: {
   page: number;
+  /** phone: only the page; the screen draws its own controls */
+  phone?: boolean;
   pos: { surah: number; ayah: number } | null;
   onPage: (p: number) => void;
   onAyah: (s: number, a: number) => void;
@@ -375,7 +407,7 @@ export default function MushafPageView({
     <>
       <div className="pg-wrap">
         {cur?.data ? (
-          <Sheet page={cur.data} pos={pos} onAyah={onAyah} onPage={onPage} swipe={!!fs} />
+          <Sheet page={cur.data} pos={pos} onAyah={onAyah} onPage={onPage} swipe={!!phone || !!fs} phone={phone} />
         ) : cur?.failed ? (
           <div className="pg-stage" role="alert">
             <LoadFail onRetry={() => setNonce((n) => n + 1)} note="صفحة المصحف ما وصلتش" />
@@ -385,6 +417,7 @@ export default function MushafPageView({
             <span className="sr-only">بنجهّز الصفحة</span>
           </div>
         )}
+        {phone ? null : <>
         <div className="pg-bar">
           <button type="button" className="pg-nav" onClick={() => onPage(Math.max(1, page - 1))} disabled={page <= 1} aria-label="الصفحة السابقة">
             ‹
@@ -426,6 +459,7 @@ export default function MushafPageView({
         <p className="pg-credit">
           تخطيط الصفحات وخطوطها: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: quran.com
         </p>
+        </>}
       </div>
     </>
   );

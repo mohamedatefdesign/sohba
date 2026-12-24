@@ -13,6 +13,8 @@ import { loadPrefs, useFontId, useMethodId } from '@/lib/prefs';
 import { IconSettings } from './icons';
 import { PlaceBar } from './PlaceBar';
 import ThemeApplier from './ThemeApplier';
+import { tabOf, tabTap } from './shellNav';
+import { memory, restoreScroll, willReturnTo } from './shellScroll';
 
 const NAV = [
   { href: '/', label: 'الرئيسية', Icon: IconHome },
@@ -71,7 +73,19 @@ export default function AppShell({
     document.body.classList.toggle('font-amiri', fontId === 'amiri');
     document.body.dataset.font = fontId;
   }, [fontId]);
-  // some pages own the bottom of the screen: the mushaf keeps the player there
+  const path = (pathname ?? '/').replace(/\/+$/, '') || '/';
+  // a tab comes back to where it was left
+  useEffect(() => restoreScroll(path), [path]);
+  const tapTab = (e: React.MouseEvent, href: string) => {
+    if (tabTap(href, path) === 'top') {
+      e.preventDefault();
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    } else {
+      willReturnTo(href);
+    }
+  };
+  // the stylesheet asks which route it is on
   useEffect(() => {
     // static export hands back '/quran/'; the stylesheet asks for '/quran'
     document.body.dataset.route = (pathname ?? '/').replace(/\/+$/, '') || '/';
@@ -122,15 +136,16 @@ export default function AppShell({
           <main key={`${pathname}-${placeKey}`} className="desk-b-main route-in">{desktop}</main>
         </div>
 
-        <div className="app-mobile mock-frame">
+        {/* any link out of a screen notes where that screen was */}
+        <div className="app-mobile mock-frame" onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) memory.save(path, window.scrollY); }}>
           <div className="mock-screen" dir="rtl" lang="ar">
             <div key={`${pathname}-${placeKey}`} className="mock-body route-in">{mobile}</div>
             <nav className="mock-tabs">
               {TABS.map(({ href, label, Icon }) => {
                 // screens without a tab of their own are reached through «المزيد»
-                const on = active === href || (href === '/more' && !TABS.some((t) => t.href === active));
+                const on = tabOf(active) === href;
                 return (
-                  <Link key={href} href={href} className={`mock-tab${on ? ' is-active' : ''}`} aria-current={active === href ? 'page' : undefined}>
+                  <Link key={href} href={href} scroll={false} onClick={(e) => tapTab(e, href)} className={`mock-tab${on ? ' is-active' : ''}`} aria-current={active === href ? 'page' : undefined}>
                     <span className="mock-tab-icon"><Icon /></span>
                     <span className="mock-tab-label">{label}</span>
                   </Link>

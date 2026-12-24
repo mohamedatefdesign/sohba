@@ -2,6 +2,8 @@
 import Link from 'next/link';
 import { APP } from '@/lib/config';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
+import { Group } from './Grouped';
 import { IconAdhkar, IconChevron, IconClock, IconFriday, IconHadith, IconSabha, IconSettings, IconQuran, IconRadio, IconRamadan, IconSources, IconWird } from './icons';
 
 const ITEMS = [
@@ -32,6 +34,34 @@ function List() {
   );
 }
 
+const GROUPS = [
+  { label: 'العبادة', hrefs: ['/wird', '/adhkar', '/sabha', '/quran', '/times'] },
+  { label: 'قراءة واستماع', hrefs: ['/hadith', '/radio'] },
+  { label: 'المواسم', hrefs: ['/friday', '/ramadan'] },
+  { label: 'التطبيق', hrefs: ['/sources', '/settings'] },
+];
+
+function Grouped() {
+  return (
+    <>
+      {GROUPS.map((g) => (
+        <Group key={g.label} label={g.label}>
+          {g.hrefs.map((h) => {
+            const { href, label, note, Icon } = ITEMS.find((i) => i.href === h)!;
+            return (
+              <Link className="grp-row" href={href} key={href}>
+                <span className="grp-ico"><Icon /></span>
+                <span className="grp-text"><b>{label}</b><i>{note}</i></span>
+                <IconChevron className="grp-chev" />
+              </Link>
+            );
+          })}
+        </Group>
+      ))}
+    </>
+  );
+}
+
 function About() {
   return (
     <section className="stub">
@@ -57,13 +87,8 @@ export default function MoreClient() {
       }
       mobile={
         <>
-          <header className="mock-head">
-            <div className="mock-head-text">
-              <h1 className="mob-title">المزيد</h1>
-              <p className="mob-sub">{APP.name} · {APP.tagline}</p>
-            </div>
-          </header>
-          <List />
+          <NavBar title="المزيد" sub={`${APP.name} · ${APP.tagline}`} />
+          <Grouped />
           <About />
         </>
       }
