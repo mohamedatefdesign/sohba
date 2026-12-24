@@ -563,15 +563,8 @@ body .pb-play, body .live-play, body .radio-row-play, body .reciter-play, body .
 .live-quran-head .reciter-value, .listen-row .reciter-value { max-width: 100%; }
 /* أضيق من ٣٦٠: صف العنوان يبقى سطرين، وصف المصحف يبقى سطرين كمان */
 @media (max-width: 359px) {
-  /* every line of header given back is page: the juz and count are on the page itself */
-  body[data-route="/quran"] .mock-head .mob-sub { display: none; }
   .mock-head { flex-wrap: wrap; }
   .mock-head-acts { width: 100%; }
-  /* صف المصحف في ٣٢٠: الزرار بيفضل أيقونته بس (aria-label موجود)، فالصف
-     يفضل سطر واحد والورقة ما تتغطاش */
-  .pg-play span { display: none; }
-  .pg-play { padding-inline: 8px; margin-inline: 4px; }
-  .pg-bar { gap: 8px; }
 }
 /* العدّاد الكبير + اسم الصلاة: لما ما يتسعوش في سطر واحد، العدّاد ينزل سطر تحته
    بدل ما يزحم الاسم ويطلع بره الكارت */
@@ -651,9 +644,6 @@ body[data-route="/quran"] .pg-surah span { color: #3b2f14; font-size: 0.46em; }
 body[data-route="/quran"] .pg-ayah.is-here {
   background: rgba(176, 138, 62, 0.20);
   box-shadow: inset 0 0 0 1px rgba(140, 106, 40, 0.35);
-}
-@media (max-width: 1024px) {
-  body[data-route="/quran"] .pg-wrap { padding-inline: 6px; }
 }
 
 @media (min-width: 900px) {

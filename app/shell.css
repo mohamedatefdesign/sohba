@@ -1,0 +1,146 @@
+/* ============================================================
+   The phone shell: the parts that behave like an app. Everything
+   here sits under the one phone breakpoint, so a wide screen
+   never reads it.
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  body {
+    --tabbar: calc(49px + env(safe-area-inset-bottom));
+    --player: 0px;
+    --dock: calc(var(--tabbar) + var(--player));
+  }
+  body.has-bar { --player: 56px; }
+
+  /* ---------- bar buttons ---------- */
+  .nav-back, .nav-btn {
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px;
+    background: none; color: var(--accent); cursor: pointer; font-family: inherit; text-decoration: none;
+  }
+  .nav-back svg, .nav-btn svg { width: 24px; height: 24px; }
+  /* right to left: «back» points to the right */
+  .nav-back-ico { transform: scaleX(-1); }
+  body[data-theme="day"] .nav-back, body[data-theme="day"] .nav-btn { color: var(--th-accent); }
+
+  /* ---------- the mushaf: top bar, page, controls ---------- */
+  body[data-route="/quran"] .app-mobile .mock-body { padding: 0; }
+  body[data-route="/quran"] .app-top-place { display: none; }
+  .mq {
+    position: fixed; z-index: 1; top: 0; left: 0; right: 0; bottom: var(--dock);
+    display: flex; flex-direction: column; padding-top: env(safe-area-inset-top);
+  }
+  .mq-top {
+    flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center;
+    height: 44px; padding-inline: 4px;
+  }
+  .mq-title { display: flex; justify-content: center; min-width: 0; }
+  .mq .surah-trigger {
+    display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; align-items: center;
+    column-gap: 6px; min-height: 44px; padding: 0 12px;
+    background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .mq .surah-trigger h2 { font-size: calc(16px * var(--type-scale)); line-height: 1.3; white-space: nowrap; }
+  .mq .surah-note { grid-column: 1 / -1; font-size: calc(11px * var(--type-scale)); line-height: 1.3; color: var(--ink-2); text-align: center; white-space: nowrap; }
+
+  .mq-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .mq .pg-wrap { flex: 1; min-height: 0; padding: 0; }
+  .mq .pg-stage {
+    flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 2px 4px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom;
+  }
+  .mq .pg-stage.pg-loading, .mq .pg-stage[role="alert"] { justify-content: center; }
+  /* centred when it fits, scrolled from its head when it does not */
+  .mq .pg-sheet { flex: none; margin-block: auto; }
+
+  .mq-foot { flex: none; display: flex; align-items: center; justify-content: center; height: 52px; padding-inline: 8px; }
+  .mq-controls {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; max-width: 480px;
+    transition: opacity 180ms ease;
+  }
+  .mq-btn {
+    flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 14px; cursor: pointer;
+    background-image: var(--tile-bg); background-color: transparent; border: 1px solid var(--tile-edge);
+    color: var(--th-ink); font-family: inherit;
+  }
+  .mq-btn svg { width: 20px; height: 20px; }
+  .mq-btn:disabled { opacity: 0.4; cursor: default; }
+  .mq-prev { transform: scaleX(-1); }
+  .mq-play {
+    display: flex; align-items: center; gap: 7px; width: auto; padding-inline: 14px; white-space: nowrap;
+    font-size: calc(13px * var(--type-scale)); font-weight: 600;
+    color: var(--accent-btn-ink); background-image: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom));
+    border-color: var(--accent-btn-line);
+  }
+  .mq-play svg { width: 13px; height: 13px; flex: none; }
+  .mq-count { min-width: 0; text-align: center; white-space: nowrap; font-size: calc(12.5px * var(--type-scale)); color: var(--th-ink-2); }
+  .mq-turn {
+    display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+    font-size: calc(13px * var(--type-scale)); color: var(--th-ink);
+  }
+  .mq-turn button {
+    min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-family: inherit;
+    background-image: var(--tile-bg); background-color: transparent; border: 1px solid var(--tile-edge); color: var(--th-ink);
+  }
+
+  /* full screen: the same page, with the bars gone and the player at the head */
+  body.quran-fs .mq { bottom: env(safe-area-inset-bottom); padding-top: calc(env(safe-area-inset-top) + var(--player)); }
+  body.quran-fs .mq-top { display: none; }
+  .mq.is-fs .mq-page { cursor: pointer; }
+  .mq.is-bare .mq-controls { opacity: 0; pointer-events: none; }
+  .mq.is-bare .mq-controls:focus-within { opacity: 1; pointer-events: auto; }
+
+  /* ---------- the bottom sheet ---------- */
+  html:has(body.has-sheet), body.has-sheet { overflow: hidden; }
+  .sheet-wrap {
+    position: fixed; z-index: 210; left: 0; right: 0; top: 0; height: 100dvh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif; color: var(--ink);
+  }
+  .sheet-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.52); touch-action: none; animation: sheet-fade 220ms ease; }
+  .sheet {
+    position: relative; box-sizing: border-box; width: 100%; max-width: 640px; margin-inline: auto;
+    max-height: calc(100% - env(safe-area-inset-top) - 16px); display: flex; flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom); border-radius: 20px 20px 0 0; outline: none;
+    background: #171b12; border-top: 1px solid rgba(255, 255, 255, 0.12);
+    animation: sheet-up 280ms cubic-bezier(0.32, 0.72, 0, 1); transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .sheet.is-dragging { transition: none; }
+  /* a list that filters keeps its height while it does */
+  .sheet:has(.surah-search) { height: 86%; }
+  body[data-theme="night"] .sheet { background: #10172a; }
+  body[data-theme="day"] .sheet { background: #f6f8f1; border-top-color: rgba(58, 70, 44, 0.18); color: #1f2419; }
+  .sheet-head {
+    flex: none; display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center;
+    padding: 0 8px; touch-action: none; cursor: grab;
+  }
+  .sheet-grabber { grid-column: 1 / -1; justify-self: center; width: 36px; height: 5px; margin-top: 6px; border-radius: 3px; background: currentColor; opacity: 0.3; }
+  .sheet-title { grid-column: 2; text-align: center; font-size: calc(16px * var(--type-scale)); font-weight: 600; }
+  .sheet-done {
+    grid-column: 3; min-height: 44px; padding: 0 8px; border: 0; background: none; cursor: pointer;
+    font-family: inherit; font-size: calc(15px * var(--type-scale)); font-weight: 600; color: var(--accent);
+  }
+  body[data-theme="day"] .sheet-done { color: var(--th-accent); }
+  .sheet-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+  .sheet .surah-list { overscroll-behavior: contain; }
+  .sheet .surah-row, .sheet .reciter-row { flex: none; min-height: 48px; border-radius: 0; padding-inline: 12px; }
+  .sheet .surah-row + .surah-row, .sheet .reciter-row + .reciter-row { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+  .sheet .reciter-menu, .sheet .reciter-grid {
+    display: flex; flex-direction: column; gap: 0; max-height: none; overflow: visible; padding: 4px 8px 12px;
+    background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .sheet .reciter-row, .sheet .reciter-chip {
+    display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-radius: 0;
+    background: none; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); box-shadow: none;
+    font-size: calc(15px * var(--type-scale)); color: inherit;
+  }
+  .sheet .reciter-row.is-on, .sheet .reciter-chip.is-on { color: var(--accent); font-weight: 700; }
+  body[data-theme="day"] .sheet .reciter-row.is-on, body[data-theme="day"] .sheet .reciter-chip.is-on { color: var(--th-accent); }
+  body[data-theme="day"] .sheet :is(.surah-row + .surah-row, .reciter-row, .reciter-chip) { border-color: rgba(58, 70, 44, 0.14); }
+}
+
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .sheet-scrim { animation: none; transition: none; }
+  .mq-controls { transition: none; }
+}

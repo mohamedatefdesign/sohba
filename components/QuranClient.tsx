@@ -4,7 +4,7 @@ import meta from '@/data/quran-meta.json';
 import { BASE_PATH } from '@/lib/config';
 import Link from 'next/link';
 import AppShell from './AppShell';
-import { IconPlay, IconPause } from './icons';
+import { IconPlay, IconPause, IconChevron, IconExpand, IconShrink } from './icons';
 import { useLive } from './live';
 import ReciterPicker from './ReciterPicker';
 import { pressKey } from './pressKey';
@@ -101,11 +101,11 @@ function useSurah(n: number) {
 }
 
 function Reader({
-  surah, pos, onPick, variant, wide, page, onPage, onAyahTap, onSurah, onSurahPick, allSurahs, mob, fs, onFs,
+  surah, pos, onPick, variant, wide, page, onPage, onAyahTap, onSurah, onSurahPick, allSurahs, fs, onFs,
 }: {
   surah: Surah; pos: Pos | null; onPick: (a: number) => void; variant: 'menu' | 'inline';
   wide: boolean; page: number; onPage: (p: number) => void; onAyahTap: (s: number, a: number) => void; onSurah: (n: number) => void;
-  onSurahPick: (n: number) => void; allSurahs: Surah[]; mob?: boolean;
+  onSurahPick: (n: number) => void; allSurahs: Surah[];
   fs?: boolean; onFs?: () => void;
 }) {
   const { verses, failed: versesFailed, retry: retrySurah } = useSurah(surah.n);
@@ -116,13 +116,13 @@ function Reader({
   // seconds, then turns the page by itself. a single tapped ayah never does.
   const lastOfPage = lastAyahOfPage[page];
   useEffect(() => {
-    if (mob) return;
+    if (!wide) return;
     setEndGate((r) => !!lastOfPage && r.surah === lastOfPage.s && r.ayah === lastOfPage.a);
     return () => setEndGate(null);
-  }, [lastOfPage, setEndGate, mob]);
+  }, [lastOfPage, setEndGate, wide]);
   const [left, setLeft] = useState(5);
   useEffect(() => {
-    if (!pageStop || mob) return;
+    if (!pageStop || !wide) return;
     let n = 5;
     setLeft(n);
     const iv = setInterval(() => {
@@ -137,7 +137,7 @@ function Reader({
       }
     }, 1000);
     return () => clearInterval(iv);
-  }, [pageStop, clearPageStop, playPage, onPage, page]);
+  }, [pageStop, clearPageStop, playPage, onPage, page, wide]);
   const start = (ayah: number) => {
     playAyah({ surah: surah.n, surahName: surah.name, ayah, total: surah.verses });
     onPick(ayah);
@@ -161,7 +161,7 @@ function Reader({
         <span className="desk-reader-meta">{surah.meccan ? 'مكية' : 'مدنية'} · <Count n={surah.verses} forms={FORMS.ayah} /> · الجزء <bdi className="mock-num">{arabicDigits(juz)}</bdi></span>
         <ReciterPicker value={reciter} onChange={setReciter} variant={variant} />
       </div>
-      {wide && pageStop && !mob ? (
+      {wide && pageStop ? (
         <div className="pg-turn" role="status">
           <span>الصفحة التالية بعد <bdi className="mock-num">{arabicDigits(Math.max(left, 0))}</bdi> ثوانٍ</span>
           <button type="button" onClick={() => clearPageStop()}>إيقاف العدّ</button>
@@ -300,9 +300,8 @@ function QuranDesk() {
 }
 
 function QuranMob() {
-  const variant = useReciterVariant();
   const wide = useWide();
-  const { recit, playing, playAyah, playPage, playSurah, togglePlay, reciter, setReciter, rate, rateUp, rateDown, stop, setEndGate, pageStop, clearPageStop } = useLive();
+  const { recit, playAyah, playPage, playSurah, reciter, setReciter, setEndGate, pageStop, clearPageStop } = useLive();
   const [pos, setPos] = useState<Pos | null>(null);
   const [current, setCurrent] = useState(1);
   const [page, setPage] = useState(1);
@@ -355,12 +354,13 @@ function QuranMob() {
   // the phone reads the page aloud too, and turns it after the same countdown
   const lastOfPage = lastAyahOfPage[page];
   useEffect(() => {
+    if (wide) return;
     setEndGate((r) => !!lastOfPage && r.surah === lastOfPage.s && r.ayah === lastOfPage.a);
     return () => setEndGate(null);
-  }, [lastOfPage, setEndGate]);
+  }, [lastOfPage, setEndGate, wide]);
   const [left, setLeft] = useState(5);
   useEffect(() => {
-    if (!pageStop) return;
+    if (!pageStop || wide) return;
     let n = 5;
     setLeft(n);
     const iv = setInterval(() => {
@@ -375,40 +375,73 @@ function QuranMob() {
       }
     }, 1000);
     return () => clearInterval(iv);
-  }, [pageStop, clearPageStop, playPage, page]);
+  }, [pageStop, clearPageStop, playPage, page, wide]);
+
+  const juz = juzOfAyah(pageOpens?.s ?? surah.n, pageOpens?.a ?? 1);
+  const playThisPage = () => {
+    const ayahs = pageAyahs(page);
+    if (!ayahs.length) { playSurah({ surah: surah.n, surahName: surah.name, total: surah.verses }); return; }
+    playPage(ayahs);
+  };
+
+  // full screen: a tap outside the text puts the controls away and brings them
+  // back. an ayah, a line or a button keeps its own tap
+  const [bare, setBare] = useState(false);
+  useEffect(() => {
+    if (!fs) { setBare(false); return; }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFs(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [fs]);
+  const tapAround = (e: React.MouseEvent) => {
+    if (!fs || (e.target as HTMLElement).closest('.pg-line, .pg-surah, button')) return;
+    setBare((v) => !v);
+  };
 
   return (
-    <>
-      <header className="mock-head">
-        <Link href="/" className="mob-back" aria-label="رجوع للرئيسية">
-          <span aria-hidden="true">›</span>
+    <div className={`mq${fs ? ' is-fs' : ''}${bare ? ' is-bare' : ''}`}>
+      <div className="mq-top">
+        <Link href="/" className="nav-back" aria-label="رجوع للرئيسية">
+          <IconChevron className="nav-back-ico" />
         </Link>
-        <div className="mock-head-text">
-          <h1 className="mob-title">المصحف</h1>
-          <p className="mob-sub">الجزء <bdi className="mock-num">{arabicDigits(juzOfAyah(pageOpens?.s ?? surah.n, pageOpens?.a ?? 1))}</bdi> · <Count n={surah.verses} forms={FORMS.ayah} /></p>
+        <div className="mq-title">
+          <h1 className="sr-only">المصحف</h1>
+          <SurahPicker surahs={SURAHS} value={surah.n} onPick={openSurah} note={<>الجزء <bdi className="mock-num">{arabicDigits(juz)}</bdi> · <Count n={surah.verses} forms={FORMS.ayah} /></>} />
         </div>
-        <div className="mock-head-acts">
-          {/* the same surah dropdown the web view carries, not a list that takes the page */}
-          <SurahPicker surahs={SURAHS} value={surah.n} onPick={openSurah} />
-        </div>
-      </header>
-
-      <div className="listen-row">
-        <ReciterPicker value={reciter} onChange={setReciter} variant={variant} />
+        <ReciterPicker value={reciter} onChange={setReciter} variant="menu" compact />
       </div>
 
-      <section className="mob-reader">
-          {pageStop ? (
-            <div className="pg-turn pg-turn-mob" role="status">
-              <span>الصفحة التالية بعد <bdi className="mock-num">{arabicDigits(Math.max(left, 0))}</bdi> ثوانٍ</span>
-              <button type="button" onClick={() => clearPageStop()}>إيقاف العدّ</button>
-            </div>
-          ) : null}
-          <div className="desk-reader">
-            <Reader surah={surah} pos={pos} onPick={pick} variant={variant} wide={!wide} mob page={page} onPage={setPage} onAyahTap={tapAyah} onSurah={onSurahOnPage} onSurahPick={openSurah} allSurahs={SURAHS} fs={fs} onFs={() => setFs((v) => !v)} />
+      <div className="mq-page" onClick={tapAround}>
+        {/* a wide screen has its own reader: this one stays empty there */}
+        {!wide ? <MushafPageView phone page={page} pos={pos} onPage={setPage} onAyah={tapAyah} onSurah={onSurahOnPage} fs={fs} /> : null}
+      </div>
+
+      <div className="mq-foot">
+        {pageStop ? (
+          <div className="mq-turn" role="status">
+            <span>الصفحة التالية بعد <bdi className="mock-num">{arabicDigits(Math.max(left, 0))}</bdi> ثوانٍ</span>
+            <button type="button" onClick={() => clearPageStop()}>إيقاف العدّ</button>
           </div>
-        </section>
-    </>
+        ) : (
+          <div className="mq-controls">
+            <button type="button" className="mq-btn" onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} aria-label="الصفحة السابقة">
+              <IconChevron className="mq-prev" />
+            </button>
+            <span className="mq-count">صفحة <bdi className="mock-num">{arabicDigits(page)}</bdi></span>
+            <button type="button" className="mq-btn mq-play" onClick={playThisPage} aria-label="اسمع هذه الصفحة">
+              <IconPlay />
+              <span>اسمع الصفحة</span>
+            </button>
+            <button type="button" className="mq-btn" onClick={() => setPage(Math.min(TOTAL_PAGES, page + 1))} disabled={page >= TOTAL_PAGES} aria-label="الصفحة التالية">
+              <IconChevron />
+            </button>
+            <button type="button" className="mq-btn" onClick={() => setFs((v) => !v)} aria-pressed={fs} aria-label={fs ? 'خروج من ملء الشاشة' : 'المصحف في ملء الشاشة'}>
+              {fs ? <IconShrink /> : <IconExpand />}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 

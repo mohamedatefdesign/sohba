@@ -22,7 +22,10 @@ export default function SurahPicker({
   surahs,
   value,
   onPick,
+  note,
 }: {
+  /** a second line under the name, for the phone's top bar */
+  note?: React.ReactNode;
   surahs: Surah[];
   value: number;
   onPick: (n: number) => void;
@@ -57,9 +60,10 @@ export default function SurahPicker({
       >
         <h2>سورة {current?.name}</h2>
         <span className="surah-caret" aria-hidden="true" />
+        {note ? <span className="surah-note">{note}</span> : null}
       </button>
 
-      <Menu open={open} anchor={trigger} onClose={() => setOpen(false)} className="surah-menu" width={320}>
+      <Menu open={open} anchor={trigger} onClose={() => setOpen(false)} className="surah-menu" width={320} title="السورة">
         <div className="surah-body">
           <div className="surah-search">
             <input
