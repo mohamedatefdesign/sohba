@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { APP } from '@/lib/config';
 import { CITIES, usePlace, setPlace } from '@/lib/place';
 import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS, useFontId, setFontId, useMethodId, setMethodId, useName, setName, useThemeId, setThemeId, useThemeAuto, setThemeAuto, useTypeId, setTypeId } from '@/lib/prefs';
@@ -90,7 +90,7 @@ function ReciterField() {
 function useAdhan() {
   const { unlockAdhan, stopAdhan } = useLive();
   const [prefs, setPrefs] = useState<AdhanPrefs | null>(null);
-  useEffect(() => setPrefs(getAdhanPrefs()), []);
+  useLayoutEffect(() => setPrefs(getAdhanPrefs()), []);
   const patch = (p: Partial<AdhanPrefs>) => setPrefs(setAdhanPrefs(p));
   const toggle = () => {
     if (!prefs) return;

@@ -1,12 +1,12 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export type Plan = 'khatma' | 'fixed';
 export type DayRecord = { chunks: number[]; adhkar: number; tasbih: number };
 export type WirdState = { plan: Plan; start: string; days: Record<string, DayRecord> };
 
 const KEY = 'sohba.wird.v2';
-const listeners = new Set<(s: WirdState) => void>();
+const listeners = new Set<() => void>();
 let cache: WirdState | null = null;
 
 export const todayKey = () => {
@@ -21,7 +21,10 @@ export function readWird(): WirdState {
   try {
     const raw = localStorage.getItem(KEY);
     cache = raw ? { ...empty(), ...(JSON.parse(raw) as Partial<WirdState>) } : empty();
-    if (!cache.days) cache.days = {};
+    // stored junk falls back field by field
+    if (!cache.days || typeof cache.days !== 'object') cache.days = {};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(cache.start)) cache.start = todayKey();
+    if (cache.plan !== 'fixed') cache.plan = 'khatma';
   } catch {
     cache = empty();
   }
@@ -35,7 +38,7 @@ export function writeWird(next: WirdState) {
   } catch {
     /* private mode: memory only */
   }
-  listeners.forEach((l) => l(next));
+  listeners.forEach((l) => l());
 }
 
 export function updateToday(fn: (day: DayRecord) => DayRecord) {
@@ -45,17 +48,16 @@ export function updateToday(fn: (day: DayRecord) => DayRecord) {
   writeWird({ ...state, days: { ...state.days, [key]: fn(day) } });
 }
 
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+};
+
+/** null on the server and while hydrating; after that, read while rendering */
 export function useWird() {
-  const [state, setState] = useState<WirdState | null>(null);
-  useEffect(() => {
-    setState(readWird());
-    const l = (s: WirdState) => setState(s);
-    listeners.add(l);
-    return () => {
-      listeners.delete(l);
-    };
-  }, []);
-  return state;
+  return useSyncExternalStore(subscribe, readWird, () => null);
 }
 
 /** Days since the plan started, 0 for the first day. */

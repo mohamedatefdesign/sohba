@@ -128,7 +128,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <div className="desk-side-foot"><SidebarFoot /></div>
           </aside>
 
-          <main key={`${path}-${placeKey}`} className="desk-b-main route-in">
+          <main key={`${path}-${placeKey}`} className="desk-b-main">
             <Slot.Provider value="desk">{children}</Slot.Provider>
           </main>
         </div>
@@ -136,7 +136,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {/* any link out of a screen notes where that screen was */}
         <div className="app-mobile mock-frame" onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) memory.save(path, window.scrollY); }}>
           <div className="mock-screen" dir="rtl" lang="ar">
-            <div key={`${path}-${placeKey}`} className="mock-body route-in">
+            <div key={`${path}-${placeKey}`} className="mock-body">
               <Slot.Provider value="mobile">{children}</Slot.Provider>
             </div>
             <nav className="mock-tabs">

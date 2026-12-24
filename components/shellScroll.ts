@@ -19,6 +19,6 @@ export function restoreScroll(path: string) {
     if (++tries < 30 && Math.abs(window.scrollY - y) > 1) frame = requestAnimationFrame(step);
     else pending = null;
   };
-  frame = requestAnimationFrame(() => { frame = requestAnimationFrame(step); });
+  frame = requestAnimationFrame(step);
   return () => cancelAnimationFrame(frame);
 }

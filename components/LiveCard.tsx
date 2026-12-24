@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import meta from '@/data/quran-meta.json';
 import { IconPause, IconPlay } from './icons';
 import { useLive } from './live';
@@ -16,7 +16,7 @@ export default function LiveCard({ variant }: { variant?: 'mobile' }) {
 
   // the surah starts where he left the reader
   const [surahN, setSurahN] = useState(1);
-  useEffect(() => {
+  useLayoutEffect(() => {
     try {
       const raw = localStorage.getItem(POS_KEY);
       if (raw) {

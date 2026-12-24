@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import meta from '@/data/quran-meta.json';
 import { BASE_PATH } from '@/lib/config';
 import Link from 'next/link';
@@ -219,7 +219,7 @@ function QuranDesk() {
   const [page, setPage] = useState(1);
   const [fs, setFs] = useState(false);
   useFullScreen(fs);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const p = readPos();
     setPos(p);
     if (p) {
@@ -308,7 +308,7 @@ function QuranMob() {
   const [page, setPage] = useState(1);
   const [fs, setFs] = useState(false);
   useFullScreen(fs);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const p = readPos();
     setPos(p);
     if (p) {
