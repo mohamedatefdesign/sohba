@@ -24,7 +24,7 @@ export const FONT_OPTIONS: { id: FontId; label: string; note: string }[] = [
 export const THEME_OPTIONS: { id: ThemeId; label: string; note: string }[] = [
   { id: 'classic', label: 'الحالي', note: 'التصميم الأساسي كما هو — زيتوني غامق وذهبي' },
   { id: 'day', label: 'نهار', note: 'ضباب طبيعة زيتوني، تدرّج غامق فوقه، وكروت زجاج بحدود فاتحة' },
-  { id: 'night', label: 'ليل', note: 'سماء كحلية بنجوم وهلال وجبال مرسومة، ووهج وردي عند الأفق' },
+  { id: 'night', label: 'ليل', note: 'صورة ليلية للمسجد بالهلال والنجوم، وكروت زجاج غامقة' },
 ];
 
 // how big the interface reads. one multiplier drives the whole UI scale, so a

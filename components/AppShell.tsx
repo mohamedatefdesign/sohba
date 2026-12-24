@@ -91,7 +91,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <NowProvider>
         <ThemeApplier />
-        <div className="app-atmo" aria-hidden="true"><span className="th-moon" /></div>
+        <div className="app-atmo" aria-hidden="true" />
         <div className="app-grain" aria-hidden="true">
           <svg><filter id="app-grain-f"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" /></filter><rect width="100%" height="100%" filter="url(#app-grain-f)" /></svg>
         </div>
