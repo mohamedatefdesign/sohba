@@ -3,6 +3,7 @@ import { APP, BASE_PATH } from '@/lib/config';
 import PlayerHost from '@/components/PlayerHost';
 import ServiceWorker from '@/components/ServiceWorker';
 import { BOOT_SCRIPT } from '@/lib/themeBoot';
+import { photoCss } from '@/lib/photos';
 import './fonts.css';
 import './design.css';
 import './responsive.css';
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ar" dir="rtl">
       {/* the boot script writes the skin on <body> before React sees it */}
       <body suppressHydrationWarning>
+        <style dangerouslySetInnerHTML={{ __html: photoCss() }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <PlayerHost>{children}</PlayerHost>
         <ServiceWorker />

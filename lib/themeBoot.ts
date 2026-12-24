@@ -10,6 +10,7 @@
 //                   until one is chosen), the device clock if that fails
 // the app then resolves the real value and corrects the guess if it was wrong.
 import { BASE_PATH } from '@/lib/config';
+import { PHOTOS, PHOTOS_KEY } from '@/lib/photos';
 
 // the app's default place (lib/place.ts, which is a client module)
 const CAIRO_TZ = 'Africa/Cairo';
@@ -28,6 +29,9 @@ export type Resolved = {
   maghrib: number;
   tz: string;
 };
+
+// id -> [set, mode, bar colour], all the script needs to know about a photo
+const PHOTO_TABLE = JSON.stringify(Object.fromEntries(PHOTOS.map((p) => [p.id, [p.set, p.mode, p.bar]])));
 
 const ROUTES = ['/', '/quran', '/listen', '/times', '/more', '/wird', '/adhkar', '/sabha', '/hadith', '/friday', '/ramadan', '/radio', '/sources', '/settings'];
 
@@ -60,9 +64,23 @@ export const BOOT_SCRIPT = `(function () {
   }
   b.setAttribute('data-theme', theme);
 
+  var bar = theme === 'night' ? '${BAR.night}' : theme === 'day' ? '${BAR.day}' : '${BAR.classic}';
+  // the photo of this skin, one per screen set; anything odd in storage is ignored
+  var photos = ${PHOTO_TABLE}, chosen = null, phone = true;
+  try { chosen = JSON.parse(get('${PHOTOS_KEY}')); } catch (e) {}
+  try { phone = window.matchMedia('(max-width: 1024px)').matches; } catch (e) {}
+  ['phone', 'wide'].forEach(function (set) {
+    var id = chosen && chosen[set] && chosen[set][theme];
+    if (typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(photos, id)) return;
+    var p = photos[id];
+    if (p[0] !== set || p[1] !== theme) return;
+    b.setAttribute('data-photo-' + set, id);
+    if ((set === 'phone') === phone) bar = p[2];
+  });
+
   var meta = d.createElement('meta');
   meta.name = 'theme-color';
-  meta.content = theme === 'night' ? '${BAR.night}' : theme === 'day' ? '${BAR.day}' : '${BAR.classic}';
+  meta.content = bar;
   d.head.appendChild(meta);
 
   var font = get('sohba.font');

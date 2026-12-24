@@ -106,16 +106,18 @@ body[data-theme="day"] {
   --th-card-gold: linear-gradient(155deg, rgba(226, 220, 180, 0.16), rgba(255, 255, 255, 0.03) 64%);
   --th-card-gold-border: rgba(232, 224, 190, 0.24);
   --th-card-blur: blur(14px);
-  /* one dark ink for every text role */
-  --t-ink: 31, 36, 25; --t-read: 31, 36, 25; --t-title: 31, 36, 25; --t-accent: 31, 36, 25;
-  --t-soft: 31, 36, 25; --t-bright: 31, 36, 25; --t-hover: 31, 36, 25; --t-lit: 31, 36, 25;
-  --t-turn: 31, 36, 25; --t-num: 31, 36, 25; --t-gold: 31, 36, 25; --t-sky: 31, 36, 25;
-  --t-inverse: 31, 36, 25; --t-on-gold: 31, 36, 25; --t-on-live: 31, 36, 25; --t-paper: 31, 36, 25;
-  --t-folio: 31, 36, 25; --t-band: 31, 36, 25;
+  /* one dark ink for every text role. a photo tints the two channels */
+  --day-rgb: 31, 36, 25;
+  --quiet-rgb: 35, 42, 27;
+  --t-ink: var(--day-rgb); --t-read: var(--day-rgb); --t-title: var(--day-rgb); --t-accent: var(--day-rgb);
+  --t-soft: var(--day-rgb); --t-bright: var(--day-rgb); --t-hover: var(--day-rgb); --t-lit: var(--day-rgb);
+  --t-turn: var(--day-rgb); --t-num: var(--day-rgb); --t-gold: var(--day-rgb); --t-sky: var(--day-rgb);
+  --t-inverse: var(--day-rgb); --t-on-gold: var(--day-rgb); --t-on-live: var(--day-rgb); --t-paper: var(--day-rgb);
+  --t-folio: var(--day-rgb); --t-band: var(--day-rgb);
   --flat: 1;
-  --flat-ink: #1f2419;
-  --quiet-ink: rgba(35, 42, 27, 0.82);
-  --faint-ink: rgba(35, 42, 27, 0.72);
+  --flat-ink: rgb(var(--day-rgb));
+  --quiet-ink: rgba(var(--quiet-rgb), 0.82);
+  --faint-ink: rgba(var(--quiet-rgb), 0.72);
   --deep-accent: #5d4408;
   --field-ink: #1a1f14;
   --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.60), rgba(222, 232, 202, 0.46));
@@ -266,11 +268,11 @@ body[data-theme="day"] .mock-tab.is-active, body[data-theme="day"] .mock-tab.is-
 body[data-theme="day"] :where(.surah-caret, .reciter-caret) { border-top-color: var(--th-ink); }
 /* small print is a shade softer: the roles themselves carry it */
 body[data-theme="day"] :where(small, i, em) {
-  --t-ink: 35, 42, 27; --t-read: 35, 42, 27; --t-title: 35, 42, 27; --t-accent: 35, 42, 27;
-  --t-soft: 35, 42, 27; --t-bright: 35, 42, 27; --t-hover: 35, 42, 27; --t-lit: 35, 42, 27;
-  --t-turn: 35, 42, 27; --t-num: 35, 42, 27; --t-gold: 35, 42, 27; --t-sky: 35, 42, 27;
-  --t-inverse: 35, 42, 27; --t-on-gold: 35, 42, 27; --t-on-live: 35, 42, 27; --t-paper: 35, 42, 27;
-  --t-folio: 35, 42, 27; --t-band: 35, 42, 27;
+  --t-ink: var(--quiet-rgb); --t-read: var(--quiet-rgb); --t-title: var(--quiet-rgb); --t-accent: var(--quiet-rgb);
+  --t-soft: var(--quiet-rgb); --t-bright: var(--quiet-rgb); --t-hover: var(--quiet-rgb); --t-lit: var(--quiet-rgb);
+  --t-turn: var(--quiet-rgb); --t-num: var(--quiet-rgb); --t-gold: var(--quiet-rgb); --t-sky: var(--quiet-rgb);
+  --t-inverse: var(--quiet-rgb); --t-on-gold: var(--quiet-rgb); --t-on-live: var(--quiet-rgb); --t-paper: var(--quiet-rgb);
+  --t-folio: var(--quiet-rgb); --t-band: var(--quiet-rgb);
   --flat: 0.82;
   --flat-ink: var(--quiet-ink);
   color: var(--quiet-ink);
@@ -485,10 +487,10 @@ body[data-type="xl"] { --type-scale: 1.4; }
 }
 .set-size b { font-weight: 600; line-height: 1; }
 .set-size span { font-size: calc(13.5px * var(--type-scale)); color: var(--flat-ink, var(--th-ink-2)); }
-.set-size.is-on { border-color: var(--th-accent); box-shadow: var(--tile-hi), 0 0 0 1px var(--th-accent) inset; }
+.set-size.is-on { border-color: var(--ring, var(--th-accent)); box-shadow: var(--tile-hi), 0 0 0 1px var(--ring, var(--th-accent)) inset; }
 .set-size.is-on span { color: var(--flat-ink, var(--th-accent)); }
 body[data-theme="day"] .set-size span { color: var(--faint-ink); }
-body[data-theme="day"] .set-size.is-on { border-color: var(--th-accent); }
+body[data-theme="day"] .set-size.is-on { border-color: var(--ring, var(--th-accent)); }
 body[data-theme="day"] .set-size.is-on span { color: var(--th-accent); }
 
 /* every primary button takes its colour from the skin's accent (--accent-btn-*) */

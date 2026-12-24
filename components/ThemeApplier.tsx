@@ -1,6 +1,8 @@
 'use client';
 import { useEffect } from 'react';
-import { useThemeId, useThemeAuto, useTypeId, usePrefsLoaded } from '@/lib/prefs';
+import { useThemeId, useThemeAuto, useTypeId, usePrefsLoaded, usePhotoChoice } from '@/lib/prefs';
+import { photoById } from '@/lib/photos';
+import { usePhone } from './usePhone';
 import { useNow } from '@/lib/useNow';
 import { usePlace } from '@/lib/place';
 import { autoWindow } from '@/lib/autoTheme';
@@ -17,6 +19,9 @@ export default function ThemeApplier() {
   const place = usePlace();
   const type = useTypeId();
   const ready = usePrefsLoaded();
+  const photos = usePhotoChoice();
+  // a rotated or resized screen changes which set is showing
+  const phone = usePhone();
 
   useEffect(() => {
     if (!ready) return;
@@ -35,9 +40,18 @@ export default function ThemeApplier() {
       }
     }
     if (document.body.dataset.theme !== id) document.body.dataset.theme = id;
+    // the photo goes with the skin, in the same pass: never one without the other
+    let shown: string = BAR[id];
+    for (const set of ['phone', 'wide'] as const) {
+      const photo = id === 'classic' ? undefined : photoById(photos[set][id]);
+      const key = set === 'phone' ? 'photoPhone' : 'photoWide';
+      if (!photo) delete document.body.dataset[key];
+      else if (document.body.dataset[key] !== photo.id) document.body.dataset[key] = photo.id;
+      if (photo && (set === 'phone') === phone) shown = photo.bar;
+    }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta && meta.getAttribute('content') !== BAR[id]) meta.setAttribute('content', BAR[id]);
-  }, [ready, theme, auto, now, place.id]);
+    if (meta && meta.getAttribute('content') !== shown) meta.setAttribute('content', shown);
+  }, [ready, theme, auto, now, place.id, photos, phone]);
 
   // the type size is a multiplier on the app's own scale, applied the same way
   useEffect(() => {
