@@ -51,8 +51,9 @@ type Pos = { surah: number; ayah: number };
 
 function readPos(): Pos | null {
   try {
-    const raw = localStorage.getItem(POS_KEY);
-    return raw ? (JSON.parse(raw) as Pos) : null;
+    const p = JSON.parse(localStorage.getItem(POS_KEY) ?? 'null') as Pos | null;
+    const s = SURAHS.find((x) => x.n === p?.surah);
+    return p && s && Number.isInteger(p.ayah) && p.ayah >= 1 && p.ayah <= s.verses ? p : null;
   } catch {
     return null;
   }
