@@ -46,9 +46,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   for (const href of FIRST_FONTS) preload(href, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   return (
     <html lang="ar" dir="rtl">
+      {/* the photo themes' rules are in place before the boot script names one */}
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: photoCss() }} />
+      </head>
       {/* the boot script writes the skin on <body> before React sees it */}
       <body suppressHydrationWarning>
-        <style dangerouslySetInnerHTML={{ __html: photoCss() }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <PlayerHost>{children}</PlayerHost>
         <ServiceWorker />
