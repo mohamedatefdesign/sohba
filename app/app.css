@@ -270,7 +270,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 }
 .pb-play {
   flex: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
-  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); border: none;
+  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); border: none;
 }
 .pb-play svg { width: 15px; height: 15px; }
 .pb-play .i-pause { display: none; }
@@ -343,7 +343,7 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
   padding: 7px 13px; border-radius: 11px; cursor: pointer; font-family: inherit; font-size: calc(13.5px * var(--type-scale));
   color: rgba(var(--t-ink), var(--flat, 1)); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
 }
-.place-btn.is-main { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: transparent; font-weight: 600; }
+.place-btn.is-main { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); border-color: transparent; font-weight: 600; }
 .place-btn:disabled { opacity: 0.6; cursor: default; }
 body[data-theme="day"] .place-btn:not(.is-main) { border-color: rgba(58, 70, 44, 0.3); }
 body[data-theme="day"] .place-select { background: rgba(255, 255, 255, 0.85); color: var(--th-ink); }
@@ -400,7 +400,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 .sabha-done {
   position: absolute; bottom: 22%; display: flex; align-items: center; gap: 6px;
   padding: 6px 12px; border-radius: 999px; font-size: calc(13.5px * var(--type-scale)); color: rgba(var(--t-inverse), var(--flat, 1));
-  background: linear-gradient(180deg, #efd9a6, #d8b26a);
+  background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a));
 }
 .sabha-done svg { width: 13px; height: 13px; }
 .sabha.is-done .sabha-stage { border-color: rgba(216, 178, 106, 0.5); }
@@ -414,7 +414,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
   font-family: inherit; font-size: calc(14.5px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82));
   background: none; border: 0;
 }
-.sabha-target.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); font-weight: 600; }
+.sabha-target.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); font-weight: 600; }
 .sabha-reset {
   padding: 8px 14px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: calc(13.5px * var(--type-scale));
   color: rgba(var(--t-ink), var(--flat, 0.82)); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09);
@@ -439,7 +439,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 .mock-head-acts { display: flex; align-items: center; gap: 8px; flex: none; }
 .reader-play {
   flex: none; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center;
-  cursor: pointer; color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a);
+  cursor: pointer; color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a));
   border: 1px solid rgba(216, 178, 106, 0.35); font-family: inherit;
 }
 .reader-play svg { width: 15px; height: 15px; }
@@ -501,7 +501,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 .ayah-num-play {
   display: grid; place-items: center; width: 100%; height: 100%;
   border: 0; padding: 0; border-radius: 50%; cursor: pointer; font-family: inherit;
-  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a);
+  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a));
 }
 .ayah-num-play svg { width: 12px; height: 12px; }
 .desk-ayah.is-sounding .desk-ayah-num { border-color: transparent; background: transparent; padding: 0; }
@@ -542,7 +542,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 .reciter-row + .reciter-row { margin-top: 2px; }
 @media (hover: hover) { .reciter-row:hover { background: rgba(255, 255, 255, 0.06); } }
 .reciter-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.reciter-row.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); font-weight: 600; }
+.reciter-row.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); font-weight: 600; }
 .reciter-tick { width: 8px; height: 8px; border-radius: 50%; background: #14170e; }
 
 /* variant B: the list opens in place, a two-column grid of names */
@@ -556,7 +556,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 }
 @media (hover: hover) { .reciter-chip:hover { background: rgba(255, 255, 255, 0.09); } }
 .reciter-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.reciter-chip.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: transparent; font-weight: 600; }
+.reciter-chip.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); border-color: transparent; font-weight: 600; }
 
 /* on a phone both shapes come up from the bottom, where a thumb reaches */
 @media (max-width: 1024px) {
@@ -630,7 +630,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
   display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
   box-sizing: border-box; min-height: 44px;
   font-family: inherit; font-size: calc(13.5px * var(--type-scale)); font-weight: 600; cursor: pointer;
-  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); border: 1px solid transparent;
+  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); border: 1px solid transparent;
 }
 .adhan-switch i { width: 7px; height: 7px; border-radius: 50%; background: #14170e; }
 .adhan-block { display: flex; flex-direction: column; gap: 8px; }
@@ -652,7 +652,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
   color: rgba(var(--t-ink), var(--flat, 0.8)); background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
-.adhan-chip.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: transparent; font-weight: 600; }
+.adhan-chip.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); border-color: transparent; font-weight: 600; }
 .adhan-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .adhan-btn {
   padding: 9px 16px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: calc(14px * var(--type-scale));
@@ -675,7 +675,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 .adhan-banner-text span { font-size: calc(13px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); }
 .adhan-banner-btn {
   padding: 8px 12px; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: calc(13.5px * var(--type-scale)); font-weight: 600;
-  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); border: none; flex: none;
+  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); border: none; flex: none;
 }
 .adhan-banner-btn.is-ghost { color: rgba(var(--t-ink), var(--flat, 1)); background: rgba(255, 255, 255, 0.08); }
 .adhan-banner-x {
@@ -862,7 +862,7 @@ body[data-route="/quran"] .desk-b-head-text p { line-height: 1.2; }
   background: none; border: 0; font-family: inherit; color: rgba(var(--t-read), var(--flat, 0.82)); font-size: calc(14.5px * var(--type-scale)); text-align: start;
 }
 @media (hover: hover) { .surah-row:hover { background: rgba(255, 255, 255, 0.06); } }
-.surah-row.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); font-weight: 600; }
+.surah-row.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); font-weight: 600; }
 .surah-row-n { width: 26px; font-size: calc(13px * var(--type-scale)); opacity: 0.6; }
 .surah-row-name { flex: 1; }
 .surah-row-v { font-size: calc(13px * var(--type-scale)); opacity: 0.55; }
@@ -896,7 +896,7 @@ body[data-route="/quran"] .desk-b-head-text p { line-height: 1.2; }
 .adhkar-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
 .adhkar-play {
   flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a);
+  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a));
   border: 1px solid rgba(216, 178, 106, 0.35);
 }
 .adhkar-play { position: relative; }
@@ -914,7 +914,7 @@ body[data-theme="day"] .had-search input { background: rgba(255, 255, 255, 0.85)
 body[data-theme="day"] .had-search input::placeholder { color: var(--th-ink-2); }
 .had-search button {
   flex: none; padding: 0 18px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: calc(14.5px * var(--type-scale));
-  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); border: 1px solid rgba(216, 178, 106, 0.35);
+  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); border: 1px solid rgba(216, 178, 106, 0.35);
 }
 .had-note { margin: 0 0 12px; font-size: calc(13.5px * var(--type-scale)); line-height: 1.7; color: rgba(var(--t-ink), var(--flat, 0.82)); }
 .had-range { font-style: normal; font-size: calc(13.5px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); }
@@ -935,7 +935,7 @@ body[data-theme="day"] .had-search input::placeholder { color: var(--th-ink-2); 
 .live-quran .surah-trigger h2 { font-size: calc(14px * var(--type-scale)); font-weight: 600; color: rgba(var(--t-ink), var(--flat, 1)); margin: 0; }
 .live-quran-play {
   flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-  background: linear-gradient(180deg, #efd9a6, #d8b26a); color: rgba(var(--t-on-gold), var(--flat, 1)); border: 0;
+  background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); color: rgba(var(--t-on-gold), var(--flat, 1)); border: 0;
   box-shadow: 0 10px 20px -12px rgba(216, 178, 106, 0.9);
 }
 .live-quran-play svg { width: 14px; height: 14px; }
@@ -970,7 +970,7 @@ body[data-theme="day"] .had-search input::placeholder { color: var(--th-ink-2); 
 .set-select option { background: #171b14; color: rgba(var(--t-ink), var(--flat, 1)); }
 .set-input:focus, .set-select:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
 .set-name-row { display: flex; align-items: center; gap: 10px; }
-.set-avatar { flex: none; display: grid; place-items: center; border-radius: 50%; font-weight: 700; background: linear-gradient(180deg, #efd9a6, #d8b26a); color: rgba(var(--t-on-gold), var(--flat, 1)); }
+.set-avatar { flex: none; display: grid; place-items: center; border-radius: 50%; font-weight: 700; background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); color: rgba(var(--t-on-gold), var(--flat, 1)); }
 .set-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .set-select-sm { width: auto; flex: 1 1 130px; min-width: 130px; font-size: calc(13.5px * var(--type-scale)); padding: 9px 10px; }
 .set-toggle {
@@ -985,7 +985,7 @@ body[data-theme="day"] .had-search input::placeholder { color: var(--th-ink-2); 
 .set-about { margin: 0; font-size: calc(13.5px * var(--type-scale)); line-height: 1.9; color: rgba(var(--t-ink), var(--flat, 0.82)); }
 .mock-avatar {
   flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; text-decoration: none;
-  font-weight: 700; font-size: calc(16px * var(--type-scale)); background: linear-gradient(180deg, #efd9a6, #d8b26a); color: rgba(var(--t-on-gold), var(--flat, 1));
+  font-weight: 700; font-size: calc(16px * var(--type-scale)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); color: rgba(var(--t-on-gold), var(--flat, 1));
 }
 @media (max-width: 1024px) { .set-grid { grid-template-columns: 1fr; } }
 
@@ -1012,7 +1012,7 @@ body[data-theme="day"] .had-search input::placeholder { color: var(--th-ink-2); 
    takes the screen. the page row stays, so the way out is the same row that
    took you in, and the player bar stays when something is playing. */
 .pg-fs { font-size: calc(14.5px * var(--type-scale)); }
-.pg-fs.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); border-color: rgba(216, 178, 106, 0.35); }
+.pg-fs.is-on { color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); border-color: rgba(216, 178, 106, 0.35); }
 @media (max-width: 1024px) {
   body.quran-fs .app-mobile .mock-tabs { display: none; }
 }
@@ -1200,7 +1200,7 @@ a:active,
 .lis-note { font-size: calc(13px * var(--type-scale)); font-style: normal; color: rgba(var(--t-accent), var(--flat, 1)); }
 .lis-play {
   flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
-  background: linear-gradient(180deg, #efd9a6, #d8b26a); color: rgba(var(--t-inverse), var(--flat, 1)); border: 0; cursor: pointer;
+  background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); color: rgba(var(--t-inverse), var(--flat, 1)); border: 0; cursor: pointer;
 }
 .lis-play:disabled { opacity: 0.4; cursor: default; }
 .lis-play svg { width: 18px; height: 18px; }
@@ -1233,7 +1233,7 @@ a:active,
 }
 .skel-fail button {
   flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: calc(14px * var(--type-scale));
-  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, #efd9a6, #d8b26a); border: 0;
+  color: rgba(var(--t-inverse), var(--flat, 1)); background: linear-gradient(180deg, var(--fill-top, #efd9a6), var(--fill-bottom, #d8b26a)); border: 0;
 }
 
 /* ---------- larger reading type: hadith, adhkar, and the text inside pills and small cards ---------- */

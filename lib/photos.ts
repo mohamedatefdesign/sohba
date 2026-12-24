@@ -59,7 +59,7 @@ export const PHOTOS: readonly Photo[] = [
     focal: 'center 20%',
     scrim: 'linear-gradient(180deg, rgba(234, 237, 238, 0.70) 0%, rgba(234, 237, 238, 0.52) 30%, rgba(230, 233, 234, 0.60) 70%, rgba(228, 232, 233, 0.72) 100%)',
     page: '#dde1e1', bar: '#dde1e1',
-    ink: '26, 34, 40', quiet: '34, 43, 50', accent: '27, 78, 96',
+    ink: '12, 18, 23', quiet: '14, 21, 27', accent: '17, 66, 84',
     button: { top: '#a9cbd6', bottom: '#7faebd', ink: '#0d2630', line: '#2f6b80' },
     reading: '#fbfcfb',
     by: 'Wendy Prisila', unsplash: '-j9LDcGZq5U',
@@ -68,7 +68,7 @@ export const PHOTOS: readonly Photo[] = [
     id: '02', name: 'سماء زرقاء', set: 'phone', mode: 'night',
     image: url(blueSky), thumb: url(blueSkyThumb),
     focal: 'center 65%',
-    scrim: 'linear-gradient(180deg, rgba(2, 14, 34, 0.40) 0%, rgba(2, 14, 34, 0.34) 38%, rgba(2, 12, 30, 0.60) 72%, rgba(2, 10, 24, 0.80) 100%)',
+    scrim: 'linear-gradient(180deg, rgba(2, 14, 34, 0.40) 0%, rgba(2, 14, 34, 0.42) 38%, rgba(2, 12, 30, 0.72) 72%, rgba(2, 10, 24, 0.84) 100%)',
     page: '#04162f', bar: '#04162f',
     ink: '236, 245, 255', accent: '158, 212, 250',
     button: { top: '#cbe8ff', bottom: '#8cc8f5', ink: '#04162f', line: '#8cc8f5' },
@@ -79,9 +79,9 @@ export const PHOTOS: readonly Photo[] = [
     id: '23', name: 'صحن النهار', set: 'wide', mode: 'day',
     image: url(courtyard), thumb: url(courtyardThumb),
     focal: 'center 35%',
-    scrim: 'linear-gradient(180deg, rgba(240, 234, 234, 0.66) 0%, rgba(240, 234, 234, 0.48) 36%, rgba(236, 229, 227, 0.58) 72%, rgba(232, 224, 220, 0.70) 100%)',
+    scrim: 'linear-gradient(180deg, rgba(240, 234, 234, 0.78) 0%, rgba(240, 234, 234, 0.64) 36%, rgba(236, 229, 227, 0.62) 72%, rgba(232, 224, 220, 0.70) 100%)',
     page: '#d8d0d2', bar: '#d8d0d2',
-    ink: '40, 30, 32', quiet: '52, 40, 42', accent: '124, 56, 42',
+    ink: '22, 14, 17', quiet: '26, 17, 20', accent: '104, 42, 30',
     button: { top: '#e9c3ae', bottom: '#d29a81', ink: '#33140c', line: '#8f4633' },
     reading: '#fcf8f6',
     by: 'Yasmine Arfaoui', unsplash: 'qbvAboqHkBg',
@@ -90,7 +90,7 @@ export const PHOTOS: readonly Photo[] = [
     id: '18', name: 'رواق المغرب', set: 'wide', mode: 'night',
     image: url(arcade), thumb: url(arcadeThumb),
     focal: 'center 45%',
-    scrim: 'linear-gradient(180deg, rgba(7, 20, 26, 0.56) 0%, rgba(7, 20, 26, 0.44) 40%, rgba(8, 18, 22, 0.62) 76%, rgba(8, 15, 18, 0.80) 100%)',
+    scrim: 'linear-gradient(180deg, rgba(6, 18, 24, 0.64) 0%, rgba(6, 18, 24, 0.76) 34%, rgba(7, 17, 22, 0.76) 72%, rgba(8, 15, 18, 0.84) 100%)',
     page: '#10242a', bar: '#10242a',
     ink: '250, 243, 232', accent: '244, 196, 126',
     button: { top: '#ffdca6', bottom: '#e9ae63', ink: '#211304', line: '#e9ae63' },
@@ -148,6 +148,9 @@ function tokens(p: Photo): Record<string, string> {
     '--accent-btn-bottom': p.button.bottom,
     '--accent-btn-ink': p.button.ink,
     '--accent-btn-line': p.button.line,
+    // the app's gold fills (selected chips, the avatar) take the photo's accent
+    '--fill-top': p.button.top,
+    '--fill-bottom': p.button.bottom,
   };
   if (p.mode === 'day') {
     return {
@@ -161,8 +164,14 @@ function tokens(p: Photo): Record<string, string> {
   }
   const soft = lift(p.accent, 0.25);
   const bright = lift(p.accent, 0.5);
+  const onFill = p.button.ink.replace(/^#(..)(..)(..)$/, (_, r, g, b) => [r, g, b].map((h) => parseInt(h, 16)).join(', '));
   return {
     ...shared,
+    // small grey text over a photo needs nearly the full ink: each place keeps
+    // one alpha, a touch under solid, instead of its own faded one
+    '--flat': '0.94',
+    '--t-inverse': onFill,
+    '--t-on-gold': onFill,
     '--th-ink-2': rgba(p.ink, 0.76),
     '--ink': rgb(p.ink),
     '--ink-2': rgba(p.ink, 0.84),
@@ -196,6 +205,8 @@ export function photoCss(photos: readonly Photo[] = PHOTOS): string {
         `${on} .app-atmo{background-color:${p.page};background-image:${p.scrim},url("${p.image}");background-size:cover,cover;background-position:center,${p.focal};background-repeat:no-repeat,no-repeat}`,
         // glass is for cards: long reading sits on a solid surface
         `${on}[data-route="/adhkar"] .adhkar-card{background:${p.reading};-webkit-backdrop-filter:none;backdrop-filter:none}`,
+        // the day card's sun arc runs behind the small prayer times: lighter over a photo
+        p.mode === 'day' ? `${on} .hero-sky .sky-arc path{stroke-opacity:.5}` : '',
         `}`,
       ].join('');
     })
