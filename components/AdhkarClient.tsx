@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import data from '@/data/adhkar-full.json';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
 import { IconAdhkar, IconMore, IconPlay, IconPause } from './icons';
 import { BASE_PATH } from '@/lib/config';
 import { useLive } from './live';
@@ -107,12 +108,7 @@ export default function AdhkarClient() {
       }
       mobile={
         <>
-          <header className="mock-head">
-            <div className="mock-head-text">
-              <h1 className="mob-title">الأذكار</h1>
-              <p className="mob-sub"><bdi className="mock-num">{ar(267)}</bdi> ذكرًا في <bdi className="mock-num">{ar(CATS.length)}</bdi> بابًا</p>
-            </div>
-          </header>
+          <NavBar back title="الأذكار" sub={<><bdi className="mock-num">{ar(267)}</bdi> ذكرًا في <bdi className="mock-num">{ar(CATS.length)}</bdi> بابًا</>} />
           <Body />
         </>
       }

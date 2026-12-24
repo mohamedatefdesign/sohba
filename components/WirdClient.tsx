@@ -6,6 +6,7 @@ import { hijriLabel, placeDay } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
 import { dayIndex, todayKey, updateToday, useWird, writeWird, type Plan } from '@/lib/wird';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
 import { IconAdhkar, IconCheck, IconChevron, IconQuran, IconSparkle } from './icons';
 import { useWirdToday } from './WirdCard';
 import { placeLabel } from '@/lib/place';
@@ -267,12 +268,7 @@ function WirdMob() {
 
   return (
     <>
-      <header className="mock-head">
-        <div className="mock-head-text">
-          <h1 className="mob-title">ورد النهاردة</h1>
-          <p className="mob-sub">{day ? `${hijriLabel(day)} · ${placeLabel()}` : placeLabel()}</p>
-        </div>
-      </header>
+      <NavBar back title="ورد النهاردة" sub={day ? `${hijriLabel(day)} · ${placeLabel()}` : placeLabel()} />
 
       <div className="mock-progress">
         <div className="mock-progress-bar"><span style={{ width: `${(done / 3) * 100}%` }} /></div>

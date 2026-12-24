@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
 import ReciterPicker from './ReciterPicker';
 import { IconPause, IconPlay } from './icons';
 import { RECITERS, useLive } from './live';
@@ -18,7 +19,7 @@ function time(s: number) {
   return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
 }
 
-function Listen() {
+function Listen({ phone }: { phone?: boolean }) {
   const { reciter, setReciter, playSurah, pause, togglePlay, playing, now, status, elapsed, total, setAutoNext } = useLive();
   // this screen plays a surah after a surah: the queue walks on by itself here,
   // and only here. leaving the screen puts the queue back to stopping at the end
@@ -45,12 +46,14 @@ function Listen() {
 
   return (
     <>
-      <header className="mock-head">
-        <div className="mock-head-text">
-          <h1 className="mob-title">استماع</h1>
-          <p className="mob-sub">اختر السورة والمقرئ</p>
-        </div>
-      </header>
+      {phone ? <NavBar title="استماع" sub="اختر السورة والمقرئ" /> : (
+        <header className="mock-head">
+          <div className="mock-head-text">
+            <h1 className="mob-title">استماع</h1>
+            <p className="mob-sub">اختر السورة والمقرئ</p>
+          </div>
+        </header>
+      )}
 
       <div className="lis-wrap">
         <ReciterPicker value={reciter} onChange={setReciter} variant="inline" />
@@ -110,5 +113,5 @@ function Listen() {
 }
 
 export default function ListenClient() {
-  return <AppShell active="/listen" desktop={<Listen />} mobile={<Listen />} />;
+  return <AppShell active="/listen" desktop={<Listen />} mobile={<Listen phone />} />;
 }

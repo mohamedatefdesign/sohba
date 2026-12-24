@@ -2,13 +2,13 @@
 import { useRef, useState } from 'react';
 import { RECITERS } from './live';
 import Menu from './Menu';
-import { IconVoice } from './icons';
+import { IconChevron, IconVoice } from './icons';
 
-type Props = { value: string; onChange: (id: string) => void; variant: 'menu' | 'inline'; /** an icon only, for a top bar */ compact?: boolean };
+type Props = { value: string; onChange: (id: string) => void; variant: 'menu' | 'inline'; /** an icon only, for a top bar */ compact?: boolean; /** a row of a grouped list */ row?: boolean };
 
 // one choice out of 13: a trigger that states the current pick, and the list
 // itself only when asked for. Two shapes so he can pick the one he likes.
-export default function ReciterPicker({ value, onChange, variant, compact }: Props) {
+export default function ReciterPicker({ value, onChange, variant, compact, row }: Props) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const current = RECITERS.find((r) => r.id === value) ?? RECITERS[0];
@@ -25,13 +25,17 @@ export default function ReciterPicker({ value, onChange, variant, compact }: Pro
       <button
         type="button"
         ref={trigger}
-        className={compact ? 'nav-btn' : 'reciter-trigger'}
+        className={compact ? 'nav-btn' : row ? 'grp-row' : 'reciter-trigger'}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={compact ? `المقرئ: ${current.name}` : undefined}
         onClick={() => setOpen((o) => !o)}
       >
-        {compact ? <IconVoice /> : <>
+        {compact ? <IconVoice /> : row ? <>
+          <span className="grp-text"><b>المقرئ الافتراضي</b></span>
+          <span className="grp-value">{current.name}</span>
+          <IconChevron className="grp-chev" />
+        </> : <>
           <span className="reciter-key">المقرئ</span>
           <b className="reciter-value">{current.name}</b>
           <span className="reciter-caret" aria-hidden="true" />

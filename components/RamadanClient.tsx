@@ -5,6 +5,9 @@ import { APP } from '@/lib/config';
 import { clock, hijriMonthView, type Day } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
+import BottomSheet from './BottomSheet';
+import { usePhone } from './usePhone';
 import { IconRamadan } from './icons';
 import { arNum, dayPhrase, dayUnit } from './Count';
 import { placeLabel } from '@/lib/place';
@@ -92,12 +95,7 @@ function RamMob() {
   const [sel, setSel] = useState<string | null>(null);
   return (
     <>
-      <header className="mock-head">
-        <div className="mock-head-text">
-          <h1 className="mob-title ram-title"><IconRamadan aria-hidden="true" />رمضان</h1>
-          <p className="mob-sub">{r ? `رمضان ${arNum(Number(r.first.day.hijriYear))} · ${dayPhrase(r.days.length)} تقديري` : placeLabel()}</p>
-        </div>
-      </header>
+      <NavBar back title="رمضان" icon={<IconRamadan aria-hidden="true" />} sub={r ? `رمضان ${arNum(Number(r.first.day.hijriYear))} · ${dayPhrase(r.days.length)} تقديري` : placeLabel()} />
 
       <section className="mock-hero">
         <div className="mock-hero-top"><span className="mock-label">{r?.inMonth ? 'انت في رمضان' : 'باقي على رمضان · تقديري'}</span><span className="mock-hero-dot" aria-hidden="true" /></div>
@@ -162,8 +160,10 @@ function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day
   const close = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  // on a phone this is the app's one sheet, which keeps focus and Escape itself
+  const phone = usePhone();
   useEffect(() => {
-    if (!host) return;
+    if (!host || phone) return;
     const from = document.activeElement as HTMLElement | null;
     close.current?.focus();
     // one control in the sheet: Tab stays on it, Escape closes
@@ -176,7 +176,7 @@ function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day
       document.removeEventListener('keydown', onKey);
       from?.focus();
     };
-  }, [host]);
+  }, [host, phone]);
   // imsak is the fajr time itself (the page legend says so), so one row carries it
   const rows: { label: string; at: number }[] = [
     { label: 'الفجر · الإمساك', at: day.day.fajr },
@@ -186,6 +186,30 @@ function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day
     { label: 'المغرب · الإفطار', at: day.day.maghrib },
     { label: 'العشاء', at: day.day.isha },
   ];
+  const body = (
+    <>
+      <p className="day-sheet-hint">الفجر هو آخر وقت الإمساك، والمغرب هو الإفطار.</p>
+      <div className="day-sheet-times">
+        {rows.map((r) => {
+          const c = clock(r.at);
+          return (
+            <div className="day-sheet-row" key={r.label}>
+              <span>{r.label}</span>
+              <b><bdi className="mock-num">{c.time}</bdi><i className="mock-mer">{c.mer}</i></b>
+            </div>
+          );
+        })}
+      </div>
+      <p className="day-sheet-note">طول الصيام <bdi className="mock-num">{fastLen(day.day)}</bdi> · {placeLabel()} · المواعيد محسوبة على الجهاز وتقديرية</p>
+    </>
+  );
+  if (phone) {
+    return (
+      <BottomSheet title={`اليوم ${arNum(n)} من رمضان · ${fmtDate(day.date)}`} onClose={onClose} className="is-day">
+        <div className="day-body">{body}</div>
+      </BottomSheet>
+    );
+  }
   if (!host) return null;
   return createPortal(
     <div className="day-sheet-wrap" role="presentation" onClick={onClose}>
@@ -194,19 +218,7 @@ function DayCard({ day, n, onClose }: { day: { key: string; date: Date; day: Day
           <span>اليوم <bdi className="mock-num">{arNum(n)}</bdi> من رمضان · <bdi className="mock-num">{fmtDate(day.date)}</bdi></span>
           <button type="button" ref={close} onClick={onClose} aria-label="إغلاق">✕</button>
         </div>
-        <p className="day-sheet-hint">الفجر هو آخر وقت الإمساك، والمغرب هو الإفطار.</p>
-        <div className="day-sheet-times">
-          {rows.map((r) => {
-            const c = clock(r.at);
-            return (
-              <div className="day-sheet-row" key={r.label}>
-                <span>{r.label}</span>
-                <b><bdi className="mock-num">{c.time}</bdi><i className="mock-mer">{c.mer}</i></b>
-              </div>
-            );
-          })}
-        </div>
-        <p className="day-sheet-note">طول الصيام <bdi className="mock-num">{fastLen(day.day)}</bdi> · {placeLabel()} · المواعيد محسوبة على الجهاز وتقديرية</p>
+        {body}
       </div>
     </div>,
     host,

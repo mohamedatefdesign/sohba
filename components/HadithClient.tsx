@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
 import { BASE_PATH } from '@/lib/config';
 import { IconFriday } from './icons';
 import { Count, FORMS } from './Count';
@@ -209,12 +210,7 @@ export default function HadithClient() {
       }
       mobile={
         <>
-          <header className="mock-head">
-            <div className="mock-head-text">
-              <h1 className="mob-title">الحديث</h1>
-              <p className="mob-sub">٩ مجموعات · <bdi className="mock-num">{ar(36064)}</bdi> حديثًا</p>
-            </div>
-          </header>
+          <NavBar back title="الحديث" sub={<>٩ مجموعات · <bdi className="mock-num">{ar(36064)}</bdi> حديثًا</>} />
           <Body />
         </>
       }

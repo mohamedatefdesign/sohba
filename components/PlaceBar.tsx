@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { CitySheet } from './Grouped';
 import { CITIES, decline, hasChosen, placeFromCoords, setPlace, usePlace } from '@/lib/place';
 
 /** Asked once, on the first visit, with the reason in one line. */
@@ -8,6 +9,7 @@ export function PlaceBar() {
   const [ready, setReady] = useState(true);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
 
   useEffect(() => {
     setReady(hasChosen());
@@ -79,6 +81,9 @@ export function PlaceBar() {
             <option key={c.id} value={c.id}>{c.label}</option>
           ))}
         </select>
+        {/* a phone picks from a sheet instead */}
+        <button type="button" className="place-btn place-city" aria-haspopup="dialog" onClick={() => setPicking(true)}>اختار مدينة</button>
+        {picking ? <CitySheet onClose={() => setPicking(false)} /> : null}
       </div>
       {note ? <p className="place-note">{note}</p> : null}
     </div>

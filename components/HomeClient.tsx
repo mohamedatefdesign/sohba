@@ -5,6 +5,7 @@ import { APP } from '@/lib/config';
 import { greeting } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
 import adhkarData from '@/data/adhkar-full.json';
 import HadithTicker, { type TickerItem } from './HadithTicker';
 import { IconMore } from './icons';
@@ -71,14 +72,13 @@ function HomeMobile() {
   const name = useName();
   return (
     <>
-      <header className="mock-head">
-        <div className="mock-head-text">
-          <p className="masthead"><span className="brand-name">{APP.name}</span><span className="brand-tag">{APP.tagline}</span></p>
-          <h1 className="mock-greet">{greetingFor(now, name)}</h1>
-          <p className="mock-hijri">{placeLabel()}</p>
-        </div>
-        <Link className="mock-avatar" href="/settings" aria-label="الإعدادات">{name.trim() ? name.trim()[0] : 'م'}</Link>
-      </header>
+      <NavBar
+        title={greetingFor(now, name)}
+        barTitle={APP.name}
+        sub={placeLabel()}
+        kicker={<p className="masthead"><span className="brand-name">{APP.name}</span><span className="brand-tag">{APP.tagline}</span></p>}
+        accessory={<Link className="mock-avatar" href="/settings" aria-label="الإعدادات">{name.trim() ? name.trim()[0] : 'م'}</Link>}
+      />
 
       <SkyPrayerCard now={now} />
       <PrayerStrip now={now} />

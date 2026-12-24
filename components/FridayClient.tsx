@@ -6,6 +6,7 @@ import { placeDate } from '@/lib/time';
 import { useNow } from '@/lib/useNow';
 import { useSyncExternalStore } from 'react';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
 import { IconCheck } from './icons';
 import { arNum, dayPhrase, dayUnit } from './Count';
 import { getPlace, placeLabel } from '@/lib/place';
@@ -117,12 +118,7 @@ function FridayMob() {
 
   return (
     <>
-      <header className="mock-head">
-        <div className="mock-head-text">
-          <h1 className="mob-title">يوم الجمعة</h1>
-          <p className="mob-sub">{f ? `${f.days === 0 ? 'النهاردة' : `باقي ${dayPhrase(f.days)}`} · الظهر ${khutba?.time} ${khutba?.mer} محسوب` : placeLabel()}</p>
-        </div>
-      </header>
+      <NavBar back title="يوم الجمعة" sub={f ? `${f.days === 0 ? 'النهاردة' : `باقي ${dayPhrase(f.days)}`} · الظهر ${khutba?.time} ${khutba?.mer} محسوب` : placeLabel()} />
 
       <section className="mock-hero">
         <div className="mock-hero-top"><span className="mock-label">الجمعة الجاية · الظهر محسوب</span><span className="mock-hero-dot" aria-hidden="true" /></div>

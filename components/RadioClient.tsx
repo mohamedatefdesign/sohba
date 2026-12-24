@@ -1,6 +1,7 @@
 'use client';
 import channelData from '@/data/channels.json';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
 import { IconPause, IconPlay } from './icons';
 import { useLive, type RadioStation } from './live';
 import { Count } from './Count';
@@ -80,12 +81,7 @@ function RadioMob() {
 
   return (
     <>
-      <header className="mock-head">
-        <div className="mock-head-text">
-          <h1 className="mock-greet">البث الحي</h1>
-          <p className="mock-hijri">بث مباشر · بدون تسجيل</p>
-        </div>
-      </header>
+      <NavBar back title="البث الحي" sub="بث مباشر · بدون تسجيل" />
 
       <section className="radio-hero mock-radio-hero">
         <div className="radio-hero-top">
@@ -121,7 +117,7 @@ function RadioMob() {
       <div className="radio-mob-list">
         {RADIOS.map((r) => (
           <div className={`radio-row${isOn(r) ? ' is-next' : ''}`} key={r.id} onClick={() => pick(r)}>
-            <span className="radio-row-tile" aria-hidden="true">{r.category.slice(0, 6)}</span>
+            <span className="radio-row-tile is-word" aria-hidden="true">{r.category}</span>
             <span className="radio-row-text"><b>{r.name}</b><span>{now?.id === String(r.id) && status === 'loading' ? 'جاري التحميل…' : now?.id === String(r.id) && status === 'error' ? 'تعذّر التشغيل، جرّب تاني' : `إذاعة · ${r.category}`}</span></span>
             <button className="radio-row-play" type="button" aria-label={`${isOn(r) ? 'إيقاف' : 'تشغيل'} ${r.name}`}>{isOn(r) ? <IconPause /> : <IconPlay />}</button>
           </div>

@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import AppShell from './AppShell';
+import NavBar from './NavBar';
 import { IconCheck } from './icons';
 
 type Target = 33 | 99;
@@ -133,12 +134,7 @@ function Sabha({ mode }: { mode: 'desk' | 'mob' }) {
         </div>
       </header>
     ) : (
-      <header className="mock-head">
-        <div className="mock-head-text">
-          <h1 className="mob-title">السبحة</h1>
-          <p className="mob-sub">عدّاد التسبيح · محفوظ على جهازك</p>
-        </div>
-      </header>
+      <NavBar back title="السبحة" sub="عدّاد التسبيح · محفوظ على جهازك" />
     );
 
   return (

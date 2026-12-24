@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { APP } from '@/lib/config';
 import { CITIES, usePlace, setPlace } from '@/lib/place';
@@ -7,7 +6,9 @@ import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS, useFontId, s
 import { ADHAN_LIMIT, ADHAN_VOICES, primeChime, getAdhanPrefs, setAdhanPrefs, type AdhanPrefs } from '@/lib/adhan';
 import { RECITERS, useLive } from './live';
 import AppShell from './AppShell';
-import { IconHome } from './icons';
+import NavBar from './NavBar';
+import { Choice, CityRow, Group, Switch } from './Grouped';
+import ReciterPicker from './ReciterPicker';
 
 function Avatar({ size }: { size: number }) {
   const name = useName();
@@ -86,13 +87,13 @@ function ReciterField() {
   );
 }
 
-function AdhanField() {
+function useAdhan() {
   const { unlockAdhan, stopAdhan } = useLive();
   const [prefs, setPrefs] = useState<AdhanPrefs | null>(null);
   useEffect(() => setPrefs(getAdhanPrefs()), []);
-  if (!prefs) return null;
   const patch = (p: Partial<AdhanPrefs>) => setPrefs(setAdhanPrefs(p));
   const toggle = () => {
+    if (!prefs) return;
     if (prefs.on) {
       stopAdhan();
     } else {
@@ -103,6 +104,12 @@ function AdhanField() {
     }
     patch({ on: !prefs.on });
   };
+  return { prefs, patch, toggle };
+}
+
+function AdhanField() {
+  const { prefs, patch, toggle } = useAdhan();
+  if (!prefs) return null;
   return (
     <div className="set-field">
       <span className="set-label"><b>تنبيه الأذان</b><i>{ADHAN_LIMIT}</i></span>
@@ -211,26 +218,91 @@ function ThemeField() {
   );
 }
 
-function Fields() {
-  return (
-    <>
-      <NameField />
-      <CityField />
-      <MethodField />
-      <ReciterField />
-      <AdhanField />
-      <FontField />
-      <SizeField />
-      <ThemeField />
-    </>
-  );
-}
-
 function Note() {
   return (
     <p className="set-note">
       كل ما في هذه الصفحة محفوظ على جهازك وحده — لا حساب ولا سيرفر. مسح بيانات المتصفح يمسحه.
     </p>
+  );
+}
+
+const OFFSETS = [0, 5, 10, 15];
+const offsetLabel = (m: number) => (m === 0 ? 'بلا تنبيه مسبق' : `قبل الأذان بـ ${m} دقائق`);
+
+/** the same settings as inset grouped lists, the way a phone lists them */
+function PhoneFields() {
+  const name = useName();
+  const [typed, setTyped] = useState('');
+  useEffect(() => setTyped(name), [name]);
+  const method = useMethodId();
+  const { reciter, setReciter } = useLive();
+  const { prefs, patch, toggle } = useAdhan();
+  const theme = useThemeId();
+  const auto = useThemeAuto();
+  const font = useFontId();
+  return (
+    <div className="grp-list">
+      <Group label="حسابك" note="تظهر به التحية وعلى دائرة الحساب، ويُحفظ على جهازك فقط">
+        <label className="grp-row">
+          <span className="grp-text"><b>الاسم</b></span>
+          <input className="grp-input" value={typed} onChange={(e) => { setTyped(e.target.value); setName(e.target.value); }} placeholder="اكتب اسمك" maxLength={40} autoComplete="off" />
+        </label>
+      </Group>
+
+      <Group label="المواقيت" note="«تلقائي» يختار طريقة المدينة، والمواقيت تُحسب على جهازك">
+        <CityRow />
+        <label className="grp-row">
+          <span className="grp-text"><b>طريقة الحساب</b></span>
+          <select className="grp-select" value={method} onChange={(e) => setMethodId(e.target.value as typeof method)}>
+            {METHOD_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+        </label>
+      </Group>
+
+      <Group label="القرآن" note="يُفتح به القارئ والتلاوة في الداخل">
+        <ReciterPicker value={reciter} onChange={setReciter} variant="menu" row />
+      </Group>
+
+      {prefs ? (
+        <Group label="الأذان" note={ADHAN_LIMIT}>
+          <Switch label="تنبيه الأذان" on={prefs.on} onToggle={toggle} />
+          <label className="grp-row">
+            <span className="grp-text"><b>المؤذن</b></span>
+            <select className="grp-select" value={prefs.voice} onChange={(e) => patch({ voice: e.target.value })}>
+              {ADHAN_VOICES.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+            </select>
+          </label>
+          <label className="grp-row">
+            <span className="grp-text"><b>التنبيه المسبق</b></span>
+            <select className="grp-select" value={prefs.offset} onChange={(e) => patch({ offset: Number(e.target.value) })}>
+              {OFFSETS.map((m) => <option key={m} value={m}>{offsetLabel(m)}</option>)}
+            </select>
+          </label>
+        </Group>
+      ) : null}
+
+      <Group label="المظهر" note="الشكل بس — نفس التخطيط والأحجام، ألوان وخلفية مختلفة">
+        {THEME_OPTIONS.map((o) => <Choice key={o.id} title={o.label} note={o.note} on={theme === o.id} onPick={() => setThemeId(o.id)} />)}
+        <Switch label="المظهر الليلي تلقائيًا من المغرب للفجر" on={auto} onToggle={() => setThemeAuto(!auto)} />
+      </Group>
+
+      <Group label="الخط" note="للي بيجد الخط الحالي صعب في القراءة">
+        {FONT_OPTIONS.map((o) => (
+          <Choice
+            key={o.id}
+            title={o.label}
+            note={o.note}
+            extra={<span className={`set-font-demo${o.id === 'amiri' ? ' is-amiri' : ''}`}>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ · ٢٤ ذكرًا</span>}
+            on={font === o.id}
+            onPick={() => setFontId(o.id)}
+          />
+        ))}
+      </Group>
+
+      <Group>
+        <div className="grp-pad"><SizeField /></div>
+      </Group>
+    </div>
   );
 }
 
@@ -279,17 +351,9 @@ export default function SettingsClient() {
       }
       mobile={
         <>
-          <header className="mock-head">
-            <div className="mock-head-text">
-              <h1 className="mob-title">الإعدادات</h1>
-              <p className="mock-hijri">{APP.name} · {APP.tagline}</p>
-            </div>
-            <Link className="mock-icon-btn" href="/" aria-label="الرئيسية"><IconHome /></Link>
-          </header>
-          <div className="set-mob">
-            <Fields />
-            <Note />
-          </div>
+          <NavBar back title="الإعدادات" sub={`${APP.name} · ${APP.tagline}`} />
+          <PhoneFields />
+          <Note />
         </>
       }
     />
