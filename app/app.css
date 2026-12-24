@@ -170,7 +170,6 @@ button.mob-seg-opt, button.desk-plan-opt { font-family: inherit; background: non
 .desk-week-table { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
 .desk-wrow { white-space: nowrap; }
 .desk-wtime { white-space: nowrap; }
-.desk-wtrack { min-width: 84px; }
 
 /* quran reader */
 .desk-ayah { cursor: pointer; }

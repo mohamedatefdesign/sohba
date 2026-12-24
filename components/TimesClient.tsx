@@ -200,7 +200,7 @@ function TimesMob() {
                 <div className={`mob-row${isNext ? ' is-next' : ''}${past ? ' is-past' : ''}`} key={r.key}>
                   <div>
                     <div className="mob-row-name">{r.name}</div>
-                    <div className="mob-row-note">{isNext ? `الصلاة الجاية · باقي ${leftMin} دقيقة` : !r.isPrayer ? 'مش صلاة — بيحدد آخر وقت الفجر' : past ? 'عدّت' : '00a0'}</div>
+                    <div className="mob-row-note">{isNext ? `الصلاة الجاية · باقي ${leftMin} دقيقة` : !r.isPrayer ? 'مش صلاة — بيحدد آخر وقت الفجر' : past ? 'عدّت' : <span aria-hidden="true">&nbsp;</span>}</div>
                   </div>
                   <div className="mob-row-time"><bdi className="mock-num">{c.time}</bdi><span className="mock-mer">{c.mer}</span></div>
                 </div>
