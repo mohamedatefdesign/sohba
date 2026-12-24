@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dragCloses, scrollMemory, tabOf, tabTap } from '@/components/shellNav';
+import { dragCloses, EDGE, levelScroll, scrollMemory, swipeTurn, tabOf, tabTap } from '@/components/shellNav';
 
 describe('phone shell', () => {
   it('files every other screen under «المزيد»', () => {
@@ -24,5 +24,35 @@ describe('phone shell', () => {
     expect(dragCloses(60, 60, 600)).toBe(true);
     expect(dragCloses(60, 600, 600)).toBe(false);
     expect(dragCloses(0, 10, 600)).toBe(false);
+  });
+});
+
+describe('page swipe', () => {
+  const turn = (x0: number, x1: number, dy = 0) => swipeTurn({ x: x0, y: 300 }, { x: x1, y: 300 + dy }, 393, EDGE);
+  it('brings the next page on a swipe to the right, and goes back to the left', () => {
+    expect(turn(100, 250)).toBe('next');
+    expect(turn(250, 100)).toBe('prev');
+  });
+  it('ignores a tap, a short drag and a vertical scroll', () => {
+    expect(turn(200, 200)).toBeNull();
+    expect(turn(200, 230)).toBeNull();
+    expect(turn(200, 280, 120)).toBeNull();
+  });
+  it('leaves both screen edges to the system', () => {
+    expect(turn(10, 200)).toBeNull();
+    expect(turn(385, 100)).toBeNull();
+    expect(turn(EDGE, 200)).toBe('next');
+    expect(swipeTurn({ x: 10, y: 0 }, { x: 200, y: 0 }, 393)).toBe('next');
+  });
+});
+
+describe('levels inside a screen', () => {
+  it('gives each list back its own place, newest first', () => {
+    const l = levelScroll();
+    l.down(640);
+    l.down(1200);
+    expect(l.up()).toBe(1200);
+    expect(l.up()).toBe(640);
+    expect(l.up()).toBe(0);
   });
 });

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import AppShell from './AppShell';
 import NavBar from './NavBar';
+import { useLevels } from './useLevels';
 import { BASE_PATH } from '@/lib/config';
 import { IconFriday } from './icons';
 import { Count, FORMS } from './Count';
@@ -19,7 +20,7 @@ const url = (p: string) => `${BASE_PATH}/data/hadith/${p}`;
 
 // every collection is bundled with the app and loaded only when it is opened;
 // the text is never rewritten; which number is printed beside it: lib/hadithRef
-function Body() {
+function Body({ phone }: { phone?: boolean }) {
   // the list of collections is part of the app, not something to fetch: a
   // runtime request for a static file can come back empty (a 404 cached while a
   // deploy is landing) and the page then shows a heading over nothing at all
@@ -39,6 +40,9 @@ function Body() {
   const run = useRef(0);
   const opened = useRef<Set<string>>(new Set());
   const cache = useRef<Record<string, Row[]>>({});
+  const levels = useLevels(open ? 2 : slug ? 1 : 0);
+  const toChapters = () => { setOpen(null); setHadiths(null); };
+  const toCollections = () => { setSlug(null); setChapters(null); };
 
   useEffect(() => {
     if (!slug) return;
@@ -89,6 +93,17 @@ function Body() {
   const notLoaded = (cols ?? []).filter((c) => !opened.current.has(c.slug)).map((c) => c.name);
 
   return (
+    <>
+    {phone ? (
+      <NavBar
+        back
+        up={open
+          ? { label: 'الأبواب', onUp: () => { levels.up(); toChapters(); } }
+          : slug ? { label: 'المجموعات', onUp: () => { levels.up(); toCollections(); } } : null}
+        title="الحديث"
+        sub={<>٩ مجموعات · <bdi className="mock-num">{ar(36064)}</bdi> حديثًا</>}
+      />
+    ) : null}
     <div className="adhkar-wrap">
       {/* where the text comes from, said on the page and not only in a footnote */}
       <p className="had-credit">
@@ -132,7 +147,7 @@ function Body() {
           ) : (
             <div className="adhkar-index had-cols">
               {(cols ?? []).map((c) => (
-                <button type="button" className="adhkar-row" key={c.slug} onClick={() => { opened.current.add(c.slug); setSlug(c.slug); setOpen(null); setHits(null); setQ(''); run.current++; setBusy(false); setSearchFailed(false); }}>
+                <button type="button" className="adhkar-row" key={c.slug} onClick={() => { if (phone) levels.down(); opened.current.add(c.slug); setSlug(c.slug); setOpen(null); setHits(null); setQ(''); run.current++; setBusy(false); setSearchFailed(false); }}>
                   <span>
                     {c.name}
                     <i className="had-range"> · <Count n={c.chapters} forms={FORMS.bab} /></i>
@@ -145,7 +160,7 @@ function Body() {
         </>
       ) : open ? (
         <>
-          <button type="button" className="adhkar-back" onClick={() => { setOpen(null); setHadiths(null); }}>› رجوع للأبواب</button>
+          {phone ? null : <button type="button" className="adhkar-back" onClick={toChapters}>› رجوع للأبواب</button>}
           <div className="adhkar-head">
             <h2>{open.ar ?? `${col?.name} · الكتاب ${ar(Number(open.id))}`}</h2>
             <span><Count n={open.n} forms={FORMS.hadith} /></span>
@@ -165,7 +180,7 @@ function Body() {
         </>
       ) : (
         <>
-          <button type="button" className="adhkar-back" onClick={() => { setSlug(null); setChapters(null); }}>› رجوع للمجموعات</button>
+          {phone ? null : <button type="button" className="adhkar-back" onClick={toCollections}>› رجوع للمجموعات</button>}
           <div className="adhkar-head">
             <h2>{col?.name}</h2>
             <span><Count n={col?.hadiths ?? 0} forms={FORMS.hadith} /></span>
@@ -175,7 +190,7 @@ function Body() {
               failed || chaptersSlow ? <LoadFail onRetry={() => setNonce((n) => n + 1)} note="أبواب المجموعة ما وصلتش" /> : <Skeleton rows={6} h={72} />
             ) : null}
             {(chapters ?? []).map((c) => (
-              <button type="button" className="adhkar-row" key={c.id} onClick={() => setOpen(c)}>
+              <button type="button" className="adhkar-row" key={c.id} onClick={() => { if (phone) levels.down(); setOpen(c); }}>
                 <span>
                   {c.ar ?? <span>الكتاب <bdi className="mock-num">{ar(Number(c.id))}</bdi></span>}
                   <i className="had-range"> · الكتاب <bdi className="mock-num">{ar(Number(c.id))}</bdi></i>
@@ -190,6 +205,7 @@ function Body() {
         النصّ العربي من مجموعات حديثية مضمّنة داخل التطبيق (fawazahmed0/hadith-api، رخصة Unlicense)، بلا دمج ولا إعادة صياغة
       </p>
     </div>
+    </>
   );
 }
 
@@ -208,12 +224,7 @@ export default function HadithClient() {
           <Body />
         </>
       }
-      mobile={
-        <>
-          <NavBar back title="الحديث" sub={<>٩ مجموعات · <bdi className="mock-num">{ar(36064)}</bdi> حديثًا</>} />
-          <Body />
-        </>
-      }
+      mobile={<Body phone />}
     />
   );
 }

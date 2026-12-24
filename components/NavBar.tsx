@@ -14,6 +14,7 @@ export default function NavBar({
   barTitle,
   sub,
   back,
+  up,
   icon,
   kicker,
   accessory,
@@ -23,6 +24,8 @@ export default function NavBar({
   barTitle?: string;
   sub?: ReactNode;
   back?: boolean;
+  /** a level inside the screen: back goes up to it instead of to «المزيد» */
+  up?: { label: string; onUp: () => void } | null;
   icon?: ReactNode;
   kicker?: ReactNode;
   accessory?: ReactNode;
@@ -47,7 +50,12 @@ export default function NavBar({
   return (
     <>
       <div ref={bar} className={`nav-bar${back ? '' : ' is-root'}${at.stuck ? ' is-stuck' : ''}${at.small ? ' is-small' : ''}`}>
-        {back ? (
+        {up ? (
+          <button type="button" className="nav-up" onClick={up.onUp}>
+            <IconChevron className="nav-back-ico" />
+            <span>{up.label}</span>
+          </button>
+        ) : back ? (
           <Link href="/more" scroll={false} className="nav-up" onClick={() => willReturnTo('/more')}>
             <IconChevron className="nav-back-ico" />
             <span>المزيد</span>

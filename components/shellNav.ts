@@ -24,3 +24,29 @@ export function scrollMemory() {
     read: (path: string) => at.get(path) ?? 0,
   };
 }
+
+/** the system's own back swipe starts at the very edge of the screen */
+export const EDGE = 24;
+
+type Point = { x: number; y: number };
+
+/**
+ * what a one-finger drag over the page asks for. a swipe to the right brings the
+ * next page. `edge` is the strip at either side that is left to the system
+ */
+export function swipeTurn(from: Point, to: Point, width: number, edge = 0): 'next' | 'prev' | null {
+  if (from.x < edge || from.x > width - edge) return null;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.6) return null;
+  return dx > 0 ? 'next' : 'prev';
+}
+
+/** where each list was left on the way into it, newest last */
+export function levelScroll() {
+  const at: number[] = [];
+  return {
+    down: (y: number) => { at.push(Math.max(0, y)); },
+    up: () => at.pop() ?? 0,
+  };
+}

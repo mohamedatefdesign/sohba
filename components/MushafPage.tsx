@@ -7,6 +7,7 @@ import { useLive } from './live';
 import { IconPause, IconPlay } from './icons';
 import { pressKey } from './pressKey';
 import { fitPage } from './pageFit';
+import { EDGE, swipeTurn } from './shellNav';
 
 // the real Madani mushaf: 604 pages, 15 lines each. the page layout and the
 // per-page glyph fonts come from the King Fahd Complex edition that quran.com
@@ -61,6 +62,9 @@ async function loadSheet(p: number) {
   if (d.lines.some((l) => l.type === 'basmala')) await basmalaFont.get(0);
   return d;
 }
+
+// the turn replaces the sheet, so what a swipe must silence is kept outside it
+let swipedAt = 0;
 
 const arabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 
@@ -124,7 +128,7 @@ function Sheet({
   /** the phone sizes the page from the free box; the controls are outside it */
   phone?: boolean;
   pos: { surah: number; ayah: number } | null;
-  /** turning the page by hand is a full-screen gesture only */
+  /** turning the page by hand: always on a phone, in full screen elsewhere */
   swipe: boolean;
   onAyah: (s: number, a: number) => void;
   onPage: (p: number) => void;
@@ -142,7 +146,7 @@ function Sheet({
   const [col, setCol] = useState({ p: 0, em: 0 });
   // turning the page by hand: a swipe to the right brings the next page and a
   // swipe to the left goes back (محمد asked for this direction on 22 Dec)
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  const touch = useRef<{ x: number; y: number; top: number } | null>(null);
 
   // the foot is whatever the page row and the player take at the bottom of the
   // screen: the paper runs under them, the text stops above them
@@ -246,21 +250,26 @@ function Sheet({
       className="pg-stage"
       ref={stageRef}
       onTouchStart={(e) => {
-        if (!swipe) return;
+        // a second finger is a pinch, not a turn
+        if (!swipe || e.touches.length > 1) { touch.current = null; return; }
         const t0 = e.touches[0];
-        touch.current = { x: t0.clientX, y: t0.clientY };
+        touch.current = { x: t0.clientX, y: t0.clientY, top: e.currentTarget.scrollTop };
       }}
+      onTouchCancel={() => { touch.current = null; }}
       onTouchEnd={(e) => {
         const s0 = touch.current;
         touch.current = null;
         if (!swipe || !s0) return;
+        // a zoomed page is being moved around, and a scrolled one was scrolled
+        if (phone && ((window.visualViewport?.scale ?? 1) > 1.01 || Math.abs(e.currentTarget.scrollTop - s0.top) > 4)) return;
         const t1 = e.changedTouches[0];
-        const dx = t1.clientX - s0.x;
-        const dy = t1.clientY - s0.y;
-        if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-        if (dx > 0) onPage(Math.min(TOTAL_PAGES, page.page + 1));
-        else onPage(Math.max(1, page.page - 1));
+        const turn = swipeTurn(s0, { x: t1.clientX, y: t1.clientY }, window.innerWidth, phone ? EDGE : 0);
+        if (!turn) return;
+        swipedAt = Date.now();
+        onPage(turn === 'next' ? Math.min(TOTAL_PAGES, page.page + 1) : Math.max(1, page.page - 1));
       }}
+      // the click a swipe may leave behind must not play the ayah under it
+      onClickCapture={(e) => { if (Date.now() - swipedAt < 400) { e.stopPropagation(); e.preventDefault(); } }}
     >
       {fs > 0 ? (
         <div
@@ -398,7 +407,7 @@ export default function MushafPageView({
     <>
       <div className="pg-wrap">
         {cur?.data ? (
-          <Sheet page={cur.data} pos={pos} onAyah={onAyah} onPage={onPage} swipe={!!fs} phone={phone} />
+          <Sheet page={cur.data} pos={pos} onAyah={onAyah} onPage={onPage} swipe={!!phone || !!fs} phone={phone} />
         ) : cur?.failed ? (
           <div className="pg-stage" role="alert">
             <LoadFail onRetry={() => setNonce((n) => n + 1)} note="صفحة المصحف ما وصلتش" />

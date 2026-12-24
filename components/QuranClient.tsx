@@ -384,6 +384,12 @@ function QuranMob() {
     playPage(ayahs);
   };
 
+  // turning by hand drops a waiting countdown: it was counting from the old page
+  const turnByHand = (p: number) => {
+    clearPageStop();
+    setPage(p);
+  };
+
   // full screen: a tap outside the text puts the controls away and brings them
   // back. an ayah, a line or a button keeps its own tap
   const [bare, setBare] = useState(false);
@@ -413,7 +419,7 @@ function QuranMob() {
 
       <div className="mq-page" onClick={tapAround}>
         {/* a wide screen has its own reader: this one stays empty there */}
-        {!wide ? <MushafPageView phone page={page} pos={pos} onPage={setPage} onAyah={tapAyah} onSurah={onSurahOnPage} fs={fs} /> : null}
+        {!wide ? <MushafPageView phone page={page} pos={pos} onPage={turnByHand} onAyah={tapAyah} onSurah={onSurahOnPage} fs={fs} /> : null}
       </div>
 
       <div className="mq-foot">
