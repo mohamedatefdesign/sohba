@@ -173,7 +173,7 @@ function SizeField() {
             aria-pressed={id === o.id}
             onClick={() => setTypeId(o.id)}
           >
-            <b style={{ fontSize: `${13 * o.scale}px` }}>أ</b>
+            <b style={{ fontSize: `${16 * o.scale}px` }}>أ</b>
             <span>{o.label}</span>
           </button>
         ))}
