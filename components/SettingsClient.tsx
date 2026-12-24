@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { APP } from '@/lib/config';
 import { CITIES, usePlace, setPlace } from '@/lib/place';
 import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS, useFontId, setFontId, useMethodId, setMethodId, useName, setName, useThemeId, setThemeId, useThemeAuto, setThemeAuto, useTypeId, setTypeId } from '@/lib/prefs';
-import { ADHAN_LIMIT, ADHAN_VOICES, primeChime, getAdhanPrefs, setAdhanPrefs, type AdhanPrefs } from '@/lib/adhan';
+import { ADHAN_LIMIT, ADHAN_VOICES, DEFAULT_PREFS, primeChime, getAdhanPrefs, setAdhanPrefs, type AdhanPrefs } from '@/lib/adhan';
 import { RECITERS, useLive } from './live';
 import Screen from './Screen';
 import NavBar from './NavBar';
@@ -104,12 +104,12 @@ function useAdhan() {
     }
     patch({ on: !prefs.on });
   };
-  return { prefs, patch, toggle };
+  // the rows are there from the first paint, holding the defaults until read
+  return { prefs: prefs ?? DEFAULT_PREFS, patch, toggle };
 }
 
 function AdhanField() {
   const { prefs, patch, toggle } = useAdhan();
-  if (!prefs) return null;
   return (
     <div className="set-field">
       <span className="set-label"><b>تنبيه الأذان</b><i>{ADHAN_LIMIT}</i></span>
@@ -263,23 +263,21 @@ function PhoneFields() {
         <ReciterPicker value={reciter} onChange={setReciter} variant="menu" row />
       </Group>
 
-      {prefs ? (
-        <Group label="الأذان" note={ADHAN_LIMIT}>
-          <Switch label="تنبيه الأذان" on={prefs.on} onToggle={toggle} />
-          <label className="grp-row">
-            <span className="grp-text"><b>المؤذن</b></span>
-            <select className="grp-select" value={prefs.voice} onChange={(e) => patch({ voice: e.target.value })}>
-              {ADHAN_VOICES.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-            </select>
-          </label>
-          <label className="grp-row">
-            <span className="grp-text"><b>التنبيه المسبق</b></span>
-            <select className="grp-select" value={prefs.offset} onChange={(e) => patch({ offset: Number(e.target.value) })}>
-              {OFFSETS.map((m) => <option key={m} value={m}>{offsetLabel(m)}</option>)}
-            </select>
-          </label>
-        </Group>
-      ) : null}
+      <Group label="الأذان" note={ADHAN_LIMIT}>
+        <Switch label="تنبيه الأذان" on={prefs.on} onToggle={toggle} />
+        <label className="grp-row">
+          <span className="grp-text"><b>المؤذن</b></span>
+          <select className="grp-select" value={prefs.voice} onChange={(e) => patch({ voice: e.target.value })}>
+            {ADHAN_VOICES.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+          </select>
+        </label>
+        <label className="grp-row">
+          <span className="grp-text"><b>التنبيه المسبق</b></span>
+          <select className="grp-select" value={prefs.offset} onChange={(e) => patch({ offset: Number(e.target.value) })}>
+            {OFFSETS.map((m) => <option key={m} value={m}>{offsetLabel(m)}</option>)}
+          </select>
+        </label>
+      </Group>
 
       <Group label="المظهر" note="الشكل بس — نفس التخطيط والأحجام، ألوان وخلفية مختلفة">
         {THEME_OPTIONS.map((o) => <Choice key={o.id} title={o.label} note={o.note} on={theme === o.id} onPick={() => setThemeId(o.id)} />)}

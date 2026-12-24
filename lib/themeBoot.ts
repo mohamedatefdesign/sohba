@@ -6,9 +6,13 @@
 // stores what it resolved, with the instant that stops being true:
 //   still valid  -> used as it is
 //   expired      -> the stored fajr and maghrib, read on the place's clock
-//   never stored -> the device clock, night from 18:00 to 05:00
+//   never stored -> night from 18:00 to 05:00 on the chosen place's clock (Cairo
+//                   until one is chosen), the device clock if that fails
 // the app then resolves the real value and corrects the guess if it was wrong.
 import { BASE_PATH } from '@/lib/config';
+
+// the app's default place (lib/place.ts, which is a client module)
+const CAIRO_TZ = 'Africa/Cairo';
 
 /** what the browser paints its own bars with, per skin */
 export const BAR = { classic: '#0b0e08', night: '#070a16', day: '#e6eadc' } as const;
@@ -40,14 +44,16 @@ export const BOOT_SCRIPT = `(function () {
     if (r && (r.id === 'day' || r.id === 'night') && now < r.until && r.until - now < 129600000) {
       theme = r.id;
     } else {
-      var fajr = 300, maghrib = 1080, min = null;
+      var fajr = 300, maghrib = 1080, min = null, tz = null;
       if (r && typeof r.fajr === 'number' && typeof r.maghrib === 'number') {
-        fajr = r.fajr; maghrib = r.maghrib;
-        try {
-          var at = new Intl.DateTimeFormat('en-GB', { timeZone: String(r.tz), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(now)).split(':');
-          min = at[0] * 60 + 1 * at[1];
-        } catch (e) {}
+        fajr = r.fajr; maghrib = r.maghrib; tz = r.tz;
+      } else {
+        try { tz = JSON.parse(get('sohba.place.v1')).tz; } catch (e) {}
       }
+      try {
+        var at = new Intl.DateTimeFormat('en-GB', { timeZone: typeof tz === 'string' && tz ? tz : '${CAIRO_TZ}', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(now)).split(':');
+        min = at[0] * 60 + 1 * at[1];
+      } catch (e) {}
       if (min === null || min !== min) { var h = new Date(now); min = h.getHours() * 60 + h.getMinutes(); }
       theme = min >= maghrib || min < fajr ? 'night' : 'day';
     }

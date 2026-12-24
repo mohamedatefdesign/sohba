@@ -73,6 +73,12 @@ describe('boot script', () => {
     expect(['day', 'night']).toContain(boot(auto, noon.getTime())['data-theme']);
   });
 
+  it('guesses on the chosen place clock on a first-ever auto load', () => {
+    const ten = new Date('2026-12-24T10:00:00Z').getTime(); // 12:00 Cairo, 19:00 Tokyo
+    expect(boot(auto, ten)['data-theme']).toBe('day');
+    expect(boot({ ...auto, 'sohba.place.v1': '{"tz":"Asia/Tokyo"}' }, ten)['data-theme']).toBe('night');
+  });
+
   it('falls back to defaults on junk and on storage that throws', () => {
     const plain = { 'data-theme': 'classic', 'data-font': 'plex', 'data-type': 'md' };
     expect(boot('throws', noon.getTime())).toMatchObject(plain);
