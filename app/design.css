@@ -707,7 +707,7 @@ body { background: var(--ds-page); }
 @media (min-width: 1025px) and (max-width: 1400px) {
   body[data-type="lg"] .desk-times-grid .desk-wrow, body[data-type="xl"] .desk-times-grid .desk-wrow { padding: 0 4px; gap: 2px; }
 }
-@media (min-width: 1025px) and (max-width: 1310px) {
+@media (min-width: 1025px) and (max-width: 1400px) {
   body[data-type="xl"] .desk-times-grid .desk-wrow { grid-template-columns: calc(31px + 87px * var(--type-scale)) repeat(5, minmax(0, 1fr)); }
   body[data-type="xl"] .desk-times-grid .desk-wrow > :last-child, body[data-type="xl"] .desk-week-legend { display: none; }
 }
