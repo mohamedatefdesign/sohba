@@ -910,6 +910,8 @@ body { background: var(--ds-page); }
 }
 .hero-sky-bottom { position: relative; padding: 14px 20px 16px; display: flex; flex-direction: column; gap: 9px; }
 .hero-sky-date { font-size: calc(13.5px * var(--type-scale)); color: var(--ink-2); }
+/* on a phone the full date takes two lines: both are held before it is known */
+@media (max-width: 1024px) { .hero-sky-date { line-height: 1.6; min-height: 3.2em; } }
 .hero-sky .mock-track { margin-top: 3px; }
 .desk-b-col-side > .desk-dua { flex: none; }
 .desk-b-col-side > .desk-hadith-card { flex: 1; justify-content: space-between; }
