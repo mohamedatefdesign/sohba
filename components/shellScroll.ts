@@ -13,12 +13,19 @@ export function restoreScroll(path: string) {
   const y = memory.read(path);
   let frame = 0;
   let tries = 0;
-  // after the navigation's own jump to the top, and once the page is tall enough
+  let gone = false;
   const step = () => {
+    if (gone) return;
     window.scrollTo(0, y);
+    // not tall enough yet: try again next frame
     if (++tries < 30 && Math.abs(window.scrollY - y) > 1) frame = requestAnimationFrame(step);
     else pending = null;
   };
-  frame = requestAnimationFrame(step);
-  return () => cancelAnimationFrame(frame);
+  // after the navigation's own jump to the top, which is made by the other
+  // layout effects of this commit, and still before the screen is painted
+  queueMicrotask(step);
+  return () => {
+    gone = true;
+    cancelAnimationFrame(frame);
+  };
 }

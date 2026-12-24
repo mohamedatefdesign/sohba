@@ -71,7 +71,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     document.body.dataset.font = fontId;
   }, [ready, fontId]);
   // a tab comes back to where it was left
-  useEffect(() => restoreScroll(path), [path]);
+  useLayoutEffect(() => restoreScroll(path), [path]);
   const tapTab = (e: React.MouseEvent, href: string) => {
     if (tabTap(href, path) === 'top') {
       e.preventDefault();

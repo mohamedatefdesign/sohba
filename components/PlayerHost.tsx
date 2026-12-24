@@ -1,5 +1,5 @@
 'use client';
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { LiveProvider } from './live';
 import AdhanWatcher from './AdhanWatcher';
@@ -10,7 +10,7 @@ export default function PlayerHost({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   // while the player is up the page scrolls in its own box, so the browser's
   // scroll-to-top on navigation does not reach it: a new screen starts at its top
-  useEffect(() => {
+  useLayoutEffect(() => {
     const page = document.querySelector('.player-page');
     if (page) page.scrollTop = 0;
     window.scrollTo(0, 0);
