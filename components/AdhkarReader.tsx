@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import type { ChapterData } from '@/lib/adhkarData';
+import { textHash } from '@/lib/mine/schemas';
 import { START, fitTo, needed, type Progress } from '@/lib/reader';
+import FavButton from './mine/FavButton';
 import { PlayButton, useDhikrSound } from './AdhkarChapter';
 import { arNum } from './Count';
 import { IconCheck, IconChevron } from './icons';
@@ -14,7 +16,8 @@ import { willReturnTo } from './shellScroll';
 // without JavaScript there is no counter: the chapter reads as a list
 const NO_JS = '<style>.rd-card[hidden]{display:block}.rd-bar,.rd-head,.rd-seg{display:none}</style>';
 
-export default function AdhkarReader({ slug, chapter }: { slug: string; chapter: ChapterData }) {
+/** `own` is a list the user wrote: marked as theirs, and it has no chapter to go back to */
+export default function AdhkarReader({ slug, chapter, own }: { slug: string; chapter: ChapterData; own?: { back: () => void } }) {
   const state = useReader();
   const sound = useDhikrSound(chapter);
   const counts = chapter.items.map((it) => it.count);
@@ -63,6 +66,7 @@ export default function AdhkarReader({ slug, chapter }: { slug: string; chapter:
   const at = Math.min(p.at + 1, total);
   const progress = ended ? 1 : (p.at + (p.done[p.at] ?? 0) / need) / total;
   const where = `${arNum(at)} من ${arNum(total)}`;
+  const words = own ? { done: 'خلصت القايمة', end: 'وصلت لآخر القايمة' } : { done: 'خلصت الباب', end: 'وصلت لآخر الباب' };
 
   return (
     <div
@@ -82,32 +86,44 @@ export default function AdhkarReader({ slug, chapter }: { slug: string; chapter:
       <noscript dangerouslySetInnerHTML={{ __html: NO_JS }} />
 
       <div className="rd-head">
-        <span className="rd-line" role="progressbar" aria-label="التقدّم في الباب" aria-valuemin={0} aria-valuemax={total} aria-valuenow={ended ? total : p.at} aria-valuetext={where}>
+        <span className="rd-line" role="progressbar" aria-label={own ? 'التقدّم في القايمة' : 'التقدّم في الباب'} aria-valuemin={0} aria-valuemax={total} aria-valuenow={ended ? total : p.at} aria-valuetext={where}>
           <i style={{ width: `${Math.round(progress * 100)}%` }} />
         </span>
         <span className="rd-where">{where}</span>
       </div>
 
       {chapter.items.map((it, i) => (
-        <article className="rd-card" key={i} hidden={i !== p.at}>
-          <p className="rd-text">{it.text}</p>
-          {it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}
+        <article className={`rd-card${own ? ' is-own' : ''}`} key={i} hidden={i !== p.at}>
+          {own ? <small className="my-own">من كلامي</small> : null}
+          <p className="rd-text" dir={own ? 'auto' : undefined}>{it.text}</p>
+          {own ? (
+            it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null
+          ) : (
+            <div className="my-card-foot">
+              <span>{it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}</span>
+              <FavButton target={{ kind: 'dhikr', slug, i, h: textHash(it.text) }} label="الذكر" />
+            </div>
+          )}
         </article>
       ))}
 
       {ended ? (
         <section className="rd-card rd-end">
           <span className="rd-end-mark" aria-hidden="true"><IconCheck /></span>
-          <h2>{all ? 'خلصت الباب' : 'وصلت لآخر الباب'}</h2>
+          <h2>{all ? words.done : words.end}</h2>
           <div className="rd-end-acts">
-            <Link href="/adhkar" className="rd-btn is-primary" onClick={() => willReturnTo('/adhkar')}>رجوع للأبواب</Link>
+            {own ? (
+              <button type="button" className="rd-btn is-primary" onClick={own.back}>رجوع للقايمة</button>
+            ) : (
+              <Link href="/adhkar" className="rd-btn is-primary" onClick={() => willReturnTo('/adhkar')}>رجوع للأبواب</Link>
+            )}
             <button type="button" className="rd-btn" onClick={() => restart(slug, counts)}>ابدأ من الأول</button>
           </div>
         </section>
       ) : null}
 
       <p className="rd-said" role="status" aria-live="polite">
-        {!state ? '' : ended ? (all ? 'خلصت الباب' : 'وصلت لآخر الباب') : finished ? 'خلص' : left < need ? `باقي ${arNum(left)}` : `الذكر ${where}، باقي ${arNum(left)}`}
+        {!state ? '' : ended ? (all ? words.done : words.end) : finished ? 'خلص' : left < need ? `باقي ${arNum(left)}` : `الذكر ${where}، باقي ${arNum(left)}`}
       </p>
 
       <div className="rd-bar">

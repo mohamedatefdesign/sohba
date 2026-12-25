@@ -25,7 +25,7 @@ export function parseSaved(raw: string | null, day: string): Saved {
   if (v?.day !== day || !v.chapters || typeof v.chapters !== 'object') return out;
   for (const [slug, p] of Object.entries(v.chapters as Record<string, Partial<Progress> | null>)) {
     if (!/^[a-z-]+$/.test(slug) || !p || typeof p !== 'object') continue;
-    out.chapters[slug] = { at: whole(p.at), done: Array.isArray(p.done) ? p.done.slice(0, 200).map(whole) : [] };
+    out.chapters[slug] = { at: whole(p.at), done: Array.isArray(p.done) ? p.done.slice(0, 500).map(whole) : [] };
   }
   return out;
 }
