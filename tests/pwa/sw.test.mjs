@@ -107,6 +107,14 @@ describe('service worker', () => {
     expect(await res.text()).toContain('مفيش نت');
   });
 
+  it('keeps every screen and every adhkar chapter a reader has opened', async () => {
+    await sw.get('/sohba/times/');
+    for (let i = 0; i < 132; i++) for (const p of ['/', '/__next.txt']) await sw.get(`/sohba/adhkar/c${i}${p}`);
+    sw.net.mockImplementation(offline);
+    expect(await text(await sw.get('/sohba/times/'))).toBe('net:' + ORIGIN + '/sohba/times/');
+    expect(sw.caches.all.get('sohba-pages-v1').size).toBe(265);
+  });
+
   it('caps the content cache, oldest first', async () => {
     for (let i = 1; i <= 170; i++) await sw.get(`/sohba/data/hadith/muslim/${i}.json`);
     const kept = [...sw.caches.all.get('sohba-content-v1').keys()];
