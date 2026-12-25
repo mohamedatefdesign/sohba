@@ -150,6 +150,9 @@ const pieces = () => {
     const rg = document.createRange(); rg.selectNodeContents(n);
     for (const b of rg.getClientRects()) {
       if (b.width < 4 || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) continue;
+      // scrolled under the stuck navigation bar: the bar is drawn there, not this text
+      const bar = document.querySelector('.nav-bar.is-stuck');
+      if (bar && !el.closest('.nav-bar') && b.top < bar.getBoundingClientRect().bottom) continue;
       const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
       if (hit && !el.contains(hit) && !hit.contains(el)) continue;
       const cs = getComputedStyle(el), size = parseFloat(cs.fontSize);
@@ -177,7 +180,7 @@ const measure = async ({ items, png }) => {
       rs.push(ratio(it.c.slice(0, 3).map((v, k) => v * it.a + bg[k] * (1 - it.a)), bg));
     }
     rs.sort((a, b) => a - b);
-    return { text: it.text, cls: it.cls, r: rs[Math.floor(rs.length * 0.1)], need: it.large ? 3 : 4.5 };
+    return { text: it.text, cls: it.cls, y: Math.round(it.y), r: rs[Math.floor(rs.length * 0.1)], need: it.large ? 3 : 4.5 };
   });
 };
 
