@@ -203,7 +203,8 @@ export const TRACKING: Schema<Tracking> = {
     const x = obj(v);
     const days: [string, string[]][] = [];
     for (const [day, done] of Object.entries(obj(x.days))) {
-      if (!isDay(day)) continue;
+      // a century, which fits under the cap whole: far dates cannot push today out
+      if (!isDay(day) || day < '2000' || day >= '2100') continue;
       const list = unique(arr(done, FIXED_TASKS.length + LIMITS.custom * 4).map((d) => (isTask(d) ? d : null)), (d) => d);
       if (list.length) days.push([day, list]);
     }
