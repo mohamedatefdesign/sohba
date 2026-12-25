@@ -1,5 +1,5 @@
 // Text on the bare photo, over-tall blurred surfaces and contrast, in every state.
-// usage: npm run build && node scripts/bare-scan.mjs <dir with playwright in node_modules> [out] [--only=text] [--contrast] [--shots=dir] [--json=file]
+// usage: npm run build && node scripts/bare-scan.mjs <dir with playwright in node_modules> [out] [--only=ids] [--contrast] [--photos=ids] [--shots=dir] [--json=file]
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -8,7 +8,7 @@ import path from 'node:path';
 const args = process.argv.slice(2);
 const flag = (k) => args.find((a) => a === `--${k}` || a.startsWith(`--${k}=`))?.split('=')[1] ?? (args.includes(`--${k}`) ? '' : null);
 const [deps, out = 'out'] = args.filter((a) => !a.startsWith('--'));
-if (!deps) { console.error('usage: node scripts/bare-scan.mjs <dir with playwright> [out] [--only=text] [--contrast] [--shots=dir] [--json=file]'); process.exit(2); }
+if (!deps) { console.error('usage: node scripts/bare-scan.mjs <dir with playwright> [out] [--only=ids] [--contrast] [--photos=ids] [--shots=dir] [--json=file]'); process.exit(2); }
 const { chromium } = createRequire(path.resolve(deps, 'package.json'))('playwright');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml' };
@@ -230,7 +230,8 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
   const runs = contrast
     ? [['phone', 'day', '22'], ['phone', 'day', '17'], ['phone', 'night', '04'], ['phone', 'night', '16'], ['wide', 'day', '23'], ['wide', 'night', '18'], ['wide', 'night', '08']]
     : [['phone', 'day', '22'], ['wide', 'day', '23']];
-  for (const [v, theme, photo] of runs) for (const s of states) {
+  const photos = flag('photos')?.split(',');
+  for (const [v, theme, photo] of runs.filter((r) => !photos || photos.includes(r[2]))) for (const s of states) {
     if (s.only && s.only !== v) continue;
     const tag = `${s.id} ${v} ${photo}`;
     let h;
