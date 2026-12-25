@@ -4,6 +4,7 @@
 import {
   IconAdhkar, IconClock, IconFriday, IconHadith, IconHome, IconMore, IconPlay, IconQuran, IconRadio, IconRamadan, IconSabha, IconSettings, IconSources, IconWird,
 } from '@/components/icons';
+import { IconDates, IconFasting, IconNight, IconQibla } from '@/components/calc/icons';
 
 export type GroupId = 'worship' | 'media' | 'season' | 'app';
 
@@ -40,9 +41,13 @@ export const SECTIONS: Section[] = [
   { id: 'quran', name: 'القرآن', side: 'المصحف', note: 'المصحف كامل، ١١٤ سورة', Icon: IconQuran, href: '/quran', group: 'worship', words: ['مصحف', 'سورة', 'قراءة'] },
   { id: 'listen', name: 'استماع', note: 'تلاوة السور بصوت القارئ اللي تختاره', Icon: IconPlay, href: '/listen', group: 'media', words: ['تلاوة', 'قارئ', 'صوت', 'قرآن'] },
   { id: 'times', name: 'المواقيت', note: 'مواقيت الصلاة والأسبوع', Icon: IconClock, href: '/times', group: 'worship', words: ['صلاة', 'أذان', 'الفجر'] },
+  { id: 'qibla', name: 'القبلة', note: 'اتجاه الكعبة والمسافة ليها', Icon: IconQibla, href: '/qibla', group: 'worship', words: ['بوصلة', 'الكعبة', 'اتجاه'] },
+  { id: 'night', name: 'الليل', note: 'نص الليل وأول التلت الأخير', Icon: IconNight, href: '/night', group: 'worship', words: ['نصف الليل', 'الثلث الأخير', 'قيام'] },
   { id: 'hadith', name: 'الحديث', note: '٩ مجموعات حديثية، وفيها بحث', Icon: IconHadith, href: '/hadith', group: 'media', words: ['السنة', 'البخاري', 'مسلم', 'أحاديث'], quick: true },
   { id: 'friday', name: 'يوم الجمعة', side: 'الجمعة', note: 'خطة اليوم واللي عليك فيه', Icon: IconFriday, href: '/friday', group: 'season', words: ['الكهف'], quick: true },
   { id: 'ramadan', name: 'رمضان', note: 'مواعيد الشهر يوم بيوم', Icon: IconRamadan, href: '/ramadan', group: 'season', words: ['صيام', 'إمساكية', 'الإفطار', 'السحور'], quick: true },
+  { id: 'fasting', name: 'الصيام', note: 'مواعيد اليوم والاتنين والخميس وأيام القضا', Icon: IconFasting, href: '/fasting', group: 'season', words: ['صوم', 'قضاء', 'الاثنين', 'الخميس', 'الأيام البيض'] },
+  { id: 'dates', name: 'تحويل التاريخ', note: 'من ميلادي لهجري والعكس', Icon: IconDates, href: '/dates', group: 'app', words: ['هجري', 'ميلادي', 'التقويم'] },
   { id: 'radio', name: 'البث الحي', note: 'قنوات مباشرة وإذاعات', Icon: IconRadio, href: '/radio', group: 'media', words: ['راديو', 'إذاعة', 'قنوات', 'مباشر'], quick: true },
   { id: 'sources', name: 'مصادر دينية', note: 'sunnah.com وويكي مصدر وquran.com والشاملة', Icon: IconSources, href: '/sources', group: 'app', words: ['مراجع', 'مواقع'], quick: true },
   { id: 'settings', name: 'الإعدادات', note: 'المدينة والأذان والخط والمظهر', Icon: IconSettings, href: '/settings', group: 'app', words: ['ضبط', 'ثيم', 'المظهر', 'المدينة', 'الخط'] },
