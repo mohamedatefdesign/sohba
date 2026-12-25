@@ -22,7 +22,7 @@ describe('visible text', () => {
   // the chapter page is the one screen that takes its content as props
   it('a chapter page prints no character code and its dhikr verbatim', async () => {
     clock.now = null;
-    const Chapter = (await import('../../components/AdhkarChapter.tsx')).default;
+    const Chapter = (await import('@/components/AdhkarChapter')).default;
     const chapter = chapterBySlug('sleep')!;
     for (const slot of ['desk', 'mobile'] as const) {
       const shown = text(<Chapter slug="sleep" chapter={chapter} source={SOURCE} />, slot);
