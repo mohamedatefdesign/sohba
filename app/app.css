@@ -849,7 +849,7 @@ button.rd-key:disabled { opacity: 0.35; cursor: default; }
 .rd-count { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; border: 1px solid var(--accent-btn-line); background-image: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom)); color: var(--accent-btn-ink); font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 .rd-count span { display: flex; flex-direction: column; align-items: center; }
 .rd-count b { font-size: calc(30px * var(--type-scale)); line-height: 1.15; }
-.rd-count small { font-size: calc(13px * var(--type-scale)); line-height: 1.1; color: inherit; }
+.rd-count span small { font-size: calc(13px * var(--type-scale)); line-height: 1.1; color: inherit; }
 .rd-count em { font-style: normal; font-weight: 700; font-size: calc(21px * var(--type-scale)); }
 .rd-count svg { width: 30px; height: 30px; }
 .rd-count:disabled { opacity: 0.45; cursor: default; }

@@ -19,7 +19,7 @@ const DIM = { knee: 46, limit: 104 };
 // DIM flattened the sun of 01 and its glow into one grey disc. the same curve,
 // then only the blown-out highlights are given back some light, in the gold of
 // the sunset around them: white keeps no hue of its own to preserve
-const SUN = { ...DIM, sun: { from: 222, lift: 62, gold: [255, 184, 96] } };
+const SUN = { ...DIM, sun: { from: 222, lift: 44, gold: [255, 184, 96] } };
 
 // id = the original's place in the folder, sorted by file name
 const PHOTOS = {
