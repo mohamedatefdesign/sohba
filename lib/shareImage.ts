@@ -21,16 +21,25 @@ export const SHARE = {
 
 export type Measure = (s: string) => number;
 
-/** breaks at spaces and at the text's own line breaks; a word is never cut */
+/** punctuation and closing brackets standing alone, as the data sometimes has them */
+const TRAILS = /^[\p{Pe}\p{Pf}\p{Pd}\p{Po}\u200e\u200f]+$/u;
+
+/** breaks at spaces and at the text's own line breaks; a word is never cut, and
+    a lone stop or closing bracket never starts a line: the word before it goes
+    down with it. such a pair wider than the line is left to the drawing to fit */
 export function wrapText(text: string, width: number, measure: Measure): string[] {
   const lines: string[] = [];
   for (const paragraph of text.split('\n')) {
-    const words = paragraph.split(' ');
+    // an empty word is a doubled space: it stays with the word before it
+    const words: string[] = [];
+    for (const w of paragraph.split(' ')) {
+      if (words.length && (!w || TRAILS.test(w))) words[words.length - 1] += ` ${w}`;
+      else words.push(w);
+    }
     let line = words[0];
     for (const word of words.slice(1)) {
       const next = `${line} ${word}`;
-      // an empty word is a doubled space: it stays with its line
-      if (word && line && measure(next) > width) {
+      if (line && measure(next) > width) {
         lines.push(line);
         line = word;
       } else {
@@ -58,6 +67,24 @@ export function paginate(lines: number, noteLines: number): Page[] | null {
     const to = Math.min(lines, from + each);
     return { from, to, height: Math.max(SHARE.minHeight, frame + (to - from) * SHARE.textLine) };
   });
+}
+
+/** a short text is not left small in its frame: the largest of these that still
+    fits the 1080x1350 picture. anything longer stays at textSize */
+export const LARGER = [64, 58, 52, 48] as const;
+
+export type Fit = { size: number; lineHeight: number; lines: string[]; pages: Page[] };
+
+export function fitText(wrapAt: (size: number) => string[], noteLines: number): Fit | null {
+  const frame = SHARE.pad * 2 + SHARE.gap + noteLines * SHARE.noteLine;
+  for (const size of LARGER) {
+    const lines = wrapAt(size);
+    const lineHeight = size * 2;
+    if (frame + lines.length * lineHeight <= SHARE.minHeight) return { size, lineHeight, lines, pages: [{ from: 0, to: lines.length, height: SHARE.minHeight }] };
+  }
+  const lines = wrapAt(SHARE.textSize);
+  const pages = paginate(lines.length, noteLines);
+  return pages && { size: SHARE.textSize, lineHeight: SHARE.textLine, lines, pages };
 }
 
 export type Rgb = [number, number, number];
@@ -97,4 +124,12 @@ export function palette(surface: string, ink: string): { bg: string; ink: string
 
 export const adhkarSourceLine = (chapter: string) => `${chapter} · حصن المسلم`;
 
-export const sharedText = (text: string, source: string, app: string) => `${text}\n\n${source}\n${app}`;
+/** the source line of words the user wrote themselves */
+export const OWN_SOURCE_LINE = 'من كلامي';
+
+/** from the data's own count, and only when it asks for more than once */
+export const repeatLine = (count: number | null | undefined) =>
+  count && count > 1 ? `التكرار: ${String(count).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])}` : null;
+
+export const sharedText = (text: string, source: string, app: string, count?: number | null) =>
+  [text, '', repeatLine(count), source, app].filter((x) => x !== null).join('\n');

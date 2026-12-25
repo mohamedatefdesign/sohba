@@ -1,14 +1,17 @@
 'use client';
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 import type { ChapterData } from '@/lib/adhkarData';
 import { BASE_PATH } from '@/lib/config';
 import { adhkarSourceLine } from '@/lib/shareImage';
+import { textHash } from '@/lib/mine/schemas';
+import FavButton from './mine/FavButton';
 import { Count, FORMS } from './Count';
 import { IconChevron, IconPause, IconPlay } from './icons';
 import { useLive } from './live';
 import NavBar from './NavBar';
 import AdhkarReader from './AdhkarReader';
-import { setView, useReader } from './readerStore';
+import { go, setView, useReader } from './readerStore';
 import Screen from './Screen';
 import ShareButton from './ShareButton';
 import { willReturnTo } from './shellScroll';
@@ -38,16 +41,19 @@ export function PlayButton({ on, onClick }: { on: boolean; onClick: () => void }
 }
 
 /** the whole chapter, one card under the other */
-export function ChapterList({ chapter }: { chapter: ChapterData }) {
+export function ChapterList({ chapter, slug }: { chapter: ChapterData; slug: string }) {
   const sound = useDhikrSound(chapter);
   return (
     <div className="adhkar-items">
       {chapter.items.map((it, i) => (
-        <article className="adhkar-card" key={i}>
+        <article className="adhkar-card" key={i} data-i={i}>
           <p className="adhkar-body">{it.text}</p>
           <div className="adhkar-foot">
             {it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}
-            <ShareButton text={it.text} source={adhkarSourceLine(chapter.name)} />
+            <span className="card-acts">
+              <ShareButton text={it.text} count={it.count} source={adhkarSourceLine(chapter.name)} />
+              <FavButton target={{ kind: 'dhikr', slug, i, h: textHash(it.text) }} label="الذكر" />
+            </span>
             {it.audio ? <PlayButton on={sound.isOn(i)} onClick={() => sound.toggle(i)} /> : null}
           </div>
         </article>
@@ -68,14 +74,31 @@ const VIEWS = [['one', 'ذكر ذكر'], ['list', 'الباب كله']] as const
 
 function Views({ slug, chapter }: { slug: string; chapter: ChapterData }) {
   const view = useReader()?.saved.view ?? 'one';
+  const head = useRef<HTMLDivElement | null>(null);
+
+  // a saved dhikr opens here: #d=<its place in the chapter>
+  useEffect(() => {
+    const at = /^#d=(\d{1,3})$/.exec(window.location.hash);
+    // the copy that is on screen takes it
+    if (!at || !head.current?.getClientRects().length) return;
+    const i = Number(at[1]);
+    if (i >= chapter.items.length) return;
+    go(slug, chapter.items.map((it) => it.count), i);
+    requestAnimationFrame(() => head.current?.closest('.adhkar-wrap')?.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: 'center' }));
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+  }, [slug, chapter]);
+
   return (
     <>
+      <div className="my-chapter-fav" ref={head}>
+        <FavButton target={{ kind: 'chapter', slug }} label="الباب" text="احفظ الباب" />
+      </div>
       <div className="rd-seg" role="group" aria-label="طريقة العرض">
         {VIEWS.map(([id, label]) => (
           <button type="button" key={id} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
         ))}
       </div>
-      {view === 'list' ? <ChapterList chapter={chapter} /> : <AdhkarReader slug={slug} chapter={chapter} />}
+      {view === 'list' ? <ChapterList chapter={chapter} slug={slug} /> : <AdhkarReader slug={slug} chapter={chapter} />}
     </>
   );
 }

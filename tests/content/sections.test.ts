@@ -13,8 +13,7 @@ const routes = (dir = APP, at = ''): string[] => readdirSync(dir, { withFileType
 
 describe('the sections registry', () => {
   it('lists every exported route once, and nothing that is not exported', () => {
-    // /booklet: its lib/sections.ts entry is added at integration (docs/SHARE_AND_MUSHAF_REPORT.md)
-    expect([...SECTIONS.map((s) => s.href), ALL_SECTIONS.href].sort()).toEqual(routes().filter((r) => r !== '/booklet').sort());
+    expect([...SECTIONS.map((s) => s.href), ALL_SECTIONS.href].sort()).toEqual(routes().sort());
     for (const s of SECTIONS) expect(existsSync(`${APP}${s.href === '/' ? '' : s.href}/page.tsx`), s.href).toBe(true);
   });
 
@@ -31,5 +30,8 @@ describe('the sections registry', () => {
     const quick = SECTIONS.filter((s) => s.quick).map((s) => s.href);
     expect(quick).toHaveLength(8);
     for (const tab of ['/', '/quran', '/listen', '/times', '/more']) expect(quick).not.toContain(tab);
+    // the wird already has its card on home: the grid gives that place to settings
+    expect(quick).not.toContain('/wird');
+    expect(quick).toContain('/settings');
   });
 });

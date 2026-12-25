@@ -7,6 +7,8 @@ import { useNow } from '@/lib/useNow';
 import Screen from './Screen';
 import NavBar from './NavBar';
 import AdhanCard from './AdhanCard';
+import Countdown from './Countdown';
+import NightCard from './calc/NightCard';
 import { getPlace, placeLabel, usePlace } from '@/lib/place';
 import { methodLabel } from '@/lib/solar';
 
@@ -59,7 +61,6 @@ function TimesDesk() {
   const week = useWeek(now);
   const minute = now ? clockAt(now).minuteOfDay : 0;
   const nextClock = next ? clock(next.at) : null;
-  const leftMin = next ? Math.ceil(next.minutesLeft) : 0;
 
   const rows: Row[] = order.map(([key, name, isPrayer]) => ({ key, name, at: day ? day[key as 'fajr'] : null, isPrayer }));
   const drift = (a?: number, b?: number) => (a != null && b != null ? b - a : 0);
@@ -91,7 +92,7 @@ function TimesDesk() {
                 <span className="mock-mer">{nextClock?.mer ?? ''}</span>
               </div>
             </div>
-            <span className="desk-now-count">باقي <bdi className="mock-num">{leftMin}</bdi> دقيقة</span>
+            <span className="desk-now-count">باقي <Countdown plain minutesLeft={next?.minutesLeft ?? null} /></span>
           </div>
           <span className="desk-bar" aria-hidden="true"><span style={{ width: `${next ? Math.round(next.progress * 100) : 0}%` }} /></span>
           <div className="desk-now-list">
@@ -147,6 +148,8 @@ function TimesDesk() {
         </section>
       </div>
 
+      <NightCard />
+
       <AdhanCard variant="desk" />
     </>
   );
@@ -185,7 +188,7 @@ function TimesMob() {
               </div>
               <div className="mock-count">
                 <span className="mock-count-label">باقي</span>
-                <span className="mock-count-num"><bdi className="mock-num">{leftMin}</bdi><span className="mob-unit">دقيقة</span></span>
+                <span className="mock-count-num"><Countdown minutesLeft={next?.minutesLeft ?? null} /></span>
               </div>
             </div>
             <div className="mock-track" aria-hidden="true"><span style={{ width: `${next ? Math.round(next.progress * 100) : 0}%` }} /></div>
@@ -200,7 +203,7 @@ function TimesMob() {
                 <div className={`mob-row${isNext ? ' is-next' : ''}${past ? ' is-past' : ''}`} key={r.key}>
                   <div>
                     <div className="mob-row-name">{r.name}</div>
-                    <div className="mob-row-note">{isNext ? `الصلاة الجاية · باقي ${leftMin} دقيقة` : !r.isPrayer ? 'مش صلاة — بيحدد آخر وقت الفجر' : past ? 'عدّت' : <span aria-hidden="true">&nbsp;</span>}</div>
+                    <div className="mob-row-note">{isNext ? <>الصلاة الجاية · <span className="cd-plain">باقي <Countdown plain minutesLeft={next!.minutesLeft} /></span></> : !r.isPrayer ? 'مش صلاة — بيحدد آخر وقت الفجر' : past ? 'عدّت' : <span aria-hidden="true">&nbsp;</span>}</div>
                   </div>
                   <div className="mob-row-time"><bdi className="mock-num">{c.time}</bdi><span className="mock-mer">{c.mer}</span></div>
                 </div>
@@ -230,6 +233,8 @@ function TimesMob() {
           </div>
         </>
       )}
+
+      <NightCard />
 
       <AdhanCard variant="mob" />
 

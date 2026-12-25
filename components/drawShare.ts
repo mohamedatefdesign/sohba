@@ -1,6 +1,6 @@
 // draws the share pictures on a canvas on this device: nothing is sent anywhere
 import { APP } from '@/lib/config';
-import { SHARE, paginate, palette, wrapText, type Page } from '@/lib/shareImage';
+import { SHARE, fitText, palette, repeatLine, wrapText, type Page } from '@/lib/shareImage';
 import { arNum } from './Count';
 
 export type Look = { family: string; noteFamily: string; bg: string; ink: string };
@@ -17,7 +17,7 @@ export function lookOf(card: Element | null): Look {
   };
 }
 
-const textFont = (look: Look) => `400 ${SHARE.textSize}px ${look.family}`;
+const textFont = (look: Look, size: number = SHARE.textSize) => `400 ${size}px ${look.family}`;
 const noteFont = (look: Look) => `400 ${SHARE.noteSize}px ${look.noteFamily}`;
 
 function canvasOf(height: number) {
@@ -33,22 +33,28 @@ function canvasOf(height: number) {
 }
 
 /** null: more than SHARE.maxPages images would be needed */
-export async function drawShare(text: string, source: string, look: Look): Promise<Blob[] | null> {
+export async function drawShare(text: string, source: string, look: Look, count?: number | null): Promise<Blob[] | null> {
+  const repeat = repeatLine(count);
   // drawn before its face has arrived, the text would come out in another one
   await Promise.all([
     document.fonts.load(textFont(look), text),
-    document.fonts.load(noteFont(look), `${source} ${APP.name} ٠١٢٣٤٥٦٧٨٩`),
+    document.fonts.load(noteFont(look), `${source} ${repeat ?? ''} ${APP.name} ٠١٢٣٤٥٦٧٨٩`),
   ]);
   const width = SHARE.width - SHARE.pad * 2;
   const probe = canvasOf(1).ctx;
   probe.direction = 'rtl';
-  probe.font = textFont(look);
-  const lines = wrapText(text, width, (s) => probe.measureText(s).width);
   probe.font = noteFont(look);
-  const note = wrapText(source, width, (s) => probe.measureText(s).width);
-  // the source, then the app's name with the image's number beside it
-  const pages = paginate(lines.length, note.length + 1);
-  if (!pages) return null;
+  // the repeat count, then the source
+  const note = [...(repeat ? [repeat] : []), ...wrapText(source, width, (s) => probe.measureText(s).width)];
+  // and last the app's name with the image's number beside it
+  const fit = fitText((size) => {
+    probe.font = textFont(look, size);
+    return wrapText(text, width, (s) => probe.measureText(s).width);
+  }, note.length + 1);
+  if (!fit) return null;
+  const { lines, pages, lineHeight } = fit;
+  // the user's own words may be in a left to right language, as the page shows them
+  const ltr = /^[^\p{L}]*\p{Script=Latin}/u.test(text);
 
   const draw = (page: Page, i: number) => {
     const { canvas, ctx } = canvasOf(page.height);
@@ -59,17 +65,21 @@ export async function drawShare(text: string, source: string, look: Look): Promi
     ctx.textBaseline = 'middle';
 
     const foot = (note.length + 1) * SHARE.noteLine;
-    const textHeight = (page.to - page.from) * SHARE.textLine;
+    const textHeight = (page.to - page.from) * lineHeight;
     // a short text sits in the middle of the room above the source
     const room = page.height - SHARE.pad * 2 - foot - SHARE.gap;
-    let y = SHARE.pad + Math.max(0, (room - textHeight) / 2) + SHARE.textLine / 2;
-    ctx.font = textFont(look);
-    ctx.textAlign = 'right';
+    let y = SHARE.pad + Math.max(0, (room - textHeight) / 2) + lineHeight / 2;
+    ctx.font = textFont(look, fit.size);
+    ctx.direction = ltr ? 'ltr' : 'rtl';
+    ctx.textAlign = ltr ? 'left' : 'right';
     for (const line of lines.slice(page.from, page.to)) {
-      ctx.fillText(line, SHARE.width - SHARE.pad, y);
-      y += SHARE.textLine;
+      // the width is given so that nothing can run off the picture: it is narrowed instead
+      ctx.fillText(line, ltr ? SHARE.pad : SHARE.width - SHARE.pad, y, width);
+      y += lineHeight;
     }
 
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'right';
     const top = page.height - SHARE.pad - foot;
     ctx.fillRect(SHARE.width - SHARE.pad - 120, top - SHARE.gap / 2, 120, 2);
     ctx.font = noteFont(look);

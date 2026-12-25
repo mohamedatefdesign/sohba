@@ -13,7 +13,10 @@ import './responsive.css';
 import './app.css';
 import './theme.css';
 import './states.css';
+import './calc.css';
 import './shell.css';
+import './mine.css';
+import './content.css';
 import './share.css';
 
 export const metadata: Metadata = {

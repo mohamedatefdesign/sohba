@@ -11,6 +11,8 @@ import { LoadFail, Skeleton, useSlow } from './skel';
 import { getList, needleOf, searchHadiths, type Hit, type Row } from '@/lib/hadithData';
 import { hadithNumber, numberingNote } from '@/lib/hadithRef';
 import ShareButton from './ShareButton';
+import { textHash } from '@/lib/mine/schemas';
+import FavButton from './mine/FavButton';
 
 type Collection = { slug: string; name: string; hadiths: number; chapters: number; mb: number };
 type Chapter = { id: string; a: number; b: number; n: number; en: string; ar?: string };
@@ -23,14 +25,16 @@ const url = (p: string) => `${BASE_PATH}/data/hadith/${p}`;
 // ahead of the reader. what is below is only added to, so nothing above moves
 const FIRST = 5;
 const STEP = 3;
-function InSteps<T>({ items, children }: { items: T[]; children: (item: T) => ReactNode }) {
-  const [shown, setShown] = useState(FIRST);
+function InSteps<T>({ items, reach, children }: { items: T[]; reach: (item: T) => boolean; children: (item: T) => ReactNode }) {
+  const [asked, setShown] = useState(FIRST);
+  // a link to one card: everything up to it is drawn at once, so it can be scrolled to
+  const shown = Math.max(asked, items.findIndex(reach) + 1);
   const more = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const el = more.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
     const seen = new IntersectionObserver(
-      (entries) => { if (entries.some((e) => e.isIntersecting)) setShown((n) => n + STEP); },
+      (entries) => { if (entries.some((e) => e.isIntersecting)) setShown(shown + STEP); },
       // a wide screen scrolls its own column, a phone the page
       { root: el.closest('.desk-b-main'), rootMargin: '0px 0px 4000px 0px' },
     );
@@ -41,7 +45,7 @@ function InSteps<T>({ items, children }: { items: T[]; children: (item: T) => Re
     <>
       {items.slice(0, shown).map(children)}
       {/* also the way on for a keyboard or a screen reader */}
-      {shown < items.length ? <button type="button" ref={more} className="rd-btn had-more note-card" onClick={() => setShown((n) => n + STEP)}>اعرض المزيد</button> : null}
+      {shown < items.length ? <button type="button" ref={more} className="rd-btn had-more note-card" onClick={() => setShown(shown + STEP)}>اعرض المزيد</button> : null}
     </>
   );
 }
@@ -69,8 +73,38 @@ function Body({ phone }: { phone?: boolean }) {
   const opened = useRef<Set<string>>(new Set());
   const cache = useRef<Record<string, Row[]>>({});
   const levels = useLevels(open ? 2 : slug ? 1 : 0);
-  const toChapters = () => { setOpen(null); setHadiths(null); };
+  const toChapters = () => { setOpen(null); setHadiths(null); setTarget(null); };
   const toCollections = () => { setSlug(null); setChapters(null); };
+  // a saved hadith opens here: #h=<collection>/<book>/<number>
+  const want = useRef<{ col: string; book: string; n: number } | null>(null);
+  const root = useRef<HTMLDivElement | null>(null);
+  const [target, setTarget] = useState<number | null>(null);
+
+  useEffect(() => {
+    const at = /^#h=([a-z]+)\/(\d+)\/(\d+(?:\.\d+)?)$/.exec(window.location.hash);
+    if (!at || !(collectionsJson as Collection[]).some((c) => c.slug === at[1])) return;
+    want.current = { col: at[1], book: at[2], n: Number(at[3]) };
+    opened.current.add(at[1]);
+    setSlug(at[1]);
+  }, []);
+
+  useEffect(() => {
+    const w = want.current;
+    const chapter = w && slug === w.col ? chapters?.find((c) => c.id === w.book) : undefined;
+    if (!chapter) return;
+    setOpen(chapter);
+    setTarget(want.current!.n);
+    want.current = null;
+  }, [chapters, slug]);
+
+  useEffect(() => {
+    if (target === null || !hadiths) return;
+    requestAnimationFrame(() => root.current?.querySelector(`[data-n="${target}"]`)?.scrollIntoView({ block: 'center' }));
+  }, [hadiths, target]);
+
+  const save = (col: string, book: string, h: Hadith) => (
+    <FavButton target={{ kind: 'hadith', col, book, n: h.n, h: textHash(h.t) }} label="الحديث" />
+  );
 
   useEffect(() => {
     if (!slug) return;
@@ -132,7 +166,7 @@ function Body({ phone }: { phone?: boolean }) {
         sub={<>٩ مجموعات · <bdi className="mock-num">{ar(36064)}</bdi> حديثًا</>}
       />
     ) : null}
-    <div className="adhkar-wrap">
+    <div className="adhkar-wrap" ref={root}>
       {/* where the text comes from, said on the page and not only in a footnote */}
       <p className="had-credit note-card">
         مصدر نصوص الأحاديث:{' '}
@@ -167,7 +201,10 @@ function Body({ phone }: { phone?: boolean }) {
                     <p className="adhkar-body">{h.t}</p>
                     <div className="adhkar-foot">
                       <span className="adhkar-rep">{(cols ?? []).find((c) => c.slug === h.slug)?.name} · <bdi className="mock-num">{hadithNumber(h.slug, h.n).label}</bdi></span>
-                      <ShareButton text={h.t} source={`${(cols ?? []).find((c) => c.slug === h.slug)?.name} · ${hadithNumber(h.slug, h.n).label}`} />
+                      <span className="card-acts">
+                        <ShareButton text={h.t} source={`${(cols ?? []).find((c) => c.slug === h.slug)?.name} · ${hadithNumber(h.slug, h.n).label}`} />
+                        {save(h.slug, h.sid, h)}
+                      </span>
                     </div>
                   </article>
                 ))}
@@ -198,13 +235,16 @@ function Body({ phone }: { phone?: boolean }) {
             {hadiths === null ? (
               failed || hadithsSlow ? <LoadFail onRetry={() => setNonce((n) => n + 1)} note="أحاديث الباب ما وصلتش" /> : <Skeleton rows={4} h={96} />
             ) : (
-              <InSteps key={`${slug}/${open.id}`} items={hadiths.filter((h) => h.t.trim())}>
+              <InSteps key={`${slug}/${open.id}`} items={hadiths.filter((h) => h.t.trim())} reach={(h) => h.n === target}>
                 {(h) => (
-                  <article className="adhkar-card" key={h.n}>
+                  <article className={`adhkar-card${target === h.n ? ' is-target' : ''}`} key={h.n} data-n={h.n}>
                     <p className="adhkar-body">{h.t}</p>
                     <div className="adhkar-foot">
                       <span className="adhkar-rep">{col?.name} · <bdi className="mock-num">{hadithNumber(slug, h.n).label}</bdi></span>
-                      <ShareButton text={h.t} source={`${col?.name} · ${hadithNumber(slug, h.n).label}`} />
+                      <span className="card-acts">
+                        <ShareButton text={h.t} source={`${col?.name} · ${hadithNumber(slug, h.n).label}`} />
+                        {save(slug, open.id, h)}
+                      </span>
                     </div>
                   </article>
                 )}

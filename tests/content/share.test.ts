@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '@/lib/adhkarData';
-import { SHARE, contrast, paginate, palette, parseColour, sharedText, wrapText } from '@/lib/shareImage';
+import { LARGER, SHARE, contrast, fitText, paginate, palette, parseColour, repeatLine, sharedText, wrapText } from '@/lib/shareImage';
 
 // 17px a letter is near what Amiri at 44px gives; marks take no room
 const measure = (s: string) => s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').length * 17;
@@ -23,6 +23,37 @@ describe('the share picture: the text', () => {
   it('gives the longest hadith back too, and keeps doubled spaces and line breaks', () => {
     for (const t of [longest(hadiths), 'أ  ب', ' أ ب ']) expect(wrapText(t, width, measure).join(' ')).toBe(t);
     expect(wrapText('أ ب\nج', width, measure)).toEqual(['أ ب', 'ج']);
+  });
+
+  const one = (s: string) => s.length * 10;
+
+  it('never starts a line with a lone stop or closing bracket: the word before it goes down too', () => {
+    for (const mark of ['.', '))', '﴾', '»', '،', '؟', '. .', '".']) {
+      const t = `كلمة أولى تانية ${mark}`;
+      // room for the three words, not for the mark after them
+      const lines = wrapText(t, one('كلمة أولى تانية'), one);
+      expect(lines, mark).toEqual(['كلمة أولى', `تانية ${mark}`]);
+      expect(lines.join(' ')).toBe(t);
+    }
+    // an opening bracket is free to start one
+    expect(wrapText('كلمة أولى ﴿ تانية', one('كلمة أولى'), one)).toEqual(['كلمة أولى', '﴿ تانية']);
+    // a doubled space before the stop, as some data has it
+    expect(wrapText('أولى تانية  .', one('أولى تانية '), one)).toEqual(['أولى', 'تانية  .']);
+  });
+
+  it('keeps the stop with a word that fills the whole width', () => {
+    const word = 'ابابابابابابا';
+    for (const t of [`${word} .`, `ب ${word} . ج`]) {
+      const lines = wrapText(t, one(word), one);
+      expect(lines).toContain(`${word} .`);
+      expect(lines.join(' ')).toBe(t);
+    }
+  });
+
+  it('leaves no line of the data starting with such a mark', () => {
+    for (const t of [...dhikr, ...hadiths.slice(0, 4000), longest(hadiths)]) {
+      for (const line of wrapText(t, width, measure).slice(1)) expect(line).not.toMatch(/^[\p{Pe}\p{Pf}\p{Pd}\p{Po}]+( |$)/u);
+    }
   });
 
   it('cuts no word, even one wider than the line', () => {
@@ -64,6 +95,28 @@ describe('the share picture: pages', () => {
   });
 });
 
+describe('the share picture: type size', () => {
+  // a text of n letters, at about 0.4em a letter
+  const at = (letters: number) => (size: number) => Array.from({ length: Math.ceil((letters * size * 0.4) / width) }, () => 'س');
+
+  it('gives a short text the largest size that stays in one 1080x1350 picture', () => {
+    expect(fitText(at(60), 2)).toMatchObject({ size: 64, lineHeight: 128, pages: [{ height: 1350 }] });
+    const sizes = [60, 300, 420, 520, 650, 900].map((n) => fitText(at(n), 2)!.size);
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+    expect(sizes.some((s) => s > 44 && s < 64)).toBe(true);
+    for (const n of [60, 300, 420, 520]) {
+      const f = fitText(at(n), 2)!;
+      if (f.size > SHARE.textSize) expect([LARGER.includes(f.size as 64), f.pages.length, f.pages[0].height]).toEqual([true, 1, 1350]);
+    }
+  });
+
+  it('leaves a long text at 44px, grown or on several pictures', () => {
+    expect(fitText(at(1700), 2)).toMatchObject({ size: 44, lineHeight: 88 });
+    expect(fitText(at(1700), 2)!.pages[0].height).toBeGreaterThan(1350);
+    expect(fitText(at(40000), 2)).toBeNull();
+  });
+});
+
 describe('the share picture: colours and plain text', () => {
   it('flattens a see-through ink onto the surface', () => {
     expect(palette('#000000', 'rgba(255, 255, 255, 0.8)')).toEqual({ bg: '#000000', ink: '#cccccc' });
@@ -80,5 +133,12 @@ describe('the share picture: colours and plain text', () => {
 
   it('shares as text: the words, the source, the app', () => {
     expect(sharedText('نص', 'باب · حصن المسلم', 'صُحبة')).toBe('نص\n\nباب · حصن المسلم\nصُحبة');
+    expect(sharedText('نص', 'باب', 'صُحبة', 1)).toBe('نص\n\nباب\nصُحبة');
+    expect(sharedText('نص', 'باب', 'صُحبة', 33)).toBe('نص\n\nالتكرار: ٣٣\nباب\nصُحبة');
+  });
+
+  it('names the repeat count only when it is over one', () => {
+    expect([null, 0, 1].map(repeatLine)).toEqual([null, null, null]);
+    expect(repeatLine(3)).toBe('التكرار: ٣');
   });
 });

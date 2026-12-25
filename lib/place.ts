@@ -65,7 +65,15 @@ const listeners = new Set<() => void>();
 
 function read(): Place | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    return parsePlace(localStorage.getItem(KEY));
+  } catch {
+    return null;
+  }
+}
+
+/** a stored or imported place, or nothing */
+export function parsePlace(raw: string | null): Place | null {
+  try {
     if (!raw) return null;
     const p = JSON.parse(raw) as Place;
     if (typeof p?.lat !== 'number' || typeof p?.lon !== 'number') return null;

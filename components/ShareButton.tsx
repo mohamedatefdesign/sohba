@@ -13,15 +13,17 @@ type State = 'drawing' | 'long' | 'failed' | Ready;
 
 const cancelled = (e: unknown) => (e as { name?: string })?.name === 'AbortError';
 
-function Sheet({ text, source, look, onClose }: { text: string; source: string; look: Look; onClose: () => void }) {
+type Words = { text: string; source: string; count?: number | null };
+
+function Sheet({ text, source, count, look, onClose }: Words & { look: Look; onClose: () => void }) {
   const [state, setState] = useState<State>('drawing');
   const [said, setSaid] = useState('');
-  const all = sharedText(text, source, APP.name);
+  const all = sharedText(text, source, APP.name, count);
 
   useEffect(() => {
     let live = true;
     let urls: string[] = [];
-    drawShare(text, source, look).then(
+    drawShare(text, source, look, count).then(
       (blobs) => {
         if (!live) return;
         if (!blobs) return setState('long');
@@ -35,7 +37,7 @@ function Sheet({ text, source, look, onClose }: { text: string; source: string; 
       live = false;
       urls.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [text, source]);
+  }, [text, source, count]);
 
   const ready = typeof state === 'object' ? state : null;
   const canFiles = !!ready && typeof navigator.canShare === 'function' && navigator.canShare({ files: ready.files });
@@ -99,7 +101,7 @@ function Sheet({ text, source, look, onClose }: { text: string; source: string; 
 // without this a swipe over the sheet turns the dhikr behind it
 const hold = (e: React.SyntheticEvent) => e.stopPropagation();
 
-export default function ShareButton({ text, source }: { text: string; source: string }) {
+export default function ShareButton({ text, source, count }: Words) {
   const button = useRef<HTMLButtonElement>(null);
   const [look, setLook] = useState<Look | null>(null);
   return (
@@ -110,7 +112,7 @@ export default function ShareButton({ text, source }: { text: string; source: st
         </svg>
         شارك
       </button>
-      {look ? <Sheet text={text} source={source} look={look} onClose={() => setLook(null)} /> : null}
+      {look ? <Sheet text={text} source={source} count={count} look={look} onClose={() => setLook(null)} /> : null}
     </span>
   );
 }
