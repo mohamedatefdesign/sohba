@@ -69,8 +69,25 @@ const VIEWS = [['one', 'ذكر ذكر'], ['list', 'الباب كله']] as const
 
 function Views({ slug, chapter }: { slug: string; chapter: ChapterData }) {
   const view = useReader()?.saved.view ?? 'one';
+  const head = useRef<HTMLDivElement | null>(null);
+
+  // a saved dhikr opens here: #d=<its place in the chapter>
+  useEffect(() => {
+    const at = /^#d=(\d{1,3})$/.exec(window.location.hash);
+    // the copy that is on screen takes it
+    if (!at || !head.current?.getClientRects().length) return;
+    const i = Number(at[1]);
+    if (i >= chapter.items.length) return;
+    go(slug, chapter.items.map((it) => it.count), i);
+    requestAnimationFrame(() => head.current?.closest('.adhkar-wrap')?.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: 'center' }));
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+  }, [slug, chapter]);
+
   return (
     <>
+      <div className="my-chapter-fav" ref={head}>
+        <FavButton target={{ kind: 'chapter', slug }} label="الباب" text="احفظ الباب" />
+      </div>
       <div className="rd-seg" role="group" aria-label="طريقة العرض">
         {VIEWS.map(([id, label]) => (
           <button type="button" key={id} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
