@@ -7,7 +7,7 @@ import { useNow } from '@/lib/useNow';
 import Screen from './Screen';
 import NavBar from './NavBar';
 import HadithTicker, { type TickerItem } from './HadithTicker';
-import { IconMore } from './icons';
+import { ContinueReading, NowCards, QuickGrid } from './HomeCards';
 import LiveCard from './LiveCard';
 import PrayerStrip from './PrayerStrip';
 import SkyPrayerCard from './SkyPrayerCard';
@@ -47,10 +47,13 @@ function HomeDesk({ ticker }: { ticker: TickerItem[] }) {
       <div className="desk-b-grid">
         <div className="desk-b-col desk-b-col-main">
           <SkyPrayerCard now={now} />
+          <NowCards now={now} />
           <PrayerStrip now={now} />
+          <QuickGrid />
           <WirdCard variant="desk" />
         </div>
         <div className="desk-b-col desk-b-col-side">
+          <ContinueReading />
           <LiveCard />
           <HadithTicker items={ticker} variant="desk" />
         </div>
@@ -73,8 +76,11 @@ function HomeMobile({ ticker }: { ticker: TickerItem[] }) {
       />
 
       <SkyPrayerCard now={now} />
+      <NowCards now={now} />
       <PrayerStrip now={now} />
+      <QuickGrid />
       <WirdCard variant="mobile" />
+      <ContinueReading />
       <LiveCard variant="mobile" />
       <HadithTicker items={ticker} variant="mobile" />
     </>
