@@ -6,7 +6,7 @@ Scope `/sohba/`. Registered by `components/ServiceWorker.tsx`, production builds
 
 | Request | Rule | Cache | Limit (entries) |
 |---|---|---|---|
-| HTML, router `.txt` payloads | network first (4s if a copy exists) | `sohba-pages-VERSION` | 80 |
+| HTML, router `.txt` payloads | network first (4s if a copy exists) | `sohba-pages-VERSION` | 400 |
 | `_next/static/**` (hashed) | cache first | `sohba-static-VERSION` | 300 |
 | icons, manifest, `mushaf/*.svg,json` | network first | `sohba-static-VERSION` | (same) |
 | `quran/N.json`, hadith chapters and indexes | network first | `sohba-content-CONTENT_VERSION` | 160 |
@@ -14,7 +14,9 @@ Scope `/sohba/`. Registered by `components/ServiceWorker.tsx`, production builds
 Oldest entries go first. Never kept: audio, streams, range requests, anything from another
 origin (mushaf pages and their fonts, adhan and recitation audio), `*-search.json`, `sw.js`.
 
-Adhkar text is compiled into the JS chunks, so a visited adhkar page works offline.
+Each adhkar chapter's text is in its own page and router payload, so a visited chapter works
+offline. There are 132 of them: the page limit is high enough that reading them does not push
+the other screens out.
 
 ## Updating
 
