@@ -67,9 +67,9 @@ function Views({ slug, chapter }: { slug: string; chapter: ChapterData }) {
   const view = useReader()?.saved.view ?? 'one';
   return (
     <>
-      <div className="mob-seg rd-seg" role="group" aria-label="طريقة العرض">
+      <div className="rd-seg" role="group" aria-label="طريقة العرض">
         {VIEWS.map(([id, label]) => (
-          <button type="button" key={id} className={`mob-seg-opt${view === id ? ' is-on' : ''}`} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
+          <button type="button" key={id} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
         ))}
       </div>
       {view === 'list' ? <ChapterList chapter={chapter} /> : <AdhkarReader slug={slug} chapter={chapter} />}

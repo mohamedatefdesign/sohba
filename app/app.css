@@ -828,7 +828,14 @@ body[data-theme="day"] .rd-line i { background: var(--th-accent); }
 .rd-btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--tile-edge); background-image: var(--tile-bg); background-color: transparent; color: inherit; font-family: inherit; font-size: calc(15px * var(--type-scale)); text-decoration: none; cursor: pointer; }
 .rd-btn.is-primary { color: var(--accent-btn-ink); background-image: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom)); border-color: var(--accent-btn-line); font-weight: 600; }
 .rd-said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.rd-seg { display: grid; grid-template-columns: 1fr 1fr; }
+.rd-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--read-surface); border: 1px solid var(--read-edge); }
+.rd-seg button { min-height: 44px; border: 0; border-radius: 11px; background: none; color: inherit; font-family: inherit; font-size: calc(14.5px * var(--type-scale)); cursor: pointer; }
+.rd-seg button[aria-pressed="true"] { font-weight: 600; color: var(--accent-btn-ink); background: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom)); }
+/* the reader's small print sits on the same solid surface as its text, never on a busy photo */
+.rd-head, .adhkar-wrap:has(.rd-seg) > .adhkar-src { padding: 6px 14px; border-radius: 12px; background: var(--read-surface); }
+/* a playing dhikr's button was white on the light surface */
+.adhkar-wrap .adhkar-play.is-on { color: var(--accent-btn-ink); background: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom)); border-color: var(--accent-btn-line); }
+body[data-theme="day"] .find-input { color-scheme: light; }
 .rd-bar { position: sticky; bottom: 0; z-index: 25; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 22px; background: var(--read-surface); border: 1px solid var(--read-edge); }
 .rd-wait { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: calc(14px * var(--type-scale)); }
 .rd-wait button { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--tile-edge); background-image: var(--tile-bg); background-color: transparent; color: inherit; font-family: inherit; font-size: inherit; cursor: pointer; }
@@ -840,7 +847,9 @@ button.rd-key:disabled { opacity: 0.35; cursor: default; }
 .rd-sound { cursor: default; }
 .rd-sound .adhkar-play { width: 44px; height: 44px; }
 .rd-count { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; border: 1px solid var(--accent-btn-line); background-image: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom)); color: var(--accent-btn-ink); font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-.rd-count b { font-size: calc(30px * var(--type-scale)); line-height: 1; }
+.rd-count span { display: flex; flex-direction: column; align-items: center; }
+.rd-count b { font-size: calc(30px * var(--type-scale)); line-height: 1.15; }
+.rd-count small { font-size: calc(13px * var(--type-scale)); line-height: 1.1; color: inherit; }
 .rd-count em { font-style: normal; font-weight: 700; font-size: calc(21px * var(--type-scale)); }
 .rd-count svg { width: 30px; height: 30px; }
 .rd-count:disabled { opacity: 0.45; cursor: default; }
@@ -850,7 +859,14 @@ button.rd-key:disabled { opacity: 0.35; cursor: default; }
   /* the last line, the source under it too, can always be scrolled clear of the bar */
   .adhkar-wrap:has(.rd) { padding-bottom: 104px; }
 }
-@media (min-width: 1025px) { .rd-text { font-size: calc(25px * var(--type-scale)); } }
+@media (min-width: 1025px) {
+  .rd-text { font-size: calc(25px * var(--type-scale)); }
+  /* a wide screen keeps the keys above the text: stuck to the foot they cut a long
+     dhikr in two, with its end showing again under the player */
+  .rd-head { order: -2; }
+  .rd-bar { order: -1; top: -22px; bottom: auto; }
+  .rd-wait { position: absolute; top: 100%; inset-inline: 0; z-index: 1; padding: 6px; border-radius: 0 0 14px 14px; background: var(--read-surface); border: 1px solid var(--read-edge); }
+}
 @media (prefers-reduced-motion: reduce) { .rd-line i { transition: none; } }
 
 /* a field that stays under the bar while its list scrolls */
@@ -873,7 +889,10 @@ button.rd-key:disabled { opacity: 0.35; cursor: default; }
 .quick > .quick-item { display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 8px 10px; border-radius: 16px; text-decoration: none; color: inherit; }
 .quick-item .mob-item-ico { flex: none; width: 38px; height: 38px; }
 .quick-item b { min-width: 0; font-size: calc(15.5px * var(--type-scale)); font-weight: 600; }
-@media (min-width: 1025px) { .quick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+@media (min-width: 1025px) {
+  .quick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .quick > .quick-item { flex-direction: column; justify-content: center; gap: 8px; min-height: 92px; text-align: center; }
+}
 .continue-card { text-decoration: none; color: inherit; }
 .adhkar-group { display: flex; flex-direction: column; gap: 8px; }
 .app-mobile .adhkar-index .adhkar-row-n, .adhkar-index .adhkar-row-n { color: rgba(var(--t-bright), var(--flat, 1)); }

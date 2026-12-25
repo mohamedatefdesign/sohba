@@ -34,6 +34,7 @@ export function NowCards({ now }: { now: Date | null }) {
           <Link className="mob-item now-card" href={href} key={id}>
             <span className="now-ico" aria-hidden="true"><Icon /></span>
             <span className="now-text"><b>{TITLE[id]}</b><i>{note[id]}</i></span>
+            {cards.length === 1 ? <span className="mob-item-chev" aria-hidden="true"><IconChevron /></span> : null}
           </Link>
         );
       })}

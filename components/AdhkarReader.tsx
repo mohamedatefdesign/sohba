@@ -125,7 +125,7 @@ export default function AdhkarReader({ slug, chapter }: { slug: string; chapter:
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l5 5-5 5" /><path d="M20 11H9.5a5.5 5.5 0 0 0 0 11" transform="translate(0 -3)" /></svg>
           </button>
           <button type="button" className={`rd-count${finished ? ' is-done' : ''}`} disabled={ended} aria-label={finished ? 'اللي بعده' : !item || item.count ? 'عدّ' : 'تم'} onClick={() => count(slug, counts)}>
-            {ended || finished ? <IconCheck /> : item?.count ? <b>{arNum(left)}</b> : <em>تم</em>}
+            {ended || finished ? <IconCheck /> : item?.count ? <span><b>{arNum(left)}</b><small>باقي</small></span> : <em>تم</em>}
           </button>
           <span className="rd-key rd-sound">
             {item?.audio ? <PlayButton on={sound.isOn(p.at)} onClick={() => sound.toggle(p.at)} /> : null}
