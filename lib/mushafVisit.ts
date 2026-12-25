@@ -27,15 +27,38 @@ export function lendPos(store: Store, surah: number, ayah: number): () => void {
   }
 }
 
+/** how long a visit may wait for the mushaf before the place is given back anyway */
+export const VISIT_MS = 10_000;
+
+// one visit at a time: a second click must not take the first one's lent place
+// for the reader's own
+let pending: (() => void) | null = null;
+
 /** call right before following a link to the mushaf */
 export function visitAyah(surah: number, ayah: number) {
-  const giveBack = lendPos(window.localStorage, surah, ayah);
+  pending?.();
+  let store: Store;
+  try {
+    store = window.localStorage;
+  } catch {
+    return;
+  }
+  const giveBack = lendPos(store, surah, ayah);
+  let seen: MutationObserver | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const done = () => {
+    if (pending !== done) return;
+    pending = null;
+    clearTimeout(timer);
+    seen?.disconnect();
+    giveBack();
+  };
+  pending = done;
   // the shell names the route on <body> after the new screen has mounted, which
   // is after the mushaf has read the place
-  const seen = new MutationObserver(() => {
-    seen.disconnect();
-    giveBack();
-  });
+  seen = new MutationObserver(done);
   seen.observe(document.body, { attributes: true, attributeFilter: ['data-route'] });
-  window.addEventListener('pagehide', giveBack, { once: true });
+  // the navigation failed or was called off, or the page is going away
+  timer = setTimeout(done, VISIT_MS);
+  window.addEventListener('pagehide', done, { once: true });
 }
