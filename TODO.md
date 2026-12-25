@@ -1,21 +1,8 @@
 # TODO — technical debt, recorded not fixed
 
-## 1. Text colours are literals, not tokens (blocks clean theming)
-`app.css` + `design.css` carry ~2,600 lines with text colours written inline
-(`rgba(244,241,232,…)`, `#f6efe0`, `#e8c98c`, …). The light "day" skin therefore
-flips ink with `!important` plus an exception list for the surfaces that stay dark
-(`.hero-sky`, `.mock-sky`, `.player-bar`, `.video-win`, `.live-overlay-wait`).
-
-What the proper fix looks like, when it is scheduled:
-1. Add `--ink`, `--ink-2`, `--accent`, `--ink-inverse` to `:root` in `app/theme.css`.
-2. Replace every text `color:` in `app.css`/`design.css` with the matching token.
-3. Drop the `!important` block and the exception list from `body[data-theme="day"]`.
-4. Verify day/classic/night screenshots of: home, times, quran (normal + full screen),
-   adhkar, hadith, listen, settings, friday, radio.
-
-**Partly done:** `--ink`, `--ink-2`, `--accent`, `--ink-inverse` exist in `theme.css` and replace the
-literals that had exactly those values. Still open: the day `!important` block, the exception list and
-about 170 other literal colours. Removing the block changes how the day skin looks, so it needs a yes.
+## 1. Text colours — done in Phase 0B
+Every text `color:` goes through a role token (`--t-*`, see the head of `app/theme.css`).
+Still literal: backgrounds, borders and shadows.
 
 ## 2. Mobile cost of `backdrop-filter`
 Liquid Glass runs blur(14px) + saturate(135%) on every card. Not yet profiled on a
@@ -53,7 +40,15 @@ drop it on list rows.
 
 ## من شغل الأساس (docs/UI_FOUNDATION_REPORT.md)
 - لقطات قبل/بعد محتاجة عين، وتجربة على iPhone حقيقي قبل الدمج.
-- layout shift من وصول الخط على أول تحميل (`/hadith` على 393 = 0.29): preload لملفين Plex العربي.
 - رمضان: قايمة الشهر من غير placeholder.
-- `xl`: سطر المشغّل التاني بيتقطع على 393، وجدول الأسبوع على 320 أرقامه متلزقة.
+- `xl`: سطر المشغّل التاني بيتقطع على 393، وجدول الأسبوع على 320 أرقامه متلزقة. جدول الديسكتوب على 1025 لسه ضيق.
 - build ويندوز بيكتب ملفات `__next.*.txt` في فولدرات؛ السيرفر المحلي لازم يقدّم الأسماء اللي بنقط.
+
+## من Phase 0B (docs/PHOTO_THEMES_REPORT.md)
+- مراجعة بصرية للـ22 صورة (`shots2/`): هل بتبان، وهل صور `DIM` غمقت زيادة، وهل النهار باهت.
+- أداة حساب الـscrim وقياس التباين لسه برّه الريبو؛ `npm test` ما بيقيسش تباين.
+- التباين ما اتقاسش غير على 393 و1366، وهوامشه ضيقة (4.53 في أسوأ سطر).
+- الخط العربي في 03 و06 و10 و11 و16 و22 متغطي بالكروت.
+- سطر المصدر في شريط الحديث: اتصلح في ثيمات الصور (القياس من غير الـfade)، ولسه 4.32 على النهار الأصلي.
+- ما اتحققش فيه: عنصر مقصوص تحت «الإعدادات» في الـsidebar.
+- أداة قياس التباين لسه في scratch: لو هنضيف صور كتير تدخل `scripts/`.

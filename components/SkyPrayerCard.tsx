@@ -74,7 +74,10 @@ export default function SkyPrayerCard({ now }: { now: Date | null }) {
           </div>
         </div>
         <div className="mock-track" aria-hidden="true"><span style={{ width: `${next ? Math.round(next.progress * 100) : 0}%` }} /></div>
-        <div className="hero-sky-date">{day ? `${hijriLabel(day)} · ${gregorian ?? '—'} · ${placeLabel()}` : `— · ${placeLabel()}`}</div>
+        {/* one span per part: the stylesheet draws the dots, so a wrapped line never starts or ends with one */}
+        <div className="hero-sky-date">
+          {(day ? [hijriLabel(day), gregorian ?? '—', placeLabel()] : ['—', placeLabel()]).map((part, i) => <span key={i}>{part}</span>)}
+        </div>
       </div>
     </section>
   );

@@ -9,6 +9,7 @@ import Screen from './Screen';
 import NavBar from './NavBar';
 import { Choice, CityRow, Group, Switch } from './Grouped';
 import ReciterPicker from './ReciterPicker';
+import { PhotoField, PhotoRow } from './PhotoPicker';
 
 function Avatar({ size }: { size: number }) {
   const name = useName();
@@ -280,6 +281,7 @@ function PhoneFields() {
       </Group>
 
       <Group label="المظهر" note="الشكل بس — نفس التخطيط والأحجام، ألوان وخلفية مختلفة">
+        <PhotoRow />
         {THEME_OPTIONS.map((o) => <Choice key={o.id} title={o.label} note={o.note} on={theme === o.id} onPick={() => setThemeId(o.id)} />)}
         <Switch label="المظهر الليلي تلقائيًا من المغرب للفجر" on={auto} onToggle={() => setThemeAuto(!auto)} />
       </Group>
@@ -335,6 +337,7 @@ export default function SettingsClient() {
             </section>
             <section className="set-card">
               <h2>المظهر</h2>
+              <PhotoField />
               <ThemeField />
             </section>
             <section className="set-card">

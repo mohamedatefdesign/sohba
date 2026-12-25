@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { NO_PHOTOS, PHOTOS_KEY, parsePhotoChoice, type PhotoChoice, type PhotoMode, type PhotoSet } from '@/lib/photos';
 
 // what the app remembers about the person using it: a name and a calculation
 // method. Both live on the device only, no account, no server.
@@ -51,6 +52,7 @@ let font: FontId = 'plex';
 let theme: ThemeId = 'classic';
 let themeAuto = false;
 let type: TypeId = 'md';
+let photos: PhotoChoice = NO_PHOTOS;
 let loaded = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
@@ -69,6 +71,7 @@ export function loadPrefs() {
     themeAuto = localStorage.getItem(THEME_AUTO_KEY) === '1';
     const ty = localStorage.getItem(TYPE_KEY);
     if (ty && TYPE_OPTIONS.some((o) => o.id === ty)) type = ty as TypeId;
+    photos = parsePhotoChoice(localStorage.getItem(PHOTOS_KEY));
   } catch {
     /* defaults stand */
   }
@@ -83,6 +86,21 @@ export const getFontId = () => font;
 export const getThemeId = () => theme;
 export const getThemeAuto = () => themeAuto;
 export const getTypeId = () => type;
+export const getPhotoChoice = () => photos;
+
+/** keeps `id` as this set's photo for this mode; null goes back to the original look */
+export function setPhoto(set: PhotoSet, mode: PhotoMode, id: string | null) {
+  const next = { ...photos[set] };
+  if (id) next[mode] = id;
+  else delete next[mode];
+  photos = { ...photos, [set]: next };
+  try {
+    localStorage.setItem(PHOTOS_KEY, JSON.stringify(photos));
+  } catch {
+    /* ignore */
+  }
+  emit();
+}
 
 export function setThemeId(t: ThemeId) {
   theme = t;
@@ -157,3 +175,4 @@ export const useFontId = () => useSyncExternalStore(subscribe, getFontId, () => 
 export const useThemeId = () => useSyncExternalStore(subscribe, getThemeId, () => 'classic' as ThemeId);
 export const useThemeAuto = () => useSyncExternalStore(subscribe, getThemeAuto, () => false);
 export const useTypeId = () => useSyncExternalStore(subscribe, getTypeId, () => 'md' as TypeId);
+export const usePhotoChoice = () => useSyncExternalStore(subscribe, getPhotoChoice, () => NO_PHOTOS);
