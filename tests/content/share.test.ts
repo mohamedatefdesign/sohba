@@ -57,9 +57,10 @@ describe('the share picture: pages', () => {
     expect(paginate(last + 1, 2)).toBeNull();
   });
 
-  it('draws the longest dhikr as a picture and offers the longest hadith as text', () => {
-    expect(paginate(wrapText(longest(dhikr), width, measure).length, 2)).not.toBeNull();
-    expect(paginate(wrapText(longest(hadiths), width, measure).length, 2)).toBeNull();
+  // the longest hadith is not asserted here: whether it fits in four images is the
+  // real face's doing. measured in Chromium and WebKit with Amiri it takes four
+  it('draws the longest dhikr as one picture', () => {
+    expect(paginate(wrapText(longest(dhikr), width, measure).length, 2)).toHaveLength(1);
   });
 });
 

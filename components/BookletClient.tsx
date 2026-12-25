@@ -47,7 +47,7 @@ export function BookletDoc({ chapters, source }: { chapters: BookletChapter[]; s
 
 // margins and the paper size are asked for only while this screen is open
 const pageRule = (paper: Paper) =>
-  `@page { size: ${paper}; margin: 12mm 12mm 16mm; @bottom-center { content: counter(page); font-size: 9pt; color: #000; } }`;
+  `@page { size: ${paper}; margin: 12mm 12mm 16mm; @bottom-center { content: counter(page); font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 9pt; color: #000; } }`;
 
 function Printed({ chapters, source }: { chapters: BookletChapter[]; source: string }) {
   const { chosen, paper } = useChoice();
@@ -65,10 +65,9 @@ function Printed({ chapters, source }: { chapters: BookletChapter[]; source: str
   );
 }
 
-const print = () => {
-  // the face first, or the first page is set in another one
-  void document.fonts.ready.then(() => window.print());
-};
+// straight from the tap: Safari may refuse a print that comes later. the faces are
+// already here, the preview is drawn in them
+const print = () => window.print();
 
 function Body({ chapters, source }: { chapters: BookletChapter[]; source: string }) {
   const { chosen, paper } = useChoice();

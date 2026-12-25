@@ -8,6 +8,8 @@
 }
 .share-btn svg { width: 18px; height: 18px; flex: none; }
 .share-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* without JavaScript there is nothing it could do */
+@media (scripting: none) { .share-btn { display: none; } }
 /* between the repeat count and the sound button */
 .adhkar-foot .share { margin-inline-start: auto; }
 .rd-card .share { display: flex; justify-content: flex-end; margin-top: 4px; }
