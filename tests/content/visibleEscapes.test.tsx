@@ -5,10 +5,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { LiveProvider } from '@/components/live';
 import { Slot } from '@/components/Screen';
+import { SOURCE, chapterBySlug } from '@/lib/adhkarData';
 
 const clock = vi.hoisted(() => ({ now: null as Date | null }));
 vi.mock('@/lib/useNow', () => ({ useNow: () => clock.now, NowProvider: ({ children }: { children: unknown }) => children }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ push: () => {} }) }));
 
 const SCREENS = ['Home', 'Quran', 'Listen', 'Times', 'More', 'Wird', 'Adhkar', 'Sabha', 'Hadith', 'Friday', 'Ramadan', 'Radio', 'Sources', 'Settings'];
 const ESCAPE = /(\\u[0-9a-f]{4}|(?<![0-9a-z#])(00a0|200[b-f]|u00[0-9a-f]{2}|u06[0-9a-f]{2}))(?![0-9a-z])/i;
@@ -18,6 +19,19 @@ const text = (screen: ReactElement, slot: 'desk' | 'mobile') =>
     .replace(/<[^>]*>/g, ' ');
 
 describe('visible text', () => {
+  // the chapter page is the one screen that takes its content as props
+  it('a chapter page prints no character code and its dhikr verbatim', async () => {
+    clock.now = null;
+    const Chapter = (await import('../../components/AdhkarChapter.tsx')).default;
+    const chapter = chapterBySlug('sleep')!;
+    for (const slot of ['desk', 'mobile'] as const) {
+      const shown = text(<Chapter slug="sleep" chapter={chapter} source={SOURCE} />, slot);
+      expect(shown.match(ESCAPE)?.[0]).toBeUndefined();
+      // every dhikr of the chapter is in the exported page, not only the first
+      for (const it of chapter.items) expect(shown).toContain(renderToStaticMarkup(<>{it.text}</>));
+    }
+  });
+
   it('the pattern knows an escape from a number', () => {
     for (const bad of ['00a0', ' \\u00a0 ', 'u0640', '200f']) expect(bad).toMatch(ESCAPE);
     for (const good of ['2000', '100 من 200', '12:00', 'صفحة 200']) expect(good).not.toMatch(ESCAPE);
