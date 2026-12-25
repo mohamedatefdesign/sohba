@@ -6,6 +6,8 @@ import { Count, FORMS } from './Count';
 import { IconChevron, IconPause, IconPlay } from './icons';
 import { useLive } from './live';
 import NavBar from './NavBar';
+import AdhkarReader from './AdhkarReader';
+import { setView, useReader } from './readerStore';
 import Screen from './Screen';
 import { willReturnTo } from './shellScroll';
 
@@ -59,10 +61,26 @@ export const Source = ({ source }: { source: string }) => (
   </p>
 );
 
+const VIEWS = [['one', 'ذكر ذكر'], ['list', 'الباب كله']] as const;
+
+function Views({ slug, chapter }: { slug: string; chapter: ChapterData }) {
+  const view = useReader()?.saved.view ?? 'one';
+  return (
+    <>
+      <div className="mob-seg rd-seg" role="group" aria-label="طريقة العرض">
+        {VIEWS.map(([id, label]) => (
+          <button type="button" key={id} className={`mob-seg-opt${view === id ? ' is-on' : ''}`} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
+        ))}
+      </div>
+      {view === 'list' ? <ChapterList chapter={chapter} /> : <AdhkarReader slug={slug} chapter={chapter} />}
+    </>
+  );
+}
+
 export default function AdhkarChapter({ slug, chapter, source }: { slug: string; chapter: ChapterData; source: string }) {
   const body = (
     <div className="adhkar-wrap" key={slug}>
-      <ChapterList chapter={chapter} />
+      <Views slug={slug} chapter={chapter} />
       <Source source={source} />
     </div>
   );

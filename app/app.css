@@ -791,6 +791,54 @@ body[data-theme="day"] .pg-count .mock-num { color: var(--th-accent); }
 .pg-credit { margin: 0; padding: 0; line-height: 1.45; text-align: center; font-size: calc(13px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); }
 /* the larger text keeps to the old line boxes here, so the page keeps its size */
 body[data-route="/quran"] .desk-b-head-text p { line-height: 1.2; }
+/* ---------- the reader: long text on a solid surface, never on glass ---------- */
+body { --read-surface: #171b12; --read-edge: rgba(255, 255, 255, 0.1); }
+body[data-theme="night"] { --read-surface: #10172a; --read-edge: rgba(214, 226, 255, 0.14); }
+body[data-theme="day"] { --read-surface: #f9faf5; --read-edge: rgba(58, 70, 44, 0.16); }
+.adhkar-card, .rd-card { background: var(--read-surface); border: 1px solid var(--read-edge); border-radius: 18px; }
+.adhkar-card { padding: 16px 16px 12px; }
+.rd { display: flex; flex-direction: column; gap: 10px; }
+.rd-head { display: flex; align-items: center; gap: 12px; }
+.rd-line { flex: 1; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(140, 146, 130, 0.4); }
+.rd-line i { display: block; height: 100%; background: var(--accent-btn-bottom); transition: width 200ms ease; }
+body[data-theme="day"] .rd-line i { background: var(--th-accent); }
+.rd-where { flex: none; font-size: calc(15px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.9)); }
+.rd-card { padding: 22px 18px 18px; }
+.rd-text { margin: 0; font-family: var(--read-font, 'Amiri'), serif; font-size: calc(23px * var(--type-scale)); line-height: 2.15; color: rgba(var(--t-read), var(--flat, 0.96)); overflow-wrap: break-word; }
+.rd-card .adhkar-rep { margin-top: 14px; font-size: calc(15px * var(--type-scale)); }
+.rd-end { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-block: 34px; text-align: center; }
+.rd-end h2 { margin: 0; font-size: calc(21px * var(--type-scale)); }
+.rd-end-mark { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; border: 2px solid currentColor; }
+.rd-end-mark svg { width: 26px; height: 26px; }
+.rd-end-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.rd-btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--tile-edge); background-image: var(--tile-bg); background-color: transparent; color: inherit; font-family: inherit; font-size: calc(15px * var(--type-scale)); text-decoration: none; cursor: pointer; }
+.rd-btn.is-primary { color: var(--accent-btn-ink); background-image: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom)); border-color: var(--accent-btn-line); font-weight: 600; }
+.rd-said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rd-seg { display: grid; grid-template-columns: 1fr 1fr; }
+.rd-bar { position: sticky; bottom: 0; z-index: 25; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 22px; background: var(--read-surface); border: 1px solid var(--read-edge); }
+.rd-wait { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: calc(14px * var(--type-scale)); }
+.rd-wait button { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--tile-edge); background-image: var(--tile-bg); background-color: transparent; color: inherit; font-family: inherit; font-size: inherit; cursor: pointer; }
+.rd-keys { display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center; justify-items: center; max-width: 460px; width: 100%; margin-inline: auto; }
+.rd-key { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; cursor: pointer; }
+.rd-key svg { width: 24px; height: 24px; }
+button.rd-key:disabled { opacity: 0.35; cursor: default; }
+.rd-prev svg { transform: scaleX(-1); }
+.rd-sound { cursor: default; }
+.rd-sound .adhkar-play { width: 44px; height: 44px; }
+.rd-count { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; border: 1px solid var(--accent-btn-line); background-image: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom)); color: var(--accent-btn-ink); font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.rd-count b { font-size: calc(30px * var(--type-scale)); line-height: 1; }
+.rd-count em { font-style: normal; font-weight: 700; font-size: calc(21px * var(--type-scale)); }
+.rd-count svg { width: 30px; height: 30px; }
+.rd-count:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 1024px) {
+  /* above the tab bar, and above the player when it is up: --dock is both */
+  .rd-bar { position: fixed; left: 0; right: 0; bottom: var(--dock); border-radius: 0; border-width: 1px 0 0; }
+  /* the last line, the source under it too, can always be scrolled clear of the bar */
+  .adhkar-wrap:has(.rd) { padding-bottom: 104px; }
+}
+@media (min-width: 1025px) { .rd-text { font-size: calc(25px * var(--type-scale)); } }
+@media (prefers-reduced-motion: reduce) { .rd-line i { transition: none; } }
+
 /* a field that stays under the bar while its list scrolls */
 .find { position: sticky; top: 0; z-index: 15; }
 .find-input { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 8px 14px; border-radius: 14px; font-family: inherit; font-size: calc(16px * var(--type-scale)); color: inherit; }

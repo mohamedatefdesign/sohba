@@ -374,6 +374,7 @@ const RING: Record<PhotoMode, string> = { day: '#6f5410', night: '#f0cf9a' };
 function tokens(p: Photo): Record<string, string> {
   const shared = {
     '--th-page': p.page,
+    '--read-surface': p.reading,
     '--th-ink': rgb(p.ink),
     '--th-accent': rgb(p.accent),
     '--ring': RING[p.mode],

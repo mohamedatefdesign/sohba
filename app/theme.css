@@ -229,7 +229,7 @@ body[data-theme="day"] .ticker-card .ticker-fade-bottom, body[data-theme="day"] 
 /* ---------- Liquid Glass: one material, every card, three moods ---------- */
 .desk-card, .desk-day-card, .desk-fast-card, .desk-tl-card, .desk-plan-card, .desk-debt-card,
 .desk-week-card, .desk-hadith-card, .mock-card, .mock-hadith, .mock-wird, .mock-more,
-.set-card, .stub, .place-bar, .adhkar-card, .adhkar-row, .mock-tabs, .live-card, .video-win {
+.set-card, .stub, .place-bar, .adhkar-row, .mock-tabs, .live-card, .video-win {
   background-color: transparent;
   background-image: var(--glass-noise), var(--glass-bg);
   background-size: 80px 80px, auto;
@@ -243,7 +243,7 @@ body[data-theme="day"] .ticker-card .ticker-fade-bottom, body[data-theme="day"] 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .desk-card, .desk-day-card, .desk-fast-card, .desk-tl-card, .desk-plan-card, .desk-debt-card,
   .desk-week-card, .desk-hadith-card, .mock-card, .mock-hadith, .mock-wird, .mock-more,
-  .set-card, .stub, .place-bar, .adhkar-card, .adhkar-row, .mock-tabs, .live-card, .video-win {
+  .set-card, .stub, .place-bar, .adhkar-row, .mock-tabs, .live-card, .video-win {
     background-image: none;
     background-color: #1b2018;
   }
