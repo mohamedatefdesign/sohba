@@ -219,9 +219,9 @@ function ThemeField() {
   );
 }
 
-function Note() {
+function Note({ card }: { card?: boolean }) {
   return (
-    <p className="set-note">
+    <p className={`set-note${card ? ' note-card' : ''}`}>
       كل ما في هذه الصفحة محفوظ على جهازك وحده — لا حساب ولا سيرفر. مسح بيانات المتصفح يمسحه.
     </p>
   );
@@ -353,7 +353,7 @@ export default function SettingsClient() {
         <>
           <NavBar back title="الإعدادات" sub={`${APP.name} · ${APP.tagline}`} />
           <PhoneFields />
-          <Note />
+          <Note card />
         </>
       }
     />

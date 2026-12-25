@@ -106,7 +106,7 @@ function Body({ phone }: { phone?: boolean }) {
     ) : null}
     <div className="adhkar-wrap">
       {/* where the text comes from, said on the page and not only in a footnote */}
-      <p className="had-credit">
+      <p className="had-credit note-card">
         مصدر نصوص الأحاديث:{' '}
         <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener noreferrer">fawazahmed0/hadith-api</a>
         {' '}· {numberingNote(slug)}
@@ -124,12 +124,12 @@ function Body({ phone }: { phone?: boolean }) {
             <button type="button" onClick={() => void search(q)}>{busy ? '…' : 'بحث'}</button>
           </div>
           {searchFailed || searchSlow ? <LoadFail onRetry={() => void search(q)} note="البحث ما كملش" /> : null}
-          {q.trim() && needleOf(q).length < 3 ? <p className="had-note" role="status">اكتب ثلاثة أحرف على الأقل.</p> : null}
-          {hits && !searched.length ? <p className="had-note" role="status">افتح مجموعة أولًا ليُبحث فيها.</p> : null}
+          {q.trim() && needleOf(q).length < 3 ? <p className="had-note note-card" role="status">اكتب ثلاثة أحرف على الأقل.</p> : null}
+          {hits && !searched.length ? <p className="had-note note-card" role="status">افتح مجموعة أولًا ليُبحث فيها.</p> : null}
           {hits && searched.length ? (
             <>
-              {hits.length >= 60 ? <p className="had-note" role="status">تظهر أول ٦٠ نتيجة فقط، ولم يكتمل البحث. ضيّق كلمة البحث.</p> : null}
-              <p className="had-note">
+              {hits.length >= 60 ? <p className="had-note note-card" role="status">تظهر أول ٦٠ نتيجة فقط، ولم يكتمل البحث. ضيّق كلمة البحث.</p> : null}
+              <p className="had-note note-card">
                 بحث في: {searched.length ? searched.join('، ') : 'لا شيء بعد'}
                 {notLoaded.length ? ` · لم يُبحث بعد (يُضاف عند فتحه): ${notLoaded.join('، ')}` : ''}
               </p>
@@ -201,7 +201,7 @@ function Body({ phone }: { phone?: boolean }) {
           </div>
         </>
       )}
-      <p className="adhkar-src">
+      <p className="adhkar-src note-card">
         النصّ العربي من مجموعات حديثية مضمّنة داخل التطبيق (fawazahmed0/hadith-api، رخصة Unlicense)، بلا دمج ولا إعادة صياغة
       </p>
     </div>

@@ -233,7 +233,7 @@ function TimesMob() {
 
       <AdhanCard variant="mob" />
 
-      <p className="mob-note">
+      <p className="mob-note note-card">
         طول النهار: <b>{Math.floor(daylight / 60)} س {daylight % 60} د</b><br />
         {placeLabel()} · طريقة {methodLabel(place.tz)}.
       </p>

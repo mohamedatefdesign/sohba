@@ -38,7 +38,7 @@ function Index({ counts = [], source = '' }: Props) {
           </div>
         </section>
       ))}
-      <Source source={source} />
+      <Source source={source} card />
     </div>
   );
 }

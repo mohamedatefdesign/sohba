@@ -55,8 +55,8 @@ export function ChapterList({ chapter }: { chapter: ChapterData }) {
 
 const toIndex = () => willReturnTo('/adhkar');
 
-export const Source = ({ source }: { source: string }) => (
-  <p className="adhkar-src">
+export const Source = ({ source, card }: { source: string; card?: boolean }) => (
+  <p className={`adhkar-src${card ? ' note-card' : ''}`}>
     الأذكار من حصن المسلم · <bdi>{source}</bdi> · لا تُغيّر ألفاظها
   </p>
 );

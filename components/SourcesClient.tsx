@@ -72,7 +72,7 @@ function List() {
 
 function Note() {
   return (
-    <p className="calc-note">
+    <p className="calc-note note-card">
       اللينكات بتفتح برة التطبيق. {APP.name} مبيحتفظش بنسخة من الكتب دي؛ اللي عايز يرجع للأصل يفتحه من هنا.
     </p>
   );
