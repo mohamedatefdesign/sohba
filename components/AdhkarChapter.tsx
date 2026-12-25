@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import type { ChapterData } from '@/lib/adhkarData';
 import { BASE_PATH } from '@/lib/config';
+import { adhkarSourceLine } from '@/lib/shareImage';
 import { Count, FORMS } from './Count';
 import { IconChevron, IconPause, IconPlay } from './icons';
 import { useLive } from './live';
@@ -9,6 +10,7 @@ import NavBar from './NavBar';
 import AdhkarReader from './AdhkarReader';
 import { setView, useReader } from './readerStore';
 import Screen from './Screen';
+import ShareButton from './ShareButton';
 import { willReturnTo } from './shellScroll';
 
 /** the dhikr's own sound reports into the same bottom bar as the Quran and the
@@ -45,6 +47,7 @@ export function ChapterList({ chapter }: { chapter: ChapterData }) {
           <p className="adhkar-body">{it.text}</p>
           <div className="adhkar-foot">
             {it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}
+            <ShareButton text={it.text} source={adhkarSourceLine(chapter.name)} />
             {it.audio ? <PlayButton on={sound.isOn(i)} onClick={() => sound.toggle(i)} /> : null}
           </div>
         </article>

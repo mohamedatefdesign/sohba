@@ -10,6 +10,7 @@ import collectionsJson from '@/data/hadith-collections.json';
 import { LoadFail, Skeleton, useSlow } from './skel';
 import { getList, needleOf, searchHadiths, type Hit, type Row } from '@/lib/hadithData';
 import { hadithNumber, numberingNote } from '@/lib/hadithRef';
+import ShareButton from './ShareButton';
 
 type Collection = { slug: string; name: string; hadiths: number; chapters: number; mb: number };
 type Chapter = { id: string; a: number; b: number; n: number; en: string; ar?: string };
@@ -166,6 +167,7 @@ function Body({ phone }: { phone?: boolean }) {
                     <p className="adhkar-body">{h.t}</p>
                     <div className="adhkar-foot">
                       <span className="adhkar-rep">{(cols ?? []).find((c) => c.slug === h.slug)?.name} · <bdi className="mock-num">{hadithNumber(h.slug, h.n).label}</bdi></span>
+                      <ShareButton text={h.t} source={`${(cols ?? []).find((c) => c.slug === h.slug)?.name} · ${hadithNumber(h.slug, h.n).label}`} />
                     </div>
                   </article>
                 ))}
@@ -202,6 +204,7 @@ function Body({ phone }: { phone?: boolean }) {
                     <p className="adhkar-body">{h.t}</p>
                     <div className="adhkar-foot">
                       <span className="adhkar-rep">{col?.name} · <bdi className="mock-num">{hadithNumber(slug, h.n).label}</bdi></span>
+                      <ShareButton text={h.t} source={`${col?.name} · ${hadithNumber(slug, h.n).label}`} />
                     </div>
                   </article>
                 )}

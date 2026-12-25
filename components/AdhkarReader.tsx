@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import type { ChapterData } from '@/lib/adhkarData';
 import { START, fitTo, needed, type Progress } from '@/lib/reader';
+import { adhkarSourceLine } from '@/lib/shareImage';
 import { PlayButton, useDhikrSound } from './AdhkarChapter';
 import { arNum } from './Count';
 import { IconCheck, IconChevron } from './icons';
 import { count, go, restart, stay, undo, useReader } from './readerStore';
+import ShareButton from './ShareButton';
 import { EDGE, swipeTurn } from './shellNav';
 import { willReturnTo } from './shellScroll';
 
@@ -92,6 +94,7 @@ export default function AdhkarReader({ slug, chapter }: { slug: string; chapter:
         <article className="rd-card" key={i} hidden={i !== p.at}>
           <p className="rd-text">{it.text}</p>
           {it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}
+          <ShareButton text={it.text} source={adhkarSourceLine(chapter.name)} />
         </article>
       ))}
 
