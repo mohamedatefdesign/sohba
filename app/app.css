@@ -1369,3 +1369,7 @@ body[data-theme="day"] .menu-layer .reciter-row + .reciter-row { border-top-colo
 .ph-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 14px; }
 .ph-note { margin: 0; font-size: calc(13px * var(--type-scale)); line-height: 1.7; color: rgba(var(--t-ink), var(--flat, 0.82)); }
 .ph-open { min-height: 44px; }
+.ph-head { display: flex; align-items: center; gap: 12px; }
+.ph-now { flex: none; width: 36px; height: 48px; border-radius: 9px; object-fit: cover; border: 1px solid rgba(128, 128, 128, 0.35); }
+.ph-head .ph-now { width: 60px; height: 40px; }
+.ph-plain.is-classic { background: linear-gradient(160deg, #1b2113, #0a0d07); }

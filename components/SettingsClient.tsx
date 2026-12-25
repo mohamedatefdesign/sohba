@@ -281,9 +281,9 @@ function PhoneFields() {
       </Group>
 
       <Group label="المظهر" note="الشكل بس — نفس التخطيط والأحجام، ألوان وخلفية مختلفة">
+        <PhotoRow />
         {THEME_OPTIONS.map((o) => <Choice key={o.id} title={o.label} note={o.note} on={theme === o.id} onPick={() => setThemeId(o.id)} />)}
         <Switch label="المظهر الليلي تلقائيًا من المغرب للفجر" on={auto} onToggle={() => setThemeAuto(!auto)} />
-        <PhotoRow />
       </Group>
 
       <Group label="الخط" note="للي بيجد الخط الحالي صعب في القراءة">
@@ -337,8 +337,8 @@ export default function SettingsClient() {
             </section>
             <section className="set-card">
               <h2>المظهر</h2>
-              <ThemeField />
               <PhotoField />
+              <ThemeField />
             </section>
             <section className="set-card">
               <h2>عن التطبيق</h2>
