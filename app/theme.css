@@ -626,7 +626,7 @@ body[data-route="/quran"] .pg-ayah.is-here {
 .surah-trigger, .reciter-trigger, .adhan-voice, .adhan-btn,
 .mob-seg, .sabha-targets, .sabha-reset, .live-chip, .set-size,
 .desk-plan-opt, .day-sheet, .day-sheet-head button,
-.note-card, .app-mobile .mob-tl-time, .adhkar-wrap .skel-fail {
+.note-card, .app-mobile .mob-tl-time, body.quran-fs .app-desk .pg-count, .adhkar-wrap .skel-fail {
   background-color: transparent;
   background-image: var(--glass-noise), var(--glass-bg);
   background-size: 80px 80px, auto;
@@ -643,7 +643,7 @@ body[data-route="/quran"] .pg-ayah.is-here {
   .mob-seg, .sabha-targets, .sabha-reset, .live-chip, .set-size,
   .mock-prayer-cell.is-active, .desk-nav-item.is-active, .desk-plan-opt,
   .day-sheet, .day-sheet-head button,
-  .note-card, .app-mobile .mob-tl-time, .adhkar-wrap .skel-fail {
+  .note-card, .app-mobile .mob-tl-time, body.quran-fs .app-desk .pg-count, .adhkar-wrap .skel-fail {
     background-image: none;
     background-color: #1b2018;
   }
@@ -651,7 +651,7 @@ body[data-route="/quran"] .pg-ayah.is-here {
   .adhan-card, .mob-item, .mob-row, .mob-tl-card, .mob-check, .mob-week, .sabha-stage,
   .surah-trigger, .reciter-trigger, .pg-nav.pg-play, .adhan-voice, .adhan-btn,
   .mob-seg, .sabha-targets, .sabha-reset, .live-chip, .set-size,
-  .day-sheet, .day-sheet-head button, .note-card, .app-mobile .mob-tl-time, .adhkar-wrap .skel-fail) { background-color: rgba(255, 255, 255, 0.82); }
+  .day-sheet, .day-sheet-head button, .note-card, .app-mobile .mob-tl-time, body.quran-fs .app-desk .pg-count, .adhkar-wrap .skel-fail) { background-color: rgba(255, 255, 255, 0.82); }
 }
 /* الحالات الملوّنة (الذهبي) والأزرار الأساسية: بتاخد البلور بس، ولونها
    بتاعها بيفضل زي ما هو — لو دخلت في القاعدة اللي فوق كانت هتفقد الذهبي. */
