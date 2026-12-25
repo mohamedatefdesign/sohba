@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Screen from './Screen';
 import NavBar from './NavBar';
 import { useLevels } from './useLevels';
@@ -17,6 +17,33 @@ type Hadith = { n: number; t: string };
 
 const ar = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 const url = (p: string) => `${BASE_PATH}/data/hadith/${p}`;
+
+// the longest chapter holds 769 hadiths: they are drawn a step at a time, well
+// ahead of the reader. what is below is only added to, so nothing above moves
+const FIRST = 5;
+const STEP = 3;
+function InSteps<T>({ items, children }: { items: T[]; children: (item: T) => ReactNode }) {
+  const [shown, setShown] = useState(FIRST);
+  const more = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const el = more.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const seen = new IntersectionObserver(
+      (entries) => { if (entries.some((e) => e.isIntersecting)) setShown((n) => n + STEP); },
+      // a wide screen scrolls its own column, a phone the page
+      { root: el.closest('.desk-b-main'), rootMargin: '0px 0px 4000px 0px' },
+    );
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [shown]);
+  return (
+    <>
+      {items.slice(0, shown).map(children)}
+      {/* also the way on for a keyboard or a screen reader */}
+      {shown < items.length ? <button type="button" ref={more} className="rd-btn had-more note-card" onClick={() => setShown((n) => n + STEP)}>اعرض المزيد</button> : null}
+    </>
+  );
+}
 
 // every collection is bundled with the app and loaded only when it is opened;
 // the text is never rewritten; which number is printed beside it: lib/hadithRef
@@ -168,14 +195,18 @@ function Body({ phone }: { phone?: boolean }) {
           <div className="adhkar-items">
             {hadiths === null ? (
               failed || hadithsSlow ? <LoadFail onRetry={() => setNonce((n) => n + 1)} note="أحاديث الباب ما وصلتش" /> : <Skeleton rows={4} h={96} />
-            ) : hadiths.filter((h) => h.t.trim()).map((h) => (
-              <article className="adhkar-card" key={h.n}>
-                <p className="adhkar-body">{h.t}</p>
-                <div className="adhkar-foot">
-                  <span className="adhkar-rep">{col?.name} · <bdi className="mock-num">{hadithNumber(slug, h.n).label}</bdi></span>
-                </div>
-              </article>
-            ))}
+            ) : (
+              <InSteps key={`${slug}/${open.id}`} items={hadiths.filter((h) => h.t.trim())}>
+                {(h) => (
+                  <article className="adhkar-card" key={h.n}>
+                    <p className="adhkar-body">{h.t}</p>
+                    <div className="adhkar-foot">
+                      <span className="adhkar-rep">{col?.name} · <bdi className="mock-num">{hadithNumber(slug, h.n).label}</bdi></span>
+                    </div>
+                  </article>
+                )}
+              </InSteps>
+            )}
           </div>
         </>
       ) : (

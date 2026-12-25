@@ -949,6 +949,7 @@ a.adhkar-back svg { width: 16px; height: 16px; transform: scaleX(-1); }
 .adhkar-rep { display: inline-block; margin-top: 10px; padding: 2px 9px; border-radius: 8px; background: rgba(216, 178, 106, 0.13); font-size: calc(13px * var(--type-scale)); color: rgba(var(--t-accent), var(--flat, 1)); }
 /* a note longer than one line never sits on the photo: the card's room for it */
 .note-card { padding: 10px 14px; border-radius: 16px; }
+.had-more { justify-content: center; }
 .app-mobile .grp-box > .grp-note { padding-block: 8px 10px; border-top: 0.5px solid var(--glass-edge); }
 .app-mobile .mob-tl-time { align-self: start; padding: 10px 3px; border-radius: 14px; text-align: center; }
 /* the back link sits on the photo itself: by day it takes the photo's darkest ink */
