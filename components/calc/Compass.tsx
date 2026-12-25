@@ -132,23 +132,26 @@ export function CompassPanel({ compass, bearing, declination }: {
     ? MESSAGES[state]
     : rough ? `القراءة دلوقتي تقريبية: الجهاز بيقدّر الغلط بحوالي ${Math.round(reading!.accuracy!)}°. عايرها بحركة على شكل 8.` : '';
   return (
-    <section className="calc-card">
-      <h2>البوصلة المباشرة</h2>
-      <button type="button" className={`rd-btn${running ? '' : ' is-primary'}`} onClick={running ? stop : start} disabled={bearing == null}>
-        {running ? 'وقّف البوصلة' : 'شغّل البوصلة'}
-      </button>
-      {turn != null ? (
-        <p className="calc-turn">
-          {Math.abs(turn) <= 5 ? 'أعلى الموبايل ناحية القبلة تقريبًا' : `لفّ ${Math.abs(turn)}° ناحية ${turn > 0 ? 'اليمين' : 'اليسار'}`}
-        </p>
-      ) : null}
-      <p className="calc-text" role="status">{message}</p>
-      <p className="calc-small">
+    <>
+      <section className="set-card calc-card">
+        <h2>البوصلة المباشرة</h2>
+        <button type="button" className={`rd-btn${running ? '' : ' is-primary'}`} onClick={running ? stop : start} disabled={bearing == null}>
+          {running ? 'وقّف البوصلة' : 'شغّل البوصلة'}
+        </button>
+        {turn != null ? (
+          <p className="calc-turn">
+            {Math.abs(turn) <= 5 ? 'أعلى الموبايل ناحية القبلة تقريبًا' : `لفّ ${Math.abs(turn)}° ناحية ${turn > 0 ? 'اليمين' : 'اليسار'}`}
+          </p>
+        ) : null}
+        <p className="calc-text" role="status">{message}</p>
+      </section>
+      {/* long to read: its own solid card under the glass one */}
+      <p className="calc-small calc-card">
         امسك الموبايل مسطّح. بوصلة الموبايل ممكن تغلط جنب الحديد أو المغناطيس أو الأجهزة، وكمان مع جراب فيه مغناطيس. لو الاتجاه بيتنطط أو مش منطقي، ابعد عنهم وحرّك الموبايل على شكل 8 لحد ما يظبط.
         {declination == null
           ? ' البوصلة بتقرا الشمال المغناطيسي، ومعندناش تصحيح للتاريخ ده، فممكن يكون فيه فرق كام درجة أو أكتر حسب البلد.'
           : ' البوصلة بتقرا الشمال المغناطيسي، وإحنا بنصحّحه للشمال الحقيقي بموديل WMM2025 العالمي. الموبايلات نفسها بتفرق، فاعتبرها دليل تقريبي.'}
       </p>
-    </section>
+    </>
   );
 }

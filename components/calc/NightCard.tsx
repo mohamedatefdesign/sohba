@@ -23,7 +23,7 @@ export default function NightCard() {
     row('fajr', 'الفجر', night?.fajr),
   ];
   return (
-    <section className="calc-card">
+    <section className="set-card calc-card">
       <h2>أوقات الليل</h2>
       <p className="calc-small">
         {night ? <>ليلة {night.from.weekday} على {night.to.weekday} · {placeLabel()} · طول الليل {hours(night.lengthMin)}</> : now ? 'مفيش ليل نقدر نقسمه في المكان ده النهاردة.' : 'بيتحسب من مواقيت المكان اللي اخترته.'}

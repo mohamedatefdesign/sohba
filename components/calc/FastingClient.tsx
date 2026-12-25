@@ -82,7 +82,7 @@ function Owed() {
     return () => window.removeEventListener('storage', other);
   }, []);
   return (
-    <section className="calc-card calc-center">
+    <section className="set-card calc-card calc-center">
       <h2>أيام للقضا</h2>
       <p className="calc-big" role="status"><bdi className="mock-num">{s.count}</bdi></p>
       <div className="calc-acts">

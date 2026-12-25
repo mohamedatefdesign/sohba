@@ -21,7 +21,7 @@ function Qibla() {
 
   return (
     <>
-      <section className="calc-card calc-center">
+      <section className="set-card calc-card calc-center">
         <Dial bearing={bearing} heading={heading} />
         <p className="calc-big">
           <bdi className="mock-num">{deg ?? '—'}°</bdi>

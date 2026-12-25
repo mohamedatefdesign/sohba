@@ -1,11 +1,13 @@
-/* qibla, night times, fasting and date conversion. every surface that is read is
-   the app's solid reading surface; no glass of its own */
+/* qibla, night times, fasting and date conversion. the short cards wear the app's
+   glass card (.set-card, from theme.css); long explanations, the growing list of
+   days and the inputs sit on the solid reading surface */
 .calc-col { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 720px; min-width: 0; }
 .app-mobile .calc-col { max-width: none; }
 .calc-card {
-  display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 16px;
-  background: var(--read-surface); border: 1px solid var(--read-edge); border-radius: 18px;
+  display: flex; flex-direction: column; align-self: stretch; gap: 10px; min-width: 0; margin: 0; padding: 16px;
 }
+/* the glass cards take everything about their surface from .set-card */
+.calc-card:not(.set-card) { background: var(--read-surface); border: 1px solid var(--read-edge); border-radius: 18px; }
 .calc-card h2 { margin: 0; font-size: calc(17px * var(--type-scale)); font-weight: 600; }
 .calc-card > .rd-btn { align-self: flex-start; }
 .calc-center { align-items: center; text-align: center; }
@@ -62,6 +64,8 @@
 .calc-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: calc(14px * var(--type-scale)); }
 .calc-field :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; font-family: inherit; font-size: max(16px, calc(16px * var(--type-scale))); color: inherit; border-radius: 12px; }
 .calc-field select option { color: #14170e; background: #fff; }
+/* a field is typed in, so it stays solid inside its glass card */
+.calc-field :is(input, select) { background: var(--read-surface); border: 1px solid var(--read-edge); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* the browser's own calendar icon follows the field's scheme: dark ink on day */
 body[data-theme="day"] .calc-field :is(input, select) { color-scheme: light; }
 .calc-hijri { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }

@@ -98,7 +98,7 @@ function Converter() {
         <button type="button" className={`mob-seg-opt${way === 'g' ? ' is-on' : ''}`} aria-pressed={way === 'g'} onClick={() => setWay('g')}>ميلادي لهجري</button>
         <button type="button" className={`mob-seg-opt${way === 'h' ? ' is-on' : ''}`} aria-pressed={way === 'h'} onClick={() => setWay('h')}>هجري لميلادي</button>
       </div>
-      <section className="calc-card">
+      <section className="set-card calc-card">
         {!supported ? <p className="calc-text">المتصفح ده مفيهوش تقويم أم القرى، فمش هنقدر نحوّل.</p> : way === 'g' ? <FromGregorian /> : <FromHijriForm />}
       </section>
       <p className="calc-small calc-card">
