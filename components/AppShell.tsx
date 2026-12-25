@@ -12,8 +12,8 @@ import { loadPrefs, useFontId, useMethodId, usePrefsLoaded } from '@/lib/prefs';
 import { PlaceBar } from './PlaceBar';
 import ThemeApplier from './ThemeApplier';
 import { Slot } from './Screen';
-import { routeOf, tabOf, tabTap } from './shellNav';
-import { memory, restoreScroll, willReturnTo } from './shellScroll';
+import { routeOf, sectionOf, tabOf, tabTap } from './shellNav';
+import { memory, restoreScroll, scrolledTo, willReturnTo } from './shellScroll';
 
 const NAV = SECTIONS.map((s) => ({ href: s.href, label: s.side ?? s.name, Icon: s.Icon }));
 
@@ -40,6 +40,8 @@ function SidebarFoot() {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   // static export hands back '/quran/'; the tabs and the stylesheet ask for '/quran'
   const path = routeOf(usePathname());
+  // a chapter page looks and navigates like the adhkar screen it belongs to
+  const section = sectionOf(path);
   const place = usePlace();
   const methodId = useMethodId();
   const fontId = useFontId();
@@ -68,8 +70,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // the stylesheet asks which route it is on: replaced in place, before the new
   // screen is painted, and never taken away in between
   useLayoutEffect(() => {
-    document.body.dataset.route = path;
-  }, [path]);
+    document.body.dataset.route = section;
+  }, [section]);
   // settings changes the very values this key is made of: remounting it would drop focus and scroll
   const placeKey = path === '/settings' ? '' : `${place.id}:${place.lat},${place.lon}:${methodId}:${fontId}`;
   return (
@@ -97,7 +99,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
             <nav className="desk-nav">
               {NAV.map(({ href, label, Icon }) => (
-                <Link key={href} href={href} className={`desk-nav-item${path === href ? ' is-active' : ''}`} aria-current={path === href ? 'page' : undefined}>
+                <Link key={href} href={href} className={`desk-nav-item${section === href ? ' is-active' : ''}`} aria-current={path === href ? 'page' : section === href ? 'true' : undefined}>
                   <span className="desk-nav-ico"><Icon /></span>
                   <span className="desk-nav-label">{label}</span>
                 </Link>
@@ -112,7 +114,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <div className="desk-side-foot"><SidebarFoot /></div>
           </aside>
 
-          <main key={`${path}-${placeKey}`} className="desk-b-main">
+          <main key={`${path}-${placeKey}`} className="desk-b-main" onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) memory.save(path, scrolledTo()); }}>
             <Slot.Provider value="desk">{children}</Slot.Provider>
           </main>
         </div>

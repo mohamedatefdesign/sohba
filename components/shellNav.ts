@@ -7,6 +7,12 @@ export const routeOf = (pathname: string | null) => (pathname ?? '/').replace(/\
 
 export const isTabRoot = (path: string) => (TAB_ROOTS as readonly string[]).includes(path);
 
+/** the screen a path belongs to: a chapter page is part of the adhkar screen */
+export const sectionOf = (path: string) => (path.startsWith('/adhkar/') ? '/adhkar' : path);
+
+/** whose scroll position is kept: the tabs, and the chapter index under them */
+export const isRemembered = (path: string) => isTabRoot(path) || path === '/adhkar';
+
 /** the tab a screen lives under: screens without one of their own are under «المزيد» */
 export const tabOf = (path: string) => (isTabRoot(path) ? path : '/more');
 
@@ -19,11 +25,11 @@ export function dragCloses(dy: number, ms: number, height: number) {
   return dy > Math.min(140, height * 0.3) || (dy > 40 && dy / Math.max(1, ms) > 0.6);
 }
 
-/** where each tab was left */
+/** where each tab and the chapter index were left */
 export function scrollMemory() {
   const at = new Map<string, number>();
   return {
-    save: (path: string, y: number) => { if (isTabRoot(path)) at.set(path, Math.max(0, y)); },
+    save: (path: string, y: number) => { if (isRemembered(path)) at.set(path, Math.max(0, y)); },
     read: (path: string) => at.get(path) ?? 0,
   };
 }

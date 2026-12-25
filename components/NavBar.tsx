@@ -24,8 +24,9 @@ export default function NavBar({
   barTitle?: string;
   sub?: ReactNode;
   back?: boolean;
-  /** a level inside the screen: back goes up to it instead of to «المزيد» */
-  up?: { label: string; onUp: () => void } | null;
+  /** a level inside the screen: back goes up to it instead of to «المزيد».
+      a level with its own address is a link, one without is a button */
+  up?: ({ label: string; onUp: () => void; href?: undefined } | { label: string; href: string; onUp?: undefined }) | null;
   icon?: ReactNode;
   kicker?: ReactNode;
   accessory?: ReactNode;
@@ -50,7 +51,12 @@ export default function NavBar({
   return (
     <>
       <div ref={bar} className={`nav-bar${back ? '' : ' is-root'}${at.stuck ? ' is-stuck' : ''}${at.small ? ' is-small' : ''}`}>
-        {up ? (
+        {up?.href ? (
+          <Link href={up.href} scroll={false} className="nav-up" onClick={() => willReturnTo(up.href)}>
+            <IconChevron className="nav-back-ico" />
+            <span>{up.label}</span>
+          </Link>
+        ) : up ? (
           <button type="button" className="nav-up" onClick={up.onUp}>
             <IconChevron className="nav-back-ico" />
             <span>{up.label}</span>

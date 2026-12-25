@@ -1,113 +1,53 @@
 'use client';
-import { useState } from 'react';
 import Link from 'next/link';
-import data from '@/data/adhkar-full.json';
-import Screen from './Screen';
+import { CHAPTER_GROUPS, CHAPTER_LIST, chapterHref } from '@/lib/adhkarChapters';
+import { matches } from '@/lib/search';
+import { Source } from './AdhkarChapter';
+import { Count, FORMS, arNum } from './Count';
 import NavBar from './NavBar';
-import { useLevels } from './useLevels';
-import { IconAdhkar, IconMore, IconPlay, IconPause } from './icons';
-import { BASE_PATH } from '@/lib/config';
-import { useLive } from './live';
-import { Count, FORMS } from './Count';
+import Screen from './Screen';
+import SearchField, { useKeptQuery } from './SearchField';
 
-type Item = { text: string; count: number | null; audio?: string };
-type Cat = { name: string; items: Item[] };
-const CATS = (data as unknown as { source: string; categories: Cat[] }).categories;
-const byName = (n: string) => CATS.find((c) => c.name === n) ?? null;
+// the counts and the source come from the server page: the index does not need the texts
+type Props = { counts?: number[]; source?: string };
 
-const ar = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-
-function Section({ cat, onBack, playing, onPlay }: { cat: Cat; onBack?: () => void; playing: string | null; onPlay: (key: string, src: string) => void }) {
+function Index({ counts = [], source = '' }: Props) {
+  const [q, setQ] = useKeptQuery('adhkar');
+  const found = q.trim() ? CHAPTER_LIST.filter((c) => matches(q, c.name)) : CHAPTER_LIST;
+  const groups = CHAPTER_GROUPS.map((g) => ({ ...g, list: found.filter((c) => c.group === g.id) })).filter((g) => g.list.length);
   return (
-    <>
-      {onBack ? <button type="button" className="adhkar-back" onClick={onBack}>› رجوع للأقسام</button> : null}
-      <div className="adhkar-head">
-        <h2>{cat.name}</h2>
-        <span><Count n={cat.items.length} forms={FORMS.dhikr} /></span>
-      </div>
-      <div className="adhkar-items">
-        {cat.items.map((it, i) => (
-          <article className="adhkar-card" key={i}>
-            <p className="adhkar-body">{it.text}</p>
-            <div className="adhkar-foot">
-              {it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}
-              {it.audio ? (
-                <button
-                  type="button"
-                  className={`adhkar-play${playing === `${cat.name}-${i}` ? ' is-on' : ''}`}
-                  aria-label={playing === `${cat.name}-${i}` ? 'إيقاف الذكر' : 'اسمع الذكر'}
-                  onClick={() => onPlay(`${cat.name}-${i}`, `${BASE_PATH}/${it.audio}`)}
-                >
-                  {playing === `${cat.name}-${i}` ? <IconPause /> : <IconPlay />}
-                </button>
-              ) : null}
-            </div>
-          </article>
-        ))}
-      </div>
-    </>
+    <div className="adhkar-wrap">
+      <SearchField value={q} onChange={setQ} label="دوّر على باب" />
+      {groups.length ? null : <p className="find-none" role="status">مفيش باب بالاسم ده.</p>}
+      {groups.map((g) => (
+        <section key={g.id} className="adhkar-group">
+          <div className="adhkar-head">
+            <h2>{g.label}</h2>
+            <span><Count n={g.list.length} forms={FORMS.bab} /></span>
+          </div>
+          <div className="adhkar-index">
+            {g.list.map((c) => {
+              const n = counts[CHAPTER_LIST.indexOf(c)];
+              return (
+                // 132 links: fetching each ahead of the tap would be 132 requests
+                <Link className="adhkar-row" key={c.slug} href={chapterHref(c.slug)} prefetch={false}>
+                  <span>{c.name}</span>
+                  {n ? <span className="adhkar-row-n"><Count n={n} forms={FORMS.dhikr} /></span> : null}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      <Source source={source} />
+    </div>
   );
 }
 
-function Index({ onPick }: { onPick: (n: string) => void }) {
-  return (
-    <>
-      <div className="adhkar-head adhkar-head-rest">
-        <h2>الأبواب</h2>
-        <span><Count n={CATS.length} forms={FORMS.bab} /></span>
-      </div>
-      <div className="adhkar-index">
-        {CATS.map((c) => (
-          <button type="button" className="adhkar-row" key={c.name} onClick={() => onPick(c.name)}>
-            <span>{c.name}</span>
-            <span className="adhkar-row-n"><Count n={c.items.length} forms={FORMS.dhikr} /></span>
-          </button>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function Body({ phone }: { phone?: boolean }) {
-  const [open, setOpen] = useState<string | null>(null);
-  const levels = useLevels(open ? 1 : 0);
-  const { now, playing: sounding, playDhikr, pause } = useLive();
-  const cat = open ? byName(open) : null;
-  // the dhikr's own sound reports into the same bottom bar as the Quran and the
-  // radios, so whichever screen it started from, one bar controls it
-  const playing = now?.kind === 'ذكر' && sounding && now.id.startsWith('dhikr-') ? now.id.slice(6) : null;
-  const onPlay = (key: string, src: string) => {
-    if (playing === key) {
-      pause();
-      return;
-    }
-    playDhikr({ key, label: cat?.name ?? 'ذكر', sub: 'ذكر · حصن المسلم', src });
-  };
-  const pick = (name: string) => {
-    if (phone) levels.down();
-    setOpen(name);
-  };
-  return (
-    <>
-      {phone ? (
-        <NavBar
-          back
-          up={cat ? { label: 'الأبواب', onUp: () => { levels.up(); setOpen(null); } } : null}
-          title="الأذكار"
-          sub={<><bdi className="mock-num">{ar(267)}</bdi> ذكرًا في <bdi className="mock-num">{ar(CATS.length)}</bdi> بابًا</>}
-        />
-      ) : null}
-      <div className="adhkar-wrap">
-        {cat ? <Section cat={cat} onBack={phone ? undefined : () => setOpen(null)} playing={playing} onPlay={onPlay} /> : <Index onPick={pick} />}
-        <p className="adhkar-src">
-          الأذكار من حصن المسلم · <bdi>{(data as { source: string }).source.split(' — ')[0]}</bdi> · لا تُغيّر ألفاظها
-        </p>
-      </div>
-    </>
-  );
-}
-
-export default function AdhkarClient() {
+export default function AdhkarClient(props: Props) {
+  const total = arNum((props.counts ?? []).reduce((a, b) => a + b, 0));
+  const chapters = arNum(CHAPTER_LIST.length);
+  const sum = <><bdi className="mock-num">{total}</bdi> ذكرًا في <bdi className="mock-num">{chapters}</bdi> بابًا</>;
   return (
     <Screen
       desktop={
@@ -115,13 +55,18 @@ export default function AdhkarClient() {
           <header className="desk-b-head">
             <div className="desk-b-head-text">
               <h1>الأذكار</h1>
-              <p>أذكار حصن المسلم · <bdi className="mock-num">{ar(267)}</bdi> ذكرًا في <bdi className="mock-num">{ar(CATS.length)}</bdi> بابًا</p>
+              <p>أذكار حصن المسلم · {sum}</p>
             </div>
           </header>
-          <Body />
+          <Index {...props} />
         </>
       }
-      mobile={<Body phone />}
+      mobile={
+        <>
+          <NavBar back title="الأذكار" sub={sum} />
+          <Index {...props} />
+        </>
+      }
     />
   );
 }
