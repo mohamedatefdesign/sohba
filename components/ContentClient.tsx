@@ -107,7 +107,7 @@ export function QuranDuasPage({ duas }: { duas: QuranDua[] }) {
       body={() => (
         <div className="content-list">
           <p className="content-src">
-            الآيات من نص المصحف اللي في التطبيق (مشروع quran-api)، ومعروضة كاملة. اختيار المواضع وترتيبها من <Book source={QURAN_DUAS_SOURCE} />.
+            الآيات من نص المصحف اللي في التطبيق (مشروع <bdi>quran-api</bdi>)، ومعروضة كاملة. اختيار المواضع وترتيبها من <Book source={QURAN_DUAS_SOURCE} />.
           </p>
           {duas.map((d) => (
             <article className="adhkar-card" key={d.k}>
