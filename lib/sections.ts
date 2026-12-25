@@ -4,12 +4,14 @@
 import {
   IconAdhkar, IconClock, IconFriday, IconHadith, IconHome, IconMore, IconPlay, IconQuran, IconRadio, IconRamadan, IconSabha, IconSettings, IconSources, IconWird,
 } from '@/components/icons';
+import { IconDua, IconHeart, IconMyAdhkar, IconTracking } from '@/components/mine/icons';
 
-export type GroupId = 'worship' | 'media' | 'season' | 'app';
+export type GroupId = 'worship' | 'mine' | 'media' | 'season' | 'app';
 
 /** the groups of the all-sections page, in the order it shows them */
 export const GROUPS: { id: GroupId; label: string }[] = [
   { id: 'worship', label: 'العبادة' },
+  { id: 'mine', label: 'بتاعي' },
   { id: 'media', label: 'قراءة واستماع' },
   { id: 'season', label: 'المواسم' },
   { id: 'app', label: 'التطبيق' },
@@ -41,6 +43,10 @@ export const SECTIONS: Section[] = [
   { id: 'listen', name: 'استماع', note: 'تلاوة السور بصوت القارئ اللي تختاره', Icon: IconPlay, href: '/listen', group: 'media', words: ['تلاوة', 'قارئ', 'صوت', 'قرآن'] },
   { id: 'times', name: 'المواقيت', note: 'مواقيت الصلاة والأسبوع', Icon: IconClock, href: '/times', group: 'worship', words: ['صلاة', 'أذان', 'الفجر'] },
   { id: 'hadith', name: 'الحديث', note: '٩ مجموعات حديثية، وفيها بحث', Icon: IconHadith, href: '/hadith', group: 'media', words: ['السنة', 'البخاري', 'مسلم', 'أحاديث'], quick: true },
+  { id: 'favorites', name: 'المفضلة', note: 'اللي حفظته من الأذكار والحديث', Icon: IconHeart, href: '/favorites', group: 'mine', words: ['محفوظات', 'حفظ', 'قلب'] },
+  { id: 'my-adhkar', name: 'أذكاري', note: 'أذكار بكلامك، بعدّاد', Icon: IconMyAdhkar, href: '/my-adhkar', group: 'mine', words: ['ذكر خاص', 'إضافة ذكر'] },
+  { id: 'my-duas', name: 'أدعيتي', note: 'أقسامك وأحبابك', Icon: IconDua, href: '/my-duas', group: 'mine', words: ['دعاء', 'أحبابي', 'أهلي'] },
+  { id: 'tracking', name: 'متابعة العبادة', side: 'المتابعة', note: 'صلواتك وأذكارك يوم بيوم', Icon: IconTracking, href: '/tracking', group: 'mine', words: ['تتبع', 'صلاة', 'عادات', 'نسخة احتياطية'] },
   { id: 'friday', name: 'يوم الجمعة', side: 'الجمعة', note: 'خطة اليوم واللي عليك فيه', Icon: IconFriday, href: '/friday', group: 'season', words: ['الكهف'], quick: true },
   { id: 'ramadan', name: 'رمضان', note: 'مواعيد الشهر يوم بيوم', Icon: IconRamadan, href: '/ramadan', group: 'season', words: ['صيام', 'إمساكية', 'الإفطار', 'السحور'], quick: true },
   { id: 'radio', name: 'البث الحي', note: 'قنوات مباشرة وإذاعات', Icon: IconRadio, href: '/radio', group: 'media', words: ['راديو', 'إذاعة', 'قنوات', 'مباشر'], quick: true },
