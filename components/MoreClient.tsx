@@ -18,7 +18,7 @@ type Row = Pick<Section, 'href' | 'name' | 'Icon'> & { note?: string; prefetch?:
 function Rows({ label, rows, phone }: { label: string; rows: Row[]; phone?: boolean }) {
   if (phone) {
     return (
-      <Group label={label}>
+      <Group label={label} long={rows.length > 5}>
         {rows.map(({ href, name, note, Icon, prefetch }) => (
           <Link className="grp-row" href={href} key={href} prefetch={prefetch}>
             <span className="grp-ico"><Icon /></span>

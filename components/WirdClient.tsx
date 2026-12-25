@@ -277,7 +277,7 @@ function WirdMob() {
 
       <div className="mock-parts">
         {parts.map(({ key, name, Icon, isDone, meta, body }) => (
-          <div key={key} className={`mock-part${isDone ? ' is-done' : ''}`}>
+          <div key={key} className={`mock-part${isDone ? ' is-done' : ''}${open === key && key !== 'tasbih' ? ' is-long' : ''}`}>
             <div className="mock-part-row" id={`part-${key}`} onClick={() => setOpen(open === key ? '' : key)} role="button" tabIndex={0} aria-expanded={open === key} onKeyDown={pressKey}>
               <span className="mock-part-icon"><Icon /></span>
               <div className="mock-part-text">

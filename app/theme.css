@@ -759,3 +759,13 @@ body[data-theme="day"] .ticker-card .desk-hadith-text {
   -webkit-text-stroke: 0.2px currentColor;
 }
 body[data-theme="day"] .ticker-card .desk-hadith-src { font-weight: 500; }
+
+/* ==========================================================================
+   solid where the glass would hold long reading, or grow past 1000px on a
+   narrow phone: iOS does not paint a blurred layer that tall
+   ========================================================================== */
+.mock-part.is-long, .grp-box.is-long {
+  background: var(--read-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

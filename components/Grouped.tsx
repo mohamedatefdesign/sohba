@@ -5,12 +5,14 @@ import BottomSheet from './BottomSheet';
 import { IconCheck, IconChevron } from './icons';
 
 /** an inset grouped list: a label, the rows in one box, a note under them */
-export function Group({ label, note, children }: { label?: string; note?: ReactNode; children: ReactNode }) {
+export function Group({ label, note, long, children }: { label?: string; note?: ReactNode; /** can grow past a screen: a solid surface, not glass */ long?: boolean; children: ReactNode }) {
   return (
     <section className="grp">
       {label ? <h2 className="grp-label">{label}</h2> : null}
-      <div className="grp-box">{children}</div>
-      {note ? <p className="grp-note">{note}</p> : null}
+      <div className={`grp-box${long ? ' is-long' : ''}`}>
+        {children}
+        {note ? <p className="grp-note">{note}</p> : null}
+      </div>
     </section>
   );
 }
