@@ -20,10 +20,27 @@ function webp(path: string) {
 const SIZE = { phone: { kb: 160, w: 1080 }, wide: { kb: 320, w: 1920 } };
 
 describe('the photo registry', () => {
-  it('has one day and one night sample per set, with unique ids', () => {
-    expect(new Set(PHOTOS.map((p) => p.id)).size).toBe(PHOTOS.length);
-    for (const set of ['phone', 'wide'] as const) {
-      for (const mode of ['day', 'night'] as const) expect(PHOTOS.some((p) => p.set === set && p.mode === mode)).toBe(true);
+  it('holds the 22 photos, each in its set, with its own name and id', () => {
+    const ids = (set: string, mode: string) => PHOTOS.filter((p) => p.set === set && p.mode === mode).map((p) => p.id).sort();
+    expect(ids('phone', 'day')).toEqual(['17', '22']);
+    expect(ids('phone', 'night')).toEqual(['02', '03', '04', '05', '06', '11', '12', '14', '16', '19']);
+    expect(ids('wide', 'day')).toEqual(['23']);
+    expect(ids('wide', 'night')).toEqual(['01', '07', '08', '10', '15', '18', '20', '21', '24']);
+    for (const k of ['id', 'name', 'image', 'thumb', 'unsplash'] as const) expect(new Set(PHOTOS.map((p) => p[k])).size, k).toBe(22);
+  });
+
+  // the point of the second pass: the scrim stays light enough to see the photo
+  it('keeps the average scrim at .50 by day and .45 by night, with no hard band', () => {
+    for (const p of PHOTOS) {
+      const s = [...p.scrim.matchAll(/, ([\d.]+)\) (\d+)%/g)].map((m) => [Number(m[2]), Number(m[1])]);
+      expect(s[0][0], p.id).toBe(0);
+      expect(s[s.length - 1][0], p.id).toBe(100);
+      let area = 0;
+      for (let i = 1; i < s.length; i++) {
+        area += ((s[i][0] - s[i - 1][0]) * (s[i][1] + s[i - 1][1])) / 2;
+        expect(Math.abs(s[i][1] - s[i - 1][1]) / (s[i][0] - s[i - 1][0]), p.id).toBeLessThanOrEqual(0.021);
+      }
+      expect(area / 100, p.id).toBeLessThanOrEqual(p.mode === 'day' ? 0.5 : 0.45);
     }
   });
 
