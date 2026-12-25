@@ -76,6 +76,8 @@ export type Photo = {
   ink: Rgb;
   /** day only: the softer ink of small print */
   quiet?: Rgb;
+  /** day only: the photo's own dark tone, behind the installed app's status bar */
+  shade?: Rgb;
   accent: Rgb;
   button: { top: string; bottom: string; ink: string; line: string };
   /** the solid surface under long reading */
@@ -95,7 +97,7 @@ export const PHOTOS: readonly Photo[] = [
     focal: 'center 20%',
     scrim: 'linear-gradient(180deg, rgba(234, 237, 238, 0.43) 0%, rgba(234, 237, 238, 0.37) 8%, rgba(234, 237, 238, 0.37) 16%, rgba(234, 237, 238, 0.37) 24%, rgba(234, 237, 238, 0.37) 32%, rgba(234, 237, 238, 0.37) 42%, rgba(234, 237, 238, 0.37) 52%, rgba(234, 237, 238, 0.37) 62%, rgba(234, 237, 238, 0.37) 72%, rgba(234, 237, 238, 0.40) 82%, rgba(234, 237, 238, 0.55) 90%, rgba(234, 237, 238, 0.37) 100%)',
     page: '#dde1e1', bar: '#dde1e1',
-    ink: '12, 18, 23', quiet: '14, 21, 27', accent: '17, 66, 84',
+    ink: '12, 18, 23', quiet: '14, 21, 27', shade: '35, 36, 36', accent: '17, 66, 84',
     button: { top: '#a9cbd6', bottom: '#7faebd', ink: '#0d2630', line: '#2f6b80' },
     reading: '#fbfcfb',
     by: 'Wendy Prisila', unsplash: '-j9LDcGZq5U',
@@ -106,7 +108,7 @@ export const PHOTOS: readonly Photo[] = [
     focal: 'center 50%',
     scrim: 'linear-gradient(180deg, rgba(232, 236, 237, 0.49) 0%, rgba(232, 236, 237, 0.43) 8%, rgba(232, 236, 237, 0.43) 16%, rgba(232, 236, 237, 0.43) 24%, rgba(232, 236, 237, 0.43) 32%, rgba(232, 236, 237, 0.43) 42%, rgba(232, 236, 237, 0.43) 52%, rgba(232, 236, 237, 0.43) 62%, rgba(232, 236, 237, 0.43) 72%, rgba(232, 236, 237, 0.43) 82%, rgba(232, 236, 237, 0.55) 90%, rgba(232, 236, 237, 0.37) 100%)',
     page: '#d3dbde', bar: '#d3dbde',
-    ink: '12, 21, 23', quiet: '15, 23, 26', accent: '15, 68, 82',
+    ink: '12, 21, 23', quiet: '15, 23, 26', shade: '38, 35, 36', accent: '15, 68, 82',
     button: { top: '#a6d1dd', bottom: '#70b0c2', ink: '#0b262d', line: '#266273' },
     reading: '#f8fbfb',
     by: 'Said Alamri', unsplash: 'PMfcm8_7wLk',
@@ -227,7 +229,7 @@ export const PHOTOS: readonly Photo[] = [
     focal: 'center 35%',
     scrim: 'linear-gradient(180deg, rgba(240, 234, 234, 0.44) 0%, rgba(240, 234, 234, 0.58) 8%, rgba(240, 234, 234, 0.44) 16%, rgba(240, 234, 234, 0.44) 24%, rgba(240, 234, 234, 0.44) 32%, rgba(240, 234, 234, 0.50) 42%, rgba(240, 234, 234, 0.32) 52%, rgba(240, 234, 234, 0.21) 62%, rgba(240, 234, 234, 0.21) 72%, rgba(240, 234, 234, 0.21) 82%, rgba(240, 234, 234, 0.27) 90%, rgba(240, 234, 234, 0.22) 100%)',
     page: '#d8d0d2', bar: '#d8d0d2',
-    ink: '22, 14, 17', quiet: '26, 17, 20', accent: '104, 42, 30',
+    ink: '22, 14, 17', quiet: '26, 17, 20', shade: '37, 36, 35', accent: '104, 42, 30',
     button: { top: '#e9c3ae', bottom: '#d29a81', ink: '#33140c', line: '#8f4633' },
     reading: '#fcf8f6',
     by: 'Yasmine Arfaoui', unsplash: 'qbvAboqHkBg',
@@ -395,6 +397,7 @@ function tokens(p: Photo): Record<string, string> {
       '--quiet-rgb': p.quiet ?? p.ink,
       '--deep-accent': rgb(p.accent),
       '--field-ink': rgb(p.ink),
+      ...(p.shade ? { '--top-shade': p.shade } : {}),
     };
   }
   const soft = lift(p.accent, 0.5);

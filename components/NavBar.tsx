@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { IconChevron } from './icons';
 import { willReturnTo } from './shellScroll';
+import { navState } from './shellNav';
 
 /**
  * The phone's navigation bar: a large title in the page that hands over to a
@@ -38,9 +39,9 @@ export default function NavBar({
   useEffect(() => {
     const on = () => {
       if (!bar.current || !large.current || !bar.current.offsetHeight) return;
-      const edge = bar.current.getBoundingClientRect().bottom;
       const heading = large.current.querySelector('h1') ?? large.current;
-      const next = { stuck: window.scrollY > 4, small: heading.getBoundingClientRect().bottom <= edge + 2 };
+      // its height, not where it is now: the bar sticks at the very top
+      const next = navState(window.scrollY, heading.getBoundingClientRect().bottom, bar.current.offsetHeight, !!bar.current.querySelector('.nav-up'));
       setAt((c) => (c.stuck === next.stuck && c.small === next.small ? c : next));
     };
     on();
