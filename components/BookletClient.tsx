@@ -28,7 +28,7 @@ const useChoice = () => useSyncExternalStore((f) => { watching.add(f); return ()
 export function BookletDoc({ chapters, source }: { chapters: BookletChapter[]; source: string }) {
   return (
     <div className="bk-doc" dir="rtl" lang="ar">
-      {chapters.map((c) => (
+      {chapters.map((c, n) => (
         <section className="bk-chapter" key={c.slug}>
           <h2>{c.name}</h2>
           {c.items.map((it, i) => (
@@ -36,7 +36,9 @@ export function BookletDoc({ chapters, source }: { chapters: BookletChapter[]; s
               <p className="bk-text">{it.text}</p>
               {it.count ? <p className="bk-count">التكرار: <bdi>{arNum(it.count)}</bdi></p> : null}
               {/* with the last dhikr, so it is never alone at the head of a page */}
-              {i === c.items.length - 1 ? <p className="bk-source">{c.name} · حصن المسلم · <bdi>{source}</bdi> · {APP.name}</p> : null}
+              {i === c.items.length - 1 ? <p className="bk-source">حصن المسلم · {APP.name}</p> : null}
+              {/* the address once, at the end of the booklet */}
+              {i === c.items.length - 1 && n === chapters.length - 1 ? <p className="bk-source">المصدر: <bdi>{source}</bdi></p> : null}
             </div>
           ))}
         </section>

@@ -10,9 +10,11 @@
 .share-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* without JavaScript there is nothing it could do */
 @media (scripting: none) { .share-btn { display: none; } }
-/* between the repeat count and the sound button */
-.adhkar-foot .share { margin-inline-start: auto; }
-.rd-card .share { display: flex; justify-content: flex-end; margin-top: 4px; }
+/* share and favourite sit together, at the far end of a card's foot */
+.card-acts { display: inline-flex; flex: none; align-items: center; gap: 6px; margin-inline-start: auto; }
+.card-acts .share { display: inline-flex; }
+/* the repeat count or the hadith's number gives way, never the buttons */
+.adhkar-foot > .adhkar-rep { min-width: 0; }
 
 /* ---------- the sheet ---------- */
 .share-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 16px; }
@@ -61,7 +63,9 @@
 .bk-doc { color: #000; text-align: start; overflow-wrap: break-word; }
 .bk-doc h2 { margin: 18px 0 8px; font-family: var(--ui-font, 'IBM Plex Sans Arabic'), sans-serif; font-size: 17px; font-weight: 600; break-after: avoid; }
 .bk-doc .bk-chapter:first-child h2 { margin-top: 0; }
-.bk-item { break-inside: avoid; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid #ccc; }
+/* the room above is for the marks of the first line, which rise out of their line:
+   without it, a dhikr moved to the next page leaves a dot of them on this one */
+.bk-item { break-inside: avoid; margin: 0 0 6px; padding: 8px 0; border-bottom: 1px solid #ccc; }
 .bk-text { margin: 0; font-family: var(--read-font, 'Amiri'), serif; font-size: 18px; line-height: 2; orphans: 3; widows: 3; }
 .bk-count, .bk-source { margin: 4px 0 0; font-family: var(--ui-font, 'IBM Plex Sans Arabic'), sans-serif; font-size: 13px; }
 .bk-print { display: none; }
