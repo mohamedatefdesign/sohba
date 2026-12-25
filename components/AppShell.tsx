@@ -5,33 +5,17 @@ import { usePathname } from 'next/navigation';
 import { APP } from '@/lib/config';
 import { clock, nextPrayer } from '@/lib/prayer';
 import { NowProvider, useNow } from '@/lib/useNow';
-import {
-  IconAdhkar, IconClock, IconFriday, IconHadith, IconSabha, IconHome, IconMoon, IconMore, IconPlay, IconQuran, IconRadio, IconRamadan, IconSources, IconWird, IconWirdTab,
-} from './icons';
+import { IconClock, IconHome, IconMoon, IconMore, IconPlay, IconQuran } from './icons';
+import { SECTIONS } from '@/lib/sections';
 import { loadPlace, usePlace } from '@/lib/place';
 import { loadPrefs, useFontId, useMethodId, usePrefsLoaded } from '@/lib/prefs';
-import { IconSettings } from './icons';
 import { PlaceBar } from './PlaceBar';
 import ThemeApplier from './ThemeApplier';
 import { Slot } from './Screen';
 import { routeOf, tabOf, tabTap } from './shellNav';
 import { memory, restoreScroll, willReturnTo } from './shellScroll';
 
-const NAV = [
-  { href: '/', label: 'الرئيسية', Icon: IconHome },
-  { href: '/wird', label: 'الورد', Icon: IconWird },
-  { href: '/adhkar', label: 'الأذكار', Icon: IconAdhkar },
-  { href: '/sabha', label: 'السبحة', Icon: IconSabha },
-  { href: '/quran', label: 'المصحف', Icon: IconQuran },
-  { href: '/listen', label: 'استماع', Icon: IconPlay },
-  { href: '/times', label: 'المواقيت', Icon: IconClock },
-  { href: '/hadith', label: 'الحديث', Icon: IconHadith },
-  { href: '/friday', label: 'الجمعة', Icon: IconFriday },
-  { href: '/ramadan', label: 'رمضان', Icon: IconRamadan },
-  { href: '/radio', label: 'البث الحي', Icon: IconRadio },
-  { href: '/sources', label: 'مصادر دينية', Icon: IconSources },
-  { href: '/settings', label: 'الإعدادات', Icon: IconSettings },
-];
+const NAV = SECTIONS.map((s) => ({ href: s.href, label: s.side ?? s.name, Icon: s.Icon }));
 
 const TABS = [
   { href: '/', label: 'الرئيسية', Icon: IconHome },
