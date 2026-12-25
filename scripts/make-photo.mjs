@@ -19,8 +19,8 @@ const DIM = { knee: 46, limit: 104 };
 
 // id = the original's place in the folder, sorted by file name
 const PHOTOS = {
-  '01': ['wide', DIM], '02': ['phone', NIGHT], '03': ['phone', NIGHT], '04': ['phone', NIGHT],
-  '05': ['phone', NIGHT], '06': ['phone', NIGHT], '07': ['wide', NIGHT], '08': ['wide', NIGHT],
+  '01': ['wide', DIM], '02': ['phone', NIGHT], '03': ['phone', DIM], '04': ['phone', NIGHT],
+  '05': ['phone', NIGHT], '06': ['phone', NIGHT], '07': ['wide', NIGHT], '08': ['wide', DIM],
   10: ['wide', NIGHT], 11: ['phone', NIGHT], 12: ['phone', DIM], 14: ['phone', DIM],
   15: ['wide', DIM], 16: ['phone', DIM], 17: ['phone', DAY], 18: ['wide', NIGHT],
   19: ['phone', DIM], 20: ['wide', DIM], 21: ['wide', DIM], 22: ['phone', DAY],

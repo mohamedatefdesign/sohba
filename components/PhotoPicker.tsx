@@ -93,7 +93,8 @@ function useShowing(set: PhotoSet) {
     name: photo?.name ?? ORIGINAL,
     thumb: photo
       // eslint-disable-next-line @next/next/no-img-element
-      ? <img className="ph-now" src={photo.thumb} alt="" />
+      // lazy: the row of the other screen set is hidden and must fetch nothing
+      ? <img className="ph-now" src={photo.thumb} alt="" loading="lazy" />
       : <span className={`ph-now ph-plain is-${mode}`} aria-hidden="true" />,
   };
 }
