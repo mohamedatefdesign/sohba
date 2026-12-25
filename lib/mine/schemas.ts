@@ -2,7 +2,7 @@
 // them. pure, so every rule here is a unit test. all user text is plain text.
 import type { Schema } from './store';
 
-export const LIMITS = { text: 4000, name: 60, note: 300, count: 10000, items: 500, lists: 100, favorites: 2000, custom: 30, days: 1500 };
+export const LIMITS = { text: 4000, name: 60, note: 300, count: 10000, items: 500, lists: 100, favorites: 2000, custom: 30, days: 40000 };
 
 // control characters and the bidi overrides that can make a line read as something else
 const CONTROL = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g;

@@ -135,12 +135,14 @@ export function parseBackup(text: string): Parsed {
   const mine = {} as Mine;
   for (const name of NAMES) {
     const schema = COLLECTIONS[name] as Schema<unknown>;
-    const given = Object.hasOwn(m, name) ? m[name] : schema.empty();
-    const clean = schema.parse(given);
+    // a missing collection would read as an empty one, and «replace» would empty it
+    if (!Object.hasOwn(m, name)) return no(BROKEN);
+    const clean = schema.parse(m[name]);
     // strict here: a single bad field refuses the file, rather than dropping it quietly
-    if (!same(clean, given)) return no(BROKEN);
+    if (!same(clean, m[name])) return no(BROKEN);
     (mine as Record<string, unknown>)[name] = clean;
   }
+  if (!v.keys || typeof v.keys !== 'object' || Array.isArray(v.keys)) return no(BROKEN);
   const keys: Record<string, string> = {};
   for (const [key, raw] of Object.entries(obj(v.keys))) {
     if (!Object.hasOwn(EXISTING, key) || typeof raw !== 'string') return no(BROKEN);
