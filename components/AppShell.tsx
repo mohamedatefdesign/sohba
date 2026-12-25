@@ -59,6 +59,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, [ready, fontId]);
   // a tab comes back to where it was left
   useLayoutEffect(() => restoreScroll(path), [path]);
+  // on a short wide screen the sidebar's list scrolls: the current row stays in sight
+  useEffect(() => {
+    // a frame later: the city card above the list has taken its room by then
+    const frame = requestAnimationFrame(() => document.querySelector('.desk-nav-item.is-active')?.scrollIntoView({ block: 'nearest' }));
+    return () => cancelAnimationFrame(frame);
+  }, [section, ready, place]);
   const tapTab = (e: React.MouseEvent, href: string) => {
     if (tabTap(href, path) === 'top') {
       e.preventDefault();
