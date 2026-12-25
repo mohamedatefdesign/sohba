@@ -19,6 +19,16 @@ export const tabOf = (path: string) => (isTabRoot(path) ? path : '/more');
 /** what a tap on a tab does: the screen you are on goes to its top, any other is opened */
 export const tabTap = (tab: string, path: string): 'top' | 'open' => (tab === path ? 'top' : 'open');
 
+/**
+ * when the navigation bar shows its material and its small title: both once the
+ * large title has gone under the bar. a bar that already holds a way back takes
+ * its material as soon as the page moves, so nothing runs through that link
+ */
+export function navState(scrollY: number, titleBottom: number, barHeight: number, hasBack: boolean) {
+  const small = scrollY > 4 && titleBottom <= barHeight + 2;
+  return { stuck: small || (hasBack && scrollY > 4), small };
+}
+
 /** a sheet dragged this far, or flicked, is put away */
 export function dragCloses(dy: number, ms: number, height: number) {
   if (dy <= 0) return false;

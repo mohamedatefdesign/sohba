@@ -31,9 +31,13 @@ const PHOTOS = {
   23: ['wide', DAY], 24: ['wide', DIM],
 };
 
+// the picture behind the cards is a little out of focus: a gaussian blur of this
+// many css px on the screen its set is made for. the picker's thumbnails stay sharp
+const BLUR_CSS = 3;
+
 const PLAN = {
-  phone: { image: [1080, 160], thumb: [{ width: 200, height: 300 }, 12] },
-  wide: { image: [1920, 320], thumb: [{ width: 300, height: 200 }, 12] },
+  phone: { screen: 393, image: [1080, 160], thumb: [{ width: 200, height: 300 }, 12] },
+  wide: { screen: 1366, image: [1920, 320], thumb: [{ width: 300, height: 200 }, 12] },
 };
 
 // one smooth curve over the whole picture: no clipping, and slope 1 at the knee
@@ -100,11 +104,13 @@ for (const id of ids.length ? ids : Object.keys(PHOTOS).sort()) {
   const [set, tone] = PHOTOS[id];
   const src = join(from, originals[Number(id) - 1]);
   const plan = PLAN[set];
-  for (const [name, size, kb] of [
-    [`${id}.webp`, { width: plan.image[0], withoutEnlargement: true }, plan.image[1]],
+  for (const [name, size, kb, blur] of [
+    [`${id}.webp`, { width: plan.image[0], withoutEnlargement: true }, plan.image[1], (BLUR_CSS * plan.image[0]) / plan.screen],
     [`${id}-thumb.webp`, { ...plan.thumb[0], fit: 'cover' }, plan.thumb[1]],
   ]) {
-    const pipeline = await toned(sharp(src).rotate().resize(size), tone);
+    // before the curve, so it shapes the highlights the blur has already spread
+    const sized = sharp(src).rotate().resize(size);
+    const pipeline = await toned(blur ? sized.blur(blur) : sized, tone);
     const { data, info, quality, soften } = await fit(pipeline, kb, name);
     writeFileSync(out + name, data);
     console.log(`${name}: ${info.width}x${info.height}, q${quality}${soften ? `, soften ${soften}` : ''}, ${(data.length / 1024).toFixed(1)} KB  <- ${originals[Number(id) - 1]}`);
