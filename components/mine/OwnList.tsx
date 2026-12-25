@@ -4,8 +4,7 @@
 import { useId, useState } from 'react';
 import AdhkarReader from '@/components/AdhkarReader';
 import { arNum } from '@/components/Count';
-import { restart } from '@/components/readerStore';
-import { LIMITS, cleanText, insertAt, move, newId, type Item } from '@/lib/mine/schemas';
+import { LIMITS, cleanText, counterKey, insertAt, move, newId, type Item } from '@/lib/mine/schemas';
 import type { Result } from '@/lib/mine/store';
 import { Alert, Undo, failure } from './common';
 
@@ -60,8 +59,6 @@ export default function OwnList({ items, listKey, name, words, change }: {
   const apply = (fn: (list: Item[]) => Item[]) => {
     const done = change(fn);
     setError(failure(done));
-    // the counter's place is by position: a changed list starts again
-    if (done.ok) restart(listKey, []);
     return done.ok;
   };
 
@@ -76,7 +73,7 @@ export default function OwnList({ items, listKey, name, words, change }: {
       <Alert text={error} />
       {counting ? (
         <div className="adhkar-wrap">
-          <AdhkarReader slug={listKey} chapter={{ name, items: items.map(({ text, count }) => ({ text, count })) }} own={{ back: () => setView('list') }} />
+          <AdhkarReader key={counterKey(listKey, items)} slug={counterKey(listKey, items)} chapter={{ name, items: items.map(({ text, count }) => ({ text, count })) }} own={{ back: () => setView('list') }} />
         </div>
       ) : (
         <>

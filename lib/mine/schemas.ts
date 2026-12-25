@@ -143,10 +143,20 @@ export function move<T>(list: T[], from: number, by: -1 | 1): T[] {
   return out;
 }
 
+/** undo: back to its place, unless another tab or an import already brought it back */
 export function insertAt<T>(list: T[], at: number, x: T): T[] {
+  const id = (x as { id?: unknown })?.id;
+  if (id !== undefined && list.some((y) => (y as { id?: unknown }).id === id)) return list;
   const out = [...list];
   out.splice(Math.min(Math.max(0, at), out.length), 0, x);
   return out;
+}
+
+/** the counter keeps its place by position, so the place belongs to one exact
+    list: change it, here or in another tab, and it has a new key. letters only */
+export function counterKey(listKey: string, list: Item[]) {
+  const sig = textHash(JSON.stringify(list.map((x) => [x.id, x.text, x.count])));
+  return `${listKey}-${sig.replace(/[0-9]/g, (d) => 'ghijklmnop'[Number(d)])}`;
 }
 
 /* ---- worship tracking ---------------------------------------------------- */

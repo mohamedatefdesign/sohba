@@ -126,6 +126,28 @@ export const onWrite = (fn: (name: string) => void) => { afterWrite.add(fn); };
 
 export const envelope = (data: unknown) => JSON.stringify({ v: VERSION, data });
 
+/** puts the old values back without ever removing one that was there before:
+    a key holds its new text or its old one at every moment */
+function rollBack(before: [string, string | null][]) {
+  // keys that did not exist go first: that is room for the rest
+  for (const [k, v] of before) if (v === null) attempt(() => localStorage.removeItem(k));
+  let left = before.filter((x): x is [string, string] => x[1] !== null);
+  // an old value may only fit once another has shrunk back
+  for (let n = left.length + 1; left.length && n > left.length; ) {
+    n = left.length;
+    left = left.filter(([k, v]) => !attempt(() => localStorage.setItem(k, v)));
+  }
+}
+
+function attempt(fn: () => void) {
+  try {
+    fn();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** writes several keys, all of them or none. null removes a key */
 export function writeAll(entries: [string, string | null][]): Result {
   let before: [string, string | null][];
@@ -134,19 +156,15 @@ export function writeAll(entries: [string, string | null][]): Result {
   } catch {
     return { ok: false, why: 'blocked' };
   }
+  let written = 0;
   try {
     for (const [k, v] of entries) {
       if (v === null) localStorage.removeItem(k);
       else localStorage.setItem(k, v);
+      written++;
     }
   } catch (e) {
-    // the new values go first, so the old ones have the room they had
-    try {
-      for (const [k] of before) localStorage.removeItem(k);
-      for (const [k, v] of before) if (v !== null) localStorage.setItem(k, v);
-    } catch {
-      /* storage is gone altogether */
-    }
+    rollBack(before.slice(0, written));
     emit();
     return { ok: false, why: reason(e) };
   }

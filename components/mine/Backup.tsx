@@ -164,7 +164,7 @@ export default function BackupPanel({ className = 'adhkar-card' }: { className?:
         <div className="my-preview">
           <p>الملف ده اتعمل يوم {day(file.date)} وفيه:</p>
           <Counts backup={file} />
-          <p>«ضيف» بيزوّد اللي في الملف على اللي عندك، وإعداداتك الحالية بتفضل. «بدّل» بيصدّر نسخة من اللي عندك الأول، وبعدين يحط اللي في الملف مكانه.</p>
+          <p>«ضيف» بيزوّد اللي في الملف على اللي عندك، ولو حاجة متغيّرة في الاتنين (اسم، ملاحظة، إعداد) اللي على الجهاز هو اللي بيفضل. «بدّل» بيصدّر نسخة من اللي عندك الأول، وبعدين يحط اللي في الملف مكانه.</p>
           <div className="my-row">
             <button type="button" className="rd-btn is-primary" onClick={() => void take('merge')}>ضيف على اللي عندي</button>
             <button type="button" className="rd-btn" onClick={() => void take('replace')}>بدّل اللي عندي</button>
