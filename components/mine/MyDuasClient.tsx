@@ -60,7 +60,7 @@ export default function MyDuasClient() {
     <>
       <Alert text={error} />
       {editing ? (
-        <ListForm key={open.id} kind={open.kind} start={open} onCancel={() => setEditing(false)} onSave={(name, note) => { if (patch(open.id, (l) => ({ ...l, name, note })).ok) setEditing(false); }} />
+        <ListForm key={`edit-${open.id}`} kind={open.kind} start={open} onCancel={() => setEditing(false)} onSave={(name, note) => { if (patch(open.id, (l) => ({ ...l, name, note })).ok) setEditing(false); }} />
       ) : (
         <div className="my-item">
           {open.note ? <div className="adhkar-card my-read"><p className="adhkar-body my-text" dir="auto">{open.note}</p></div> : null}
