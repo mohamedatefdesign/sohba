@@ -1,0 +1,78 @@
+/* share as picture, and the adhkar booklet */
+
+/* ---------- the button on a card ---------- */
+.share-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px;
+  border: 0; border-radius: 12px; background: none; color: inherit; cursor: pointer;
+  font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif; font-size: calc(13.5px * var(--type-scale));
+}
+.share-btn svg { width: 18px; height: 18px; flex: none; }
+.share-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* between the repeat count and the sound button */
+.adhkar-foot .share { margin-inline-start: auto; }
+.rd-card .share { display: flex; justify-content: flex-end; margin-top: 4px; }
+
+/* ---------- the sheet ---------- */
+.share-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 16px; }
+.share-note { margin: 0; text-align: center; font-size: calc(14px * var(--type-scale)); }
+.share-note:empty { display: none; }
+.share-shots { display: flex; gap: 10px; overflow-x: auto; justify-content: safe center; }
+.share-shots a { flex: none; }
+.share-shots img { display: block; max-height: 42vh; max-width: 70vw; width: auto; height: auto; border-radius: 10px; border: 1px solid rgba(128, 128, 128, 0.4); }
+.share-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* the app's sheet is a phone's; on a wide screen the same box sits in the middle */
+@media (min-width: 1025px) {
+  .sheet-wrap:has(.share-sheet) {
+    position: fixed; inset: 0; z-index: 210; display: flex; align-items: center; justify-content: center;
+    font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif; color: rgba(var(--t-ink), var(--flat, 1));
+  }
+  .sheet-wrap:has(.share-sheet) .sheet-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.52); }
+  .sheet.share-sheet {
+    position: relative; display: flex; flex-direction: column; width: 560px; max-height: calc(100% - 48px); border-radius: 18px; outline: none;
+    background: #171b12; border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  body[data-theme="night"] .sheet.share-sheet { background: #10172a; }
+  body[data-theme="day"] .sheet.share-sheet { background: #f6f8f1; border-color: rgba(58, 70, 44, 0.18); color: var(--th-ink); }
+  .share-sheet .sheet-head { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center; padding: 4px 8px; }
+  .share-sheet .sheet-grabber { display: none; }
+  .share-sheet .sheet-title { grid-column: 2; text-align: center; font-size: calc(16.5px * var(--type-scale)); }
+  .share-sheet .sheet-done { grid-column: 3; min-height: 44px; border: 0; background: none; cursor: pointer; color: inherit; font-family: inherit; font-size: calc(15px * var(--type-scale)); font-weight: 600; }
+  .share-sheet .sheet-body { overflow-y: auto; }
+}
+
+/* ---------- the booklet: choosing ---------- */
+.bk-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; color: inherit; text-decoration: none; font-size: calc(15px * var(--type-scale)); }
+.bk-how { margin: 0; font-size: calc(14px * var(--type-scale)); line-height: 1.8; }
+.bk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bk-bar .rd-seg { min-width: 150px; }
+.bk-chosen { margin: 0; font-size: calc(14px * var(--type-scale)); }
+.bk-pick { max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; }
+.bk-pick fieldset { margin: 0 0 8px; padding: 0; border: 0; min-width: 0; }
+.bk-pick legend { padding: 8px 0 2px; font-weight: 600; font-size: calc(15px * var(--type-scale)); }
+.bk-row { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: calc(15px * var(--type-scale)); }
+.bk-row input { width: 20px; height: 20px; flex: none; margin: 0; }
+.bk-row span { min-width: 0; }
+
+/* ---------- the booklet: the pages, black on white on screen and on paper ---------- */
+.bk-preview { max-height: 70vh; overflow-y: auto; padding: 18px 16px; border-radius: 6px; background: #fff; border: 1px solid #bbb; }
+.bk-doc { color: #000; text-align: start; overflow-wrap: break-word; }
+.bk-doc h2 { margin: 18px 0 8px; font-family: var(--ui-font, 'IBM Plex Sans Arabic'), sans-serif; font-size: 17px; font-weight: 600; break-after: avoid; }
+.bk-doc .bk-chapter:first-child h2 { margin-top: 0; }
+.bk-item { break-inside: avoid; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid #ccc; }
+.bk-text { margin: 0; font-family: var(--read-font, 'Amiri'), serif; font-size: 18px; line-height: 2; orphans: 3; widows: 3; }
+.bk-count, .bk-source { margin: 4px 0 0; font-family: var(--ui-font, 'IBM Plex Sans Arabic'), sans-serif; font-size: 13px; }
+.bk-print { display: none; }
+
+@media print {
+  /* only the pages: the app around them is not printed */
+  html:has(.bk-print), html body:has(> .bk-print)[data-theme] {
+    background: #fff; color: #000; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; overflow: visible;
+  }
+  html body:has(> .bk-print)[data-theme]::before, html body:has(> .bk-print)[data-theme]::after { display: none; }
+  html body:has(> .bk-print) > :not(.bk-print) { display: none; }
+  html body > .bk-print { display: block; direction: rtl; }
+  .bk-print .bk-text { font-size: 13.5pt; }
+  .bk-print h2 { font-size: 13pt; }
+  .bk-print .bk-count, .bk-print .bk-source { font-size: 9.5pt; }
+}
