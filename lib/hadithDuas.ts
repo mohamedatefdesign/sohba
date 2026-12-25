@@ -24,5 +24,4 @@ export const HADITH_DUAS: HadithDua[] = [
   { k: 69, slug: 'muslim', chapter: '46', n: 6751, ref: '2654' },
   { k: 128, slug: 'muslim', chapter: '48', n: 6850, ref: '2696' },
   { k: 140, slug: 'bukhari', chapter: '80', n: 6363, ref: '6363' },
-  { k: 145, slug: 'muslim', chapter: '1', n: 518, ref: '214' },
 ];

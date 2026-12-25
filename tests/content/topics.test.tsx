@@ -98,6 +98,11 @@ describe('duas from the Quran', () => {
 });
 
 describe('duas from the two Sahihs', () => {
+  it('holds ten, with Muslim 214 out until a reviewer answers', () => {
+    expect(HADITH_DUAS).toHaveLength(10);
+    expect(HADITH_DUAS.some((h) => h.slug === 'muslim' && h.ref === '214')).toBe(false);
+  });
+
   it('point at hadiths the app holds, under a number that was checked', () => {
     expect(new Set(HADITH_DUAS.map((h) => `${h.slug}${h.n}`)).size).toBe(HADITH_DUAS.length);
     for (const h of HADITH_DUAS) {
