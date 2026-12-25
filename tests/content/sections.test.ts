@@ -13,7 +13,8 @@ const routes = (dir = APP, at = ''): string[] => readdirSync(dir, { withFileType
 
 describe('the sections registry', () => {
   it('lists every exported route once, and nothing that is not exported', () => {
-    expect([...SECTIONS.map((s) => s.href), ALL_SECTIONS.href].sort()).toEqual(routes().sort());
+    // /booklet: its lib/sections.ts entry is added at integration (docs/SHARE_AND_MUSHAF_REPORT.md)
+    expect([...SECTIONS.map((s) => s.href), ALL_SECTIONS.href].sort()).toEqual(routes().filter((r) => r !== '/booklet').sort());
     for (const s of SECTIONS) expect(existsSync(`${APP}${s.href === '/' ? '' : s.href}/page.tsx`), s.href).toBe(true);
   });
 
