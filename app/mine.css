@@ -8,8 +8,6 @@
 .my-glass, :is(.my-wrap, .my-backup) .adhkar-card { color: rgba(var(--t-read), var(--flat, 0.96)); font-size: calc(15px * var(--type-scale)); line-height: 1.7; }
 .my-glass { box-sizing: border-box; align-self: stretch; min-width: 0; margin: 0; padding: 14px 16px; gap: 10px; }
 .my-glass p, :is(.my-wrap, .my-backup) .adhkar-card p { margin: 0; }
-/* app.css has a later, faint .adhkar-card: here the surface is solid again */
-:is(.my-wrap, .my-backup) .adhkar-card { background: var(--read-surface); border-color: var(--read-edge); }
 .my-read > .adhkar-rep { align-self: flex-start; }
 .my-item, .my-read, .my-form, .my-backup, .my-reminder, .my-day, .my-tasks, .my-preview { display: flex; flex-direction: column; gap: 10px; }
 .my-item { gap: 6px; }
