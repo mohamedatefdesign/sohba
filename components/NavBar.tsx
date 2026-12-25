@@ -7,7 +7,7 @@ import { willReturnTo } from './shellScroll';
 /**
  * The phone's navigation bar: a large title in the page that hands over to a
  * small centred one in the bar once it has scrolled away. A screen reached
- * through «المزيد» gets a way back to it; a tab's own screen gets none.
+ * through «الأقسام» gets a way back to it; a tab's own screen gets none.
  */
 export default function NavBar({
   title,
@@ -24,7 +24,7 @@ export default function NavBar({
   barTitle?: string;
   sub?: ReactNode;
   back?: boolean;
-  /** a level inside the screen: back goes up to it instead of to «المزيد».
+  /** a level inside the screen: back goes up to it instead of to «الأقسام».
       a level with its own address is a link, one without is a button */
   up?: ({ label: string; onUp: () => void; href?: undefined } | { label: string; href: string; onUp?: undefined }) | null;
   icon?: ReactNode;
@@ -64,7 +64,7 @@ export default function NavBar({
         ) : back ? (
           <Link href="/more" scroll={false} className="nav-up" onClick={() => willReturnTo('/more')}>
             <IconChevron className="nav-back-ico" />
-            <span>المزيد</span>
+            <span>الأقسام</span>
           </Link>
         ) : null}
         <span className="nav-small" aria-hidden="true">{barTitle ?? title}</span>

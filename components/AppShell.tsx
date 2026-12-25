@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation';
 import { APP } from '@/lib/config';
 import { clock, nextPrayer } from '@/lib/prayer';
 import { NowProvider, useNow } from '@/lib/useNow';
-import { IconClock, IconHome, IconMoon, IconMore, IconPlay, IconQuran } from './icons';
-import { SECTIONS } from '@/lib/sections';
+import { IconClock, IconHome, IconMoon, IconPlay, IconQuran } from './icons';
+import { ALL_SECTIONS, SECTIONS } from '@/lib/sections';
 import { loadPlace, usePlace } from '@/lib/place';
 import { loadPrefs, useFontId, useMethodId, usePrefsLoaded } from '@/lib/prefs';
 import { PlaceBar } from './PlaceBar';
@@ -15,14 +15,15 @@ import { Slot } from './Screen';
 import { routeOf, sectionOf, tabOf, tabTap } from './shellNav';
 import { memory, restoreScroll, scrolledTo, willReturnTo } from './shellScroll';
 
-const NAV = SECTIONS.map((s) => ({ href: s.href, label: s.side ?? s.name, Icon: s.Icon }));
+// every section, and after home the page that lists and searches them
+const NAV = [SECTIONS[0], { ...ALL_SECTIONS, side: undefined }, ...SECTIONS.slice(1)].map((s) => ({ href: s.href, label: s.side ?? s.name, Icon: s.Icon }));
 
 const TABS = [
   { href: '/', label: 'الرئيسية', Icon: IconHome },
   { href: '/quran', label: 'المصحف', Icon: IconQuran },
   { href: '/listen', label: 'استماع', Icon: IconPlay },
   { href: '/times', label: 'المواقيت', Icon: IconClock },
-  { href: '/more', label: 'المزيد', Icon: IconMore },
+  { href: ALL_SECTIONS.href, label: ALL_SECTIONS.tab, Icon: ALL_SECTIONS.Icon },
 ];
 
 function SidebarFoot() {
@@ -127,7 +128,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <nav className="mock-tabs">
               {TABS.map(({ href, label, Icon }) => {
-                // screens without a tab of their own are reached through «المزيد»
+                // screens without a tab of their own are reached through «الأقسام»
                 const on = tabOf(path) === href;
                 return (
                   <Link key={href} href={href} scroll={false} onClick={(e) => tapTab(e, href)} className={`mock-tab${on ? ' is-active' : ''}`} aria-current={path === href ? 'page' : undefined}>
