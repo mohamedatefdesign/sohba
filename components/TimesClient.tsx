@@ -7,6 +7,7 @@ import { useNow } from '@/lib/useNow';
 import Screen from './Screen';
 import NavBar from './NavBar';
 import AdhanCard from './AdhanCard';
+import NightCard from './calc/NightCard';
 import { getPlace, placeLabel, usePlace } from '@/lib/place';
 import { methodLabel } from '@/lib/solar';
 
@@ -147,6 +148,8 @@ function TimesDesk() {
         </section>
       </div>
 
+      <NightCard />
+
       <AdhanCard variant="desk" />
     </>
   );
@@ -230,6 +233,8 @@ function TimesMob() {
           </div>
         </>
       )}
+
+      <NightCard />
 
       <AdhanCard variant="mob" />
 
