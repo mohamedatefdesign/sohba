@@ -55,6 +55,8 @@ function rawOf(key: string): string | null {
 export function same(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  // before any key is listed: a huge array is refused for the price of its length
+  if (Array.isArray(a) && a.length !== (b as unknown[]).length) return false;
   const ka = Object.keys(a);
   if (ka.length !== Object.keys(b).length) return false;
   return ka.every((k) => Object.hasOwn(b, k) && same((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));

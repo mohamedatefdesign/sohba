@@ -2,7 +2,7 @@
 // export, import and the quiet line about the last backup
 import { useEffect, useState } from 'react';
 import { arNum } from '@/components/Count';
-import { MAX_BYTES, TOO_BIG, applyBackup, buildBackup, hasData, parseBackup, summary, type Backup, type Mode } from '@/lib/mine/backup';
+import { MAX_BYTES, TOO_BIG, applyBackup, buildBackup, hasData, parseBackup, somethingToKeep, summary, type Backup, type Mode } from '@/lib/mine/backup';
 import { BACKUP, remindBackup } from '@/lib/mine/schemas';
 import { update } from '@/lib/mine/store';
 import { useCollection } from '@/lib/mine/use';
@@ -133,7 +133,7 @@ export default function BackupPanel({ className = 'adhkar-card' }: { className?:
   const take = async (mode: Mode) => {
     if (!file) return;
     // replacing keeps a copy of what was here first; closing the share sheet stops it
-    if (mode === 'replace' && hasData()) {
+    if (mode === 'replace' && somethingToKeep()) {
       const kept = await exportNow(tz);
       if (!kept.ok) return setError(kept.error);
     }

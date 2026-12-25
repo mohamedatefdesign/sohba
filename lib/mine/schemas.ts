@@ -13,13 +13,15 @@ export const cleanLine = (s: string) => cleanText(s.replace(/\s+/g, ' '));
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : {});
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+/** cut to its limit before anything walks it: a huge array costs nothing */
+const arr = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : []);
 const text = (v: unknown, max: number, line = false): string | null =>
   typeof v === 'string' && v.length > 0 && v.length <= max && (line ? cleanLine(v) : cleanText(v)) === v ? v : null;
 const int = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
 const time = (v: unknown): v is number => int(v, 0, 8.64e15);
 const ID = /^[a-z]{8,24}$/;
-const isId = (v: unknown): v is string => typeof v === 'string' && ID.test(v);
+// an id is used as an object key: «constructor» is letters too
+const isId = (v: unknown): v is string => typeof v === 'string' && ID.test(v) && !(v in Object.prototype);
 
 /** letters only: the reader keys its place by it, and it says nothing about its owner */
 export function newId(): string {
@@ -28,12 +30,12 @@ export function newId(): string {
   return Array.from(bytes, (b) => String.fromCharCode(97 + (b % 26))).join('');
 }
 
-/** the first of each key, up to the limit */
-function unique<T>(list: (T | null)[], key: (x: T) => string, max: number): T[] {
+/** the first of each key */
+function unique<T>(list: (T | null)[], key: (x: T) => string): T[] {
   const seen = new Set<string>();
   const out: T[] = [];
   for (const x of list) {
-    if (x === null || out.length >= max) continue;
+    if (x === null) continue;
     const k = key(x);
     if (seen.has(k)) continue;
     seen.add(k);
@@ -82,7 +84,7 @@ export type Favorites = { items: Favorite[] };
 export const FAVORITES: Schema<Favorites> = {
   name: 'favorites',
   empty: () => ({ items: [] }),
-  parse: (v) => ({ items: unique(arr(obj(v).items).map(favorite), refKey, LIMITS.favorites) }),
+  parse: (v) => ({ items: unique(arr(obj(v).items, LIMITS.favorites).map(favorite), refKey) }),
 };
 
 export const isFavorite = (f: Favorites, r: Ref) => f.items.some((x) => refKey(x) === refKey(r));
@@ -106,7 +108,7 @@ function item(v: unknown): Item | null {
   return { id: x.id, text: t, count: x.count };
 }
 
-const items = (v: unknown) => unique(arr(v).map(item), (x) => x.id, LIMITS.items);
+const items = (v: unknown) => unique(arr(v, LIMITS.items).map(item), (x) => x.id);
 
 export type Adhkar = { items: Item[] };
 export const ADHKAR: Schema<Adhkar> = {
@@ -130,7 +132,7 @@ export type Duas = { lists: DuaList[] };
 export const DUAS: Schema<Duas> = {
   name: 'duas',
   empty: () => ({ lists: [] }),
-  parse: (v) => ({ lists: unique(arr(obj(v).lists).map(duaList), (x) => x.id, LIMITS.lists) }),
+  parse: (v) => ({ lists: unique(arr(obj(v).lists, LIMITS.lists).map(duaList), (x) => x.id) }),
 };
 
 export function move<T>(list: T[], from: number, by: -1 | 1): T[] {
@@ -190,12 +192,12 @@ export const TRACKING: Schema<Tracking> = {
     const days: [string, string[]][] = [];
     for (const [day, done] of Object.entries(obj(x.days))) {
       if (!isDay(day)) continue;
-      const list = unique(arr(done).map((d) => (isTask(d) ? d : null)), (d) => d, FIXED_TASKS.length + LIMITS.custom * 4);
+      const list = unique(arr(done, FIXED_TASKS.length + LIMITS.custom * 4).map((d) => (isTask(d) ? d : null)), (d) => d);
       if (list.length) days.push([day, list]);
     }
     days.sort((a, b) => a[0].localeCompare(b[0]));
     return {
-      custom: unique(arr(x.custom).map(custom), (c) => c.id, LIMITS.custom),
+      custom: unique(arr(x.custom, LIMITS.custom).map(custom), (c) => c.id),
       days: Object.fromEntries(days.slice(-LIMITS.days)),
     };
   },

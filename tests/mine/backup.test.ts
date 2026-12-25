@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import adhkar from '@/data/adhkar-full.json';
-import { MAX_BYTES, applyBackup, buildBackup, hasData, parseBackup, summary } from '@/lib/mine/backup';
+import { hadithNumber, numberingNote } from '@/lib/hadithRef';
+import { MAX_BYTES, applyBackup, buildBackup, hasData, parseBackup, somethingToKeep, summary } from '@/lib/mine/backup';
+import { parseSaved } from '@/lib/reader';
 import { resolveDhikr, resolveHadith } from '@/lib/mine/refs';
-import { ADHKAR, DUAS, FAVORITES, TRACKING, newId, textHash, setDone, toggleFavorite } from '@/lib/mine/schemas';
+import { ADHKAR, DUAS, FAVORITES, LIMITS, TRACKING, newId, textHash, setDone, toggleFavorite } from '@/lib/mine/schemas';
 import { PREFIX, read, update } from '@/lib/mine/store';
 import { wirdDone } from '@/lib/mine/wirdDone';
 import { ADHKAR_TOTAL, TASBIH_TARGET, quranPortion } from '@/lib/portion';
@@ -170,6 +172,63 @@ describe('import', () => {
     storage.map.set(`${PREFIX}adhkar`, '{"v":9,"data":{}}');
     expect(applyBackup(backup, 'replace', 5).ok).toBe(false);
     expect(storage.map.get(`${PREFIX}adhkar`)).toBe('{"v":9,"data":{}}');
+  });
+});
+
+describe('security review findings', () => {
+  const person = (id: string, note: string) => ({ id, kind: 'person' as const, name: 'نفس الاسم', note, items: [] });
+
+  it('survives an inherited name used as a collection or a list id', () => {
+    expect(hadithNumber('constructor', 1).sunnah).toBe(false);
+    expect(numberingNote('constructor')).toContain('ترقيم النسخة');
+    expect(DUAS.parse({ lists: [person('constructor', '')] }).lists).toEqual([]);
+  });
+
+  it('keeps two people of one name apart, with both notes', () => {
+    update(DUAS, () => ({ lists: [person('aaaaaaaaaaaa', 'الأول')] }));
+    const b = exported().backup;
+    update(DUAS, () => ({ lists: [person('bbbbbbbbbbbb', 'التاني')] }));
+    applyBackup(b, 'merge', 1);
+    expect(read(DUAS).lists.map((l) => l.note)).toEqual(['التاني', 'الأول']);
+  });
+
+  it('counts settings and places as something a replace must keep a copy of', () => {
+    expect(somethingToKeep()).toBe(false);
+    storage.map.set('sohba.sabha.v1', '{"count":3,"laps":1,"total":36,"target":33,"day":"Fri Dec 25 2026"}');
+    expect(hasData()).toBe(false);
+    expect(somethingToKeep()).toBe(true);
+  });
+
+  it('refuses a wird day that would be dropped, and a merge that would outgrow the rules', () => {
+    seed();
+    const day = (chunks: number[]) => JSON.stringify({ plan: 'khatma', start: '2026-12-01', days: { '2026-12-20': { chunks, adhkar: 0, tasbih: 0 } } });
+    expect(tamper((v) => { v.keys['sohba.wird.v2'] = day(Array.from({ length: 201 }, (_, i) => i)); }).ok).toBe(false);
+    const b = exported().backup;
+    b.keys['sohba.wird.v2'] = day(Array.from({ length: 150 }, (_, i) => i));
+    storage.map.set('sohba.wird.v2', day(Array.from({ length: 150 }, (_, i) => i + 150)));
+    const before = new Map(storage.map);
+    expect(applyBackup(b, 'merge', 1).ok).toBe(false);
+    expect(storage.map).toEqual(before);
+  });
+
+  it('cuts a huge array before walking it', () => {
+    let touched = 0;
+    const huge = Array.from({ length: 100000 }, () => ({ get id() { touched++; return 'x'; } }));
+    ADHKAR.parse({ items: huge });
+    expect(touched).toBeLessThanOrEqual(LIMITS.items);
+    seed();
+    expect(tamper((v) => { v.mine.adhkar.items = Array(100000).fill(0); }).ok).toBe(false);
+  });
+
+  it('reads a wird record with non-numbers as not done, without throwing', () => {
+    const chunks = quranPortion('khatma', 0).chunks.map((c) => c.key);
+    const state = { plan: 'khatma' as const, start: '2026-12-25', days: { '2026-12-25': { chunks, adhkar: { toString: 1, valueOf: 1 } as unknown as number, tasbih: 999 } } };
+    expect(wirdDone(state, '2026-12-25')).toBe(false);
+  });
+
+  it('keeps the counter place of a list longer than two hundred', () => {
+    const raw = JSON.stringify({ view: 'one', day: '2026-12-25', chapters: { mine: { at: 400, done: Array(401).fill(1) } } });
+    expect(parseSaved(raw, '2026-12-25').chapters.mine.done).toHaveLength(401);
   });
 });
 

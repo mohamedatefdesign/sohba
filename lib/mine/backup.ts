@@ -148,6 +148,8 @@ export function parseBackup(text: string): Parsed {
     if (!Object.hasOwn(EXISTING, key) || typeof raw !== 'string') return no(BROKEN);
     const good = EXISTING[key](raw);
     if (good === null) return no(BROKEN);
+    // a wird day that does not pass is not dropped quietly from an import
+    if (key === 'sohba.wird.v2' && !same(json(good), json(raw))) return no(BROKEN);
     keys[key] = good;
   }
   return { ok: true, backup: { app: 'sohba', version: 1, date: v.date, mine, keys } };
@@ -167,6 +169,12 @@ export function summary(b: Backup) {
   };
 }
 
+/** anything a «replace» could write over: the settings and places count too */
+export function somethingToKeep(): boolean {
+  const s = buildBackup(new Date(0));
+  return !s.ok || Object.keys(s.backup.keys).length > 0 || hasData();
+}
+
 export function hasData(): boolean {
   const s = buildBackup(new Date(0));
   if (!s.ok) return true;
@@ -178,12 +186,18 @@ export function hasData(): boolean {
 
 function mergeItems(mine: Item[], theirs: Item[]): Item[] {
   const out = [...mine];
-  const has = (x: Item) => out.some((y) => y.text === x.text && y.count === x.count);
+  const sig = (x: Item) => `${x.count} ${x.text}`;
+  const ids = new Set(out.map((x) => x.id));
+  const texts = new Set(out.map(sig));
+  const push = (x: Item) => {
+    out.push(x);
+    ids.add(x.id);
+    texts.add(sig(x));
+  };
   for (const x of theirs) {
-    const twin = out.find((y) => y.id === x.id);
-    if (!twin) out.push(x);
+    if (!ids.has(x.id)) push(x);
     // the same entry edited on one side: both versions are kept, once
-    else if (!has(x)) out.push({ ...x, id: newId() });
+    else if (!texts.has(sig(x))) push({ ...x, id: newId() });
   }
   return out;
 }
@@ -192,7 +206,8 @@ export function mergeMine(a: Mine, b: Mine): Mine {
   const favs = new Set(a.favorites.items.map(refKey));
   const lists = a.duas.lists.map((l) => ({ ...l }));
   for (const l of b.duas.lists) {
-    const twin = lists.find((x) => x.id === l.id) ?? lists.find((x) => x.kind === l.kind && x.name === l.name);
+    // two sections of one name are one section; two people of one name are two people
+    const twin = lists.find((x) => x.id === l.id) ?? (l.kind === 'section' ? lists.find((x) => x.kind === 'section' && x.name === l.name) : undefined);
     if (!twin) lists.push(l);
     else {
       twin.items = mergeItems(twin.items, l.items);
@@ -249,7 +264,12 @@ export function applyBackup(b: Backup, mode: Mode, now: number): { ok: true } | 
     }
     entries.push([keyOf(schema), envelope(next[name])]);
   }
-  for (const [key, value] of Object.entries(b.keys)) entries.push([key, mode === 'merge' ? mergeKey(key, stored(key), value) : value]);
+  for (const [key, value] of Object.entries(b.keys)) {
+    const out = mode === 'merge' ? mergeKey(key, stored(key), value) : value;
+    // a joined record its own rules would drop is not written
+    if (key === 'sohba.wird.v2' && !same(json(wird(out) ?? ''), json(out))) return no('دمج الورد طلع برّه الحدود، فما غيرناش حاجة.');
+    entries.push([key, out]);
+  }
   const note = read(BACKUP);
   entries.push([keyOf(BACKUP), envelope({ ...note, since: note.since ?? now })]);
   const done = writeAll(entries);

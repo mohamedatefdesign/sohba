@@ -27,26 +27,46 @@ function useAdhkarFile(wanted: boolean) {
 }
 
 type Loaded = HadithRow[] | 'missing' | 'failed' | null;
-const books = new Map<string, HadithRow[]>();
+// one request per book however many cards want it, and a few at a time
+const books = new Map<string, Promise<Loaded>>();
+const AT_ONCE = 4;
+let busy = 0;
+const queue: (() => void)[] = [];
+
+function getBook(path: string): Promise<Loaded> {
+  const known = books.get(path);
+  if (known) return known;
+  const wanted = (async (): Promise<Loaded> => {
+    if (busy >= AT_ONCE) await new Promise<void>((go) => queue.push(go));
+    else busy++;
+    try {
+      const r = await fetch(`${BASE_PATH}/data/hadith/${path}.json`);
+      if (r.status === 404) return 'missing';
+      const d: unknown = await r.json();
+      if (!r.ok || !Array.isArray(d)) throw new Error(path);
+      return d as HadithRow[];
+    } catch {
+      // asked again the next time the page opens
+      books.delete(path);
+      return 'failed';
+    } finally {
+      // the place is handed to the next one waiting
+      const next = queue.shift();
+      if (next) next();
+      else busy--;
+    }
+  })();
+  books.set(path, wanted);
+  return wanted;
+}
 
 function useBook(col: string, book: string): Loaded {
-  const path = `${col}/${book}`;
-  const [rows, setRows] = useState<Loaded>(() => books.get(path) ?? null);
+  const [rows, setRows] = useState<Loaded>(null);
   useEffect(() => {
     let live = true;
-    const known = books.get(path);
-    if (known) return setRows(known);
-    fetch(`${BASE_PATH}/data/hadith/${path}.json`)
-      .then(async (r) => {
-        if (r.status === 404) return live && setRows('missing');
-        const d: unknown = await r.json();
-        if (!r.ok || !Array.isArray(d)) throw new Error(path);
-        books.set(path, d as HadithRow[]);
-        if (live) setRows(d as HadithRow[]);
-      })
-      .catch(() => { if (live) setRows('failed'); });
+    void getBook(`${col}/${book}`).then((got) => { if (live) setRows(got); });
     return () => { live = false; };
-  }, [path]);
+  }, [col, book]);
   return rows;
 }
 
