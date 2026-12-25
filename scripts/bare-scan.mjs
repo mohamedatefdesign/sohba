@@ -206,7 +206,7 @@ export async function contrastOf(page) {
   const scroller = await page.evaluate(() => (document.querySelector('.sheet, .day-sheet, .menu-layer') ? null : document.querySelector('.app-desk')?.checkVisibility() ? '.desk-b-main' : 'window'));
   for (let step = 0; step < 4; step++) {
     const items = await page.evaluate(pieces);
-    const style = await page.addStyleTag({ content: '*, *::before, *::after, ::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; -webkit-text-stroke-color: transparent !important; text-shadow: none !important; transition: none !important; caret-color: transparent !important; }' });
+    const style = await page.addStyleTag({ content: '*, *::before, *::after, ::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; -webkit-text-stroke-color: transparent !important; text-shadow: none !important; transition: none !important; caret-color: transparent !important; outline-color: transparent !important; }' });
     await page.waitForTimeout(80);
     const png = (await page.screenshot({ animations: 'disabled' })).toString('base64');
     all.push(...await page.evaluate(measure, { items, png }));
