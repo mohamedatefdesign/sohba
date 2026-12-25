@@ -50,6 +50,23 @@ describe('the night', () => {
     expect(x.lastThird).toBeLessThan(x.fajr);
   });
 
+  it('dates each end by the instant, also for a Maghrib after midnight', () => {
+    setPlace({ id: 'geo', label: 'x', lat: 64.15, lon: -21.94, tz: 'Atlantic/Reykjavik', source: 'geo' });
+    const x = currentNight(new Date('2027-06-21T12:00:00Z'))!;
+    expect(x.from.maghrib).toBeGreaterThanOrEqual(1440);
+    expect(wall(x.maghrib).dateKey).toBe('2027-06-22');
+    expect(wall(x.fajr).dateKey).toBe('2027-06-22');
+    expect(wall(x.maghrib).minutes).toBe(x.from.maghrib - 1440);
+  });
+
+  it('divides no night where the sun does not set or does not rise', () => {
+    setPlace({ id: 'geo', label: 'x', lat: 69.65, lon: 18.96, tz: 'Europe/Oslo', source: 'geo' });
+    expect(currentNight(new Date('2027-06-21T12:00:00Z'))).toBeNull();
+    expect(currentNight(new Date('2026-12-25T12:00:00Z'))).toBeNull();
+    // the same town has ordinary nights in spring
+    expect(currentNight(new Date('2027-03-18T12:00:00Z'))).not.toBeNull();
+  });
+
   it('answers nothing when there is no night to divide', () => {
     const a = getDay(new Date(2026, 11, 25, 12))!;
     expect(nightBetween(a, a)).toBeNull();

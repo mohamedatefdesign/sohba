@@ -13,13 +13,14 @@ const hours = (m: number) => `${Math.floor(m / 60)} س ${m % 60} د`;
 export default function NightCard() {
   const now = useNow();
   const night = now ? currentNight(now) : null;
-  const middle = night ? wall(night.middle) : null;
-  const third = night ? wall(night.lastThird) : null;
+  // each row's time and date come from its instant: far north, Maghrib can be
+  // after midnight, on the next date
+  const row = (id: string, name: string, ms: number | undefined, main = false) => ({ id, name, main, ...(ms == null ? { minutes: null, dateKey: '' } : wall(ms)) });
   const rows = [
-    { id: 'maghrib', name: 'المغرب', at: night?.from.maghrib, date: night?.from.key, main: false },
-    { id: 'middle', name: 'نص الليل', at: middle?.minutes, date: middle?.dateKey, main: true },
-    { id: 'third', name: 'أول التلت الأخير', at: third?.minutes, date: third?.dateKey, main: true },
-    { id: 'fajr', name: 'الفجر', at: night?.to.fajr, date: night?.to.key, main: false },
+    row('maghrib', 'المغرب', night?.maghrib),
+    row('middle', 'نص الليل', night?.middle, true),
+    row('third', 'أول التلت الأخير', night?.lastThird, true),
+    row('fajr', 'الفجر', night?.fajr),
   ];
   return (
     <section className="calc-card">
@@ -29,17 +30,19 @@ export default function NightCard() {
       </p>
       <ul className="calc-rows">
         {rows.map((r) => {
-          const c = r.at == null ? { time: '—:—', mer: '' } : clock(r.at);
+          const c = r.minutes == null ? { time: '—:—', mer: '' } : clock(r.minutes);
           return (
             <li key={r.id} className={r.main ? 'is-main' : undefined}>
-              <span>{r.name}<small>{r.date ? dateOf(r.date) : ' '}</small></span>
+              <span>{r.name}<small>{r.dateKey ? dateOf(r.dateKey) : ' '}</small></span>
               <b><bdi className="mock-num">{c.time}</bdi> <span className="mock-mer">{c.mer}</span></b>
             </li>
           );
         })}
       </ul>
       <p className="calc-small">
-        الحساب: الليل من المغرب للفجر اللي بعده. نص الليل = المغرب + نص المدة، وأول التلت الأخير = الفجر ناقص تلت المدة. المغرب والفجر من مواقيت التطبيق.
+        الحساب: الليل من المغرب للفجر اللي بعده، بمواقيت التطبيق.<br />
+        نص الليل: المغرب ومعاه نص المدة.<br />
+        أول التلت الأخير: الفجر ناقص تلت المدة.
       </p>
     </section>
   );

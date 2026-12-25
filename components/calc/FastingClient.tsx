@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { chapterHref, CHAPTER_LIST } from '@/lib/adhkarChapters';
 import { comingDays, fastClock, type Why } from '@/lib/calc/fasting';
 import { dayNumber, parseIso } from '@/lib/calc/hijriDate';
+import { standInDay } from '@/lib/calc/night';
 import { createOwed, OWED_KEY, OWED_MAX } from '@/lib/calc/owed';
 import { placeLabel } from '@/lib/place';
 import { clock, countdown, HIJRI_TAG } from '@/lib/prayer';
@@ -37,6 +38,7 @@ function Today() {
         <span>الفجر · بداية الصيام<b><bdi className="mock-num">{fajr.time}</bdi> {fajr.mer}</b></span>
         <span>المغرب · نهاية الصيام<b><bdi className="mock-num">{maghrib.time}</bdi> {maghrib.mer}</b></span>
       </div>
+      {fast && standInDay(fast.today) ? <p className="calc-kicker">الشمس في المكان ده النهاردة مش بتغرب أو مش بتطلع، فالمواعيد دي تقديرية من حساب التطبيق.</p> : null}
     </section>
   );
 }

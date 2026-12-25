@@ -15,7 +15,23 @@ export type Night = {
   to: Day;
 };
 
+/**
+ * Where the sun does not set, or does not rise, the prayer times stand in a day
+ * of twelve hours so that there are times to show. That is no night to divide.
+ */
+export function standInDay(day: Day) {
+  const { lat } = getPlace();
+  if (day.maghrib - day.sunrise !== 720) return false;
+  const [y, m, d] = day.key.split('-').map(Number);
+  const nth = (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000 + 1;
+  // the sun's declination to a degree or so: real twelve-hour days fall near
+  // the equinoxes, far from where a stand-in can happen
+  const decl = 23.44 * Math.sin((2 * Math.PI * (284 + nth)) / 365);
+  return Math.abs(lat) + Math.abs(decl) > 85;
+}
+
 export function nightBetween(from: Day, to: Day): Night | null {
+  if (standInDay(from) || standInDay(to)) return null;
   const maghrib = instantOf(from, from.maghrib);
   const fajr = instantOf(to, to.fajr);
   const length = fajr - maghrib;
