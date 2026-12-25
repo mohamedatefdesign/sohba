@@ -766,7 +766,7 @@ body[data-theme="day"] .ticker-card .desk-hadith-src { font-weight: 500; }
    solid where the glass would hold long reading, or grow past 1000px on a
    narrow phone: iOS does not paint a blurred layer that tall
    ========================================================================== */
-.mock-part.is-long, .grp-box.is-long {
+.mock-part.is-long, .grp-box.is-long, body .set-card:has(.ph-panel), body .desk-week:has(button.desk-wrow) {
   background: var(--read-surface);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
