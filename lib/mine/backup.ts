@@ -15,8 +15,9 @@ import {
 } from './schemas';
 import { decode, envelope, keyOf, peek, read, same, writeAll, FAILURE_TEXT, type Schema } from './store';
 
-/** far above what the browser can hold for one site, so our own file always fits */
-export const MAX_BYTES = 12 * 1024 * 1024;
+/** above what the browser can hold for one site (ten million characters of up to
+    three bytes), so our own file always fits */
+export const MAX_BYTES = 40 * 1024 * 1024;
 
 export type Mine = { favorites: Favorites; adhkar: Adhkar; duas: Duas; tracking: Tracking };
 export type Backup = { app: 'sohba'; version: 1; date: string; mine: Mine; keys: Record<string, string> };
@@ -36,7 +37,10 @@ const json = (raw: string): unknown => {
   }
 };
 const oneOf = (list: readonly string[]) => (raw: string) => (list.includes(raw) ? raw : null);
-const whole = (v: unknown, max = 1e9) => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max;
+// no lower bound than this on a counter: the app's next tap must not make it invalid
+const whole = (v: unknown, max = Number.MAX_SAFE_INTEGER) => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max;
+/** a day's ticked parts are places in its portion (six at most), each once */
+const places = (v: unknown) => Array.isArray(v) && v.length <= 30 && v.every((c) => whole(c, 29)) && new Set(v).size === v.length;
 
 type Wird = { plan: 'khatma' | 'fixed'; start: string; days: Record<string, { chunks: number[]; adhkar: number; tasbih: number }> };
 
@@ -46,7 +50,7 @@ function wird(raw: string): string | null {
   const days: Wird['days'] = {};
   for (const [day, rec] of Object.entries(obj(v.days))) {
     const r = obj(rec);
-    if (!isDay(day) || !Array.isArray(r.chunks) || r.chunks.length > 200 || !r.chunks.every((c) => whole(c, 1000)) || !whole(r.adhkar) || !whole(r.tasbih)) continue;
+    if (!isDay(day) || !places(r.chunks) || !whole(r.adhkar) || !whole(r.tasbih)) continue;
     days[day] = { chunks: r.chunks as number[], adhkar: r.adhkar as number, tasbih: r.tasbih as number };
   }
   return JSON.stringify({ plan: v.plan, start: v.start, days });
@@ -214,8 +218,8 @@ export function mergeMine(a: Mine, b: Mine): Mine {
     const twin = lists.find((x) => x.id === l.id) ?? (l.kind === 'section' ? lists.find((x) => x.kind === 'section' && x.name === l.name) : undefined);
     if (!twin) lists.push(l);
     else {
+      // the device's note stays, also when it was cleared there
       twin.items = mergeItems(twin.items, l.items);
-      twin.note ||= l.note;
     }
   }
   const days: Record<string, string[]> = { ...a.tracking.days };

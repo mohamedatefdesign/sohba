@@ -12,13 +12,14 @@ import { Alert } from './common';
 
 const IMPORTED = 'sohba.mine.imported';
 
-/** the share sheet where it takes files, otherwise a download */
-async function deliver(text: string, name: string): Promise<'done' | 'cancelled'> {
+/** the share sheet where it takes files, otherwise a download. a download says
+    nothing back: the person may have closed the save dialog */
+async function deliver(text: string, name: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
   const file = new File([text], name, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
-      return 'done';
+      return 'shared';
     } catch (e) {
       if ((e as Error).name === 'AbortError') return 'cancelled';
     }
@@ -31,20 +32,27 @@ async function deliver(text: string, name: string): Promise<'done' | 'cancelled'
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  return 'done';
+  return 'downloaded';
 }
 
-async function exportNow(tz: string): Promise<{ ok: true } | { ok: false; error: string }> {
+const markExported = () => update(BACKUP, (n) => ({ ...n, last: Date.now() }));
+
+/** `sure`: the file is known to have left the app. `keep` waits for that before
+    the date of the last backup is written */
+async function exportNow(tz: string, keep = false): Promise<{ ok: true; sure: boolean } | { ok: false; error: string }> {
   const now = new Date();
   const built = buildBackup(now);
   if (!built.ok) return built;
+  let how: Awaited<ReturnType<typeof deliver>>;
   try {
-    if ((await deliver(built.text, `sohba-backup-${placeNow(now, tz).dateKey}.json`)) === 'cancelled') return { ok: false, error: '' };
+    how = await deliver(built.text, `sohba-backup-${placeNow(now, tz).dateKey}.json`);
   } catch {
     return { ok: false, error: 'التصدير ما تمّش.' };
   }
-  update(BACKUP, (n) => ({ ...n, last: now.getTime() }));
-  return { ok: true };
+  if (how === 'cancelled') return { ok: false, error: '' };
+  const sure = how === 'shared';
+  if (sure || !keep) markExported();
+  return { ok: true, sure };
 }
 
 const useDay = () => {
@@ -99,6 +107,8 @@ export default function BackupPanel() {
   const [file, setFile] = useState<Backup | null>(null);
   const [error, setError] = useState('');
   const [said, setSaid] = useState('');
+  // «replace» is waiting to hear that the downloaded copy was saved
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     try {
@@ -130,13 +140,15 @@ export default function BackupPanel() {
     }
   };
 
-  const take = async (mode: Mode) => {
+  const take = async (mode: Mode, copied = false) => {
     if (!file) return;
     // replacing keeps a copy of what was here first; closing the share sheet stops it
-    if (mode === 'replace' && somethingToKeep()) {
-      const kept = await exportNow(tz);
+    if (mode === 'replace' && !copied && somethingToKeep()) {
+      const kept = await exportNow(tz, true);
       if (!kept.ok) return setError(kept.error);
+      if (!kept.sure) return setAsking(true);
     }
+    if (copied) markExported();
     const done = applyBackup(file, mode, Date.now());
     if (!done.ok) return setError(done.error);
     try {
@@ -168,10 +180,17 @@ export default function BackupPanel() {
           <p>الملف ده اتعمل يوم {day(file.date)} وفيه:</p>
           <Counts backup={file} />
           <p>«ضيف» بيزوّد اللي في الملف على اللي عندك، ولو حاجة متغيّرة في الاتنين (اسم، ملاحظة، إعداد، أيام القضا) اللي على الجهاز هو اللي بيفضل. «بدّل» بيصدّر نسخة من اللي عندك الأول، وبعدين يحط اللي في الملف مكانه.</p>
+          {asking ? <p role="alert">نسخة من اللي عندك اتبعتت للتنزيل. اتأكد إن الملف اتحفظ قبل ما تبدّل.</p> : null}
           <div className="my-row">
-            <button type="button" className="rd-btn is-primary" onClick={() => void take('merge')}>ضيف على اللي عندي</button>
-            <button type="button" className="rd-btn" onClick={() => void take('replace')}>بدّل اللي عندي</button>
-            <button type="button" className="rd-btn" onClick={() => { setFile(null); setError(''); }}>إلغاء</button>
+            {asking ? (
+              <button type="button" className="rd-btn is-primary" onClick={() => void take('replace', true)}>الملف اتحفظ، بدّل</button>
+            ) : (
+              <>
+                <button type="button" className="rd-btn is-primary" onClick={() => void take('merge')}>ضيف على اللي عندي</button>
+                <button type="button" className="rd-btn" onClick={() => void take('replace')}>بدّل اللي عندي</button>
+              </>
+            )}
+            <button type="button" className="rd-btn" onClick={() => { setFile(null); setAsking(false); setError(''); }}>إلغاء</button>
           </div>
         </div>
       ) : null}
