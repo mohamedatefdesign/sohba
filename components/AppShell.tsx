@@ -6,7 +6,7 @@ import { APP } from '@/lib/config';
 import { clock, nextPrayer } from '@/lib/prayer';
 import { NowProvider, useNow } from '@/lib/useNow';
 import { IconClock, IconHome, IconMoon, IconPlay, IconQuran } from './icons';
-import { ALL_SECTIONS, SECTIONS } from '@/lib/sections';
+import { ALL_SECTIONS, LISTED } from '@/lib/sections';
 import { loadPlace, usePlace } from '@/lib/place';
 import { loadPrefs, useFontId, useMethodId, usePrefsLoaded } from '@/lib/prefs';
 import { PlaceBar } from './PlaceBar';
@@ -16,7 +16,7 @@ import { routeOf, sectionOf, tabOf, tabTap } from './shellNav';
 import { memory, restoreScroll, scrolledTo, willReturnTo } from './shellScroll';
 
 // every section, and after home the page that lists and searches them
-const NAV = [SECTIONS[0], { ...ALL_SECTIONS, side: undefined }, ...SECTIONS.slice(1)].map((s) => ({ href: s.href, label: s.side ?? s.name, Icon: s.Icon }));
+const NAV = [LISTED[0], { ...ALL_SECTIONS, side: undefined }, ...LISTED.slice(1)].map((s) => ({ href: s.href, label: s.side ?? s.name, Icon: s.Icon }));
 
 const TABS = [
   { href: '/', label: 'الرئيسية', Icon: IconHome },

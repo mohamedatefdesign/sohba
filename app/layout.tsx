@@ -14,6 +14,7 @@ import './app.css';
 import './theme.css';
 import './states.css';
 import './shell.css';
+import './content.css';
 
 export const metadata: Metadata = {
   title: { default: `${APP.name} — ${APP.tagline}`, template: `%s · ${APP.name}` },

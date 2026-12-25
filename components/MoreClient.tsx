@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { CHAPTER_LIST, chapterHref } from '@/lib/adhkarChapters';
 import { APP } from '@/lib/config';
 import { matches } from '@/lib/search';
-import { ALL_SECTIONS, GROUPS, SECTIONS, type Section } from '@/lib/sections';
+import { ALL_SECTIONS, GROUPS, LISTED, SECTIONS, type Section } from '@/lib/sections';
+import { findTopics, topicHref } from '@/lib/topics';
 import { Group } from './Grouped';
 import { IconAdhkar, IconChevron } from './icons';
 import NavBar from './NavBar';
@@ -12,10 +13,10 @@ import Screen from './Screen';
 import SearchField, { useKeptQuery } from './SearchField';
 import { memory, scrolledTo } from './shellScroll';
 
-type Row = Pick<Section, 'href' | 'name' | 'Icon'> & { note?: string; prefetch?: false };
+type Row = Pick<Section, 'href' | 'name' | 'Icon'> & { note?: React.ReactNode; prefetch?: false };
 
 /** a titled list: the inset group on a phone, glass cards on a wide screen */
-function Rows({ label, rows, phone }: { label: string; rows: Row[]; phone?: boolean }) {
+export function Rows({ label, rows, phone }: { label: string; rows: Row[]; phone?: boolean }) {
   if (phone) {
     return (
       <Group label={label}>
@@ -58,13 +59,14 @@ function Body({ phone }: { phone?: boolean }) {
   const router = useRouter();
   const asked = q.trim();
   const { sections, chapters } = findAll(q);
-  const first = sections[0]?.href ?? (chapters[0] ? chapterHref(chapters[0].slug) : null);
+  const topics = findTopics(q);
+  const first = sections[0]?.href ?? (topics[0] ? topicHref(topics[0].slug) : chapters[0] ? chapterHref(chapters[0].slug) : null);
   return (
     <div className="all-wrap">
       <SearchField
         value={q}
         onChange={setQ}
-        label="دوّر على قسم أو باب أذكار"
+        label="دوّر على قسم أو موضوع أو باب"
         onEnter={() => {
           if (!first) return;
           memory.save(ALL_SECTIONS.href, scrolledTo());
@@ -73,7 +75,7 @@ function Body({ phone }: { phone?: boolean }) {
       />
       {!asked ? (
         <>
-          {GROUPS.map((g) => <Rows key={g.id} phone={phone} label={g.label} rows={SECTIONS.filter((s) => s.group === g.id)} />)}
+          {GROUPS.map((g) => <Rows key={g.id} phone={phone} label={g.label} rows={LISTED.filter((s) => s.group === g.id)} />)}
           <section className="stub">
             <h2>{APP.name} · {APP.tagline}</h2>
             <p>مواقيت الصلاة بتتحسب على جهازك (وطريقة الحساب من الإعدادات) · البث من mp3quran · المصحف بالرسم العثماني من مشروع quran-api · الأذكار من حصن المسلم.</p>
@@ -83,6 +85,9 @@ function Body({ phone }: { phone?: boolean }) {
       ) : first ? (
         <>
           {sections.length ? <Rows phone={phone} label="الأقسام" rows={sections} /> : null}
+          {topics.length ? (
+            <Rows phone={phone} label="المواضيع" rows={topics.map((t) => ({ href: topicHref(t.slug), name: t.title, Icon: IconAdhkar, prefetch: false as const }))} />
+          ) : null}
           {chapters.length ? (
             <Rows phone={phone} label="أبواب الأذكار" rows={chapters.map((c) => ({ href: chapterHref(c.slug), name: c.name, Icon: IconAdhkar, prefetch: false as const }))} />
           ) : null}

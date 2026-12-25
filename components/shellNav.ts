@@ -7,11 +7,15 @@ export const routeOf = (pathname: string | null) => (pathname ?? '/').replace(/\
 
 export const isTabRoot = (path: string) => (TAB_ROOTS as readonly string[]).includes(path);
 
-/** the screen a path belongs to: a chapter page is part of the adhkar screen */
-export const sectionOf = (path: string) => (path.startsWith('/adhkar/') ? '/adhkar' : path);
+/** the screen a path belongs to: a chapter page is part of the adhkar screen, and
+    a topic or a dua list is part of the topics screen */
+export const sectionOf = (path: string) => {
+  if (path.startsWith('/adhkar/')) return '/adhkar';
+  return path.startsWith('/topics/') || path === '/quran-duas' || path === '/hadith-duas' ? '/topics' : path;
+};
 
 /** whose scroll position is kept: the tabs, and the chapter index under them */
-export const isRemembered = (path: string) => isTabRoot(path) || path === '/adhkar';
+export const isRemembered = (path: string) => isTabRoot(path) || ['/adhkar', '/topics', '/quran-duas'].includes(path);
 
 /** the tab a screen lives under: screens without one of their own are under «المزيد» */
 export const tabOf = (path: string) => (isTabRoot(path) ? path : '/more');
