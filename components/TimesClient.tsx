@@ -91,7 +91,7 @@ function TimesDesk() {
                 <span className="mock-mer">{nextClock?.mer ?? ''}</span>
               </div>
             </div>
-            <span className="desk-now-count">باقي <Countdown minutesLeft={next?.minutesLeft ?? null} /></span>
+            <span className="desk-now-count">باقي <Countdown plain minutesLeft={next?.minutesLeft ?? null} /></span>
           </div>
           <span className="desk-bar" aria-hidden="true"><span style={{ width: `${next ? Math.round(next.progress * 100) : 0}%` }} /></span>
           <div className="desk-now-list">
@@ -200,7 +200,7 @@ function TimesMob() {
                 <div className={`mob-row${isNext ? ' is-next' : ''}${past ? ' is-past' : ''}`} key={r.key}>
                   <div>
                     <div className="mob-row-name">{r.name}</div>
-                    <div className="mob-row-note">{isNext ? <>الصلاة الجاية · باقي <Countdown minutesLeft={next!.minutesLeft} /></> : !r.isPrayer ? 'مش صلاة — بيحدد آخر وقت الفجر' : past ? 'عدّت' : <span aria-hidden="true">&nbsp;</span>}</div>
+                    <div className="mob-row-note">{isNext ? <>الصلاة الجاية · <span className="cd-plain">باقي <Countdown plain minutesLeft={next!.minutesLeft} /></span></> : !r.isPrayer ? 'مش صلاة — بيحدد آخر وقت الفجر' : past ? 'عدّت' : <span aria-hidden="true">&nbsp;</span>}</div>
                   </div>
                   <div className="mob-row-time"><bdi className="mock-num">{c.time}</bdi><span className="mock-mer">{c.mer}</span></div>
                 </div>

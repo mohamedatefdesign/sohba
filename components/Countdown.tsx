@@ -1,12 +1,22 @@
-import { pad2, timeLeft } from '@/lib/countdown';
+import { hms, pad2, timeLeft } from '@/lib/countdown';
 
 /**
- * A ticking h:mm:ss with each part named under it. The digits are hidden from a
- * screen reader, which gets hours and minutes as plain text that is not a live
- * region, so nothing is announced as the seconds pass.
+ * A ticking h:mm:ss. The big form names each part under it; `plain` is the one
+ * line for rows and chips. The digits are hidden from a screen reader, which
+ * gets hours and minutes as plain text that is not a live region, so nothing is
+ * announced as the seconds pass.
  */
-export default function Countdown({ minutesLeft }: { minutesLeft: number | null }) {
+export default function Countdown({ minutesLeft, plain }: { minutesLeft: number | null; plain?: boolean }) {
   const left = minutesLeft == null ? null : timeLeft(minutesLeft);
+  const spoken = left ? <span className="sr-only">{left.h} ساعة و{left.m} دقيقة</span> : null;
+  if (plain) {
+    return (
+      <span className="cd cd-plain">
+        <bdi className="mock-num" aria-hidden="true">{left ? hms(left) : '—'}</bdi>
+        {spoken}
+      </span>
+    );
+  }
   const parts = [
     { unit: 'ساعة', value: left ? String(left.h) : '—' },
     { unit: 'دقيقة', value: left ? pad2(left.m) : '—' },
@@ -22,7 +32,7 @@ export default function Countdown({ minutesLeft }: { minutesLeft: number | null 
           </span>
         ))}
       </span>
-      {left ? <span className="sr-only">{left.h} ساعة و{left.m} دقيقة</span> : null}
+      {spoken}
     </span>
   );
 }

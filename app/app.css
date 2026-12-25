@@ -1309,17 +1309,19 @@ a:active,
 .mob-row.is-past { opacity: 0.85; }
 .pg-nav:disabled { opacity: 0.45; }
 
-/* h:mm:ss with its units, always left to right. each column is as wide as its
-   unit word, so a tick moves nothing */
+/* h:mm:ss with its units, always left to right. a column is as wide as its
+   digits and the unit word takes no width, so both colons sit evenly; the
+   digits are tabular, so a tick moves nothing */
 .cd-grid { display: inline-flex; direction: ltr; align-items: baseline; white-space: nowrap; letter-spacing: 0; }
 .cd-part { display: inline-flex; align-items: baseline; }
-.cd-sep { padding-inline: 1px; }
-.cd-col { display: inline-grid; justify-items: center; min-width: 2ch; }
+.cd-sep { padding-inline: 0.14em; }
+.cd-col { display: inline-grid; justify-items: center; }
 /* full ink: these are the smallest words on the row, over a lit card */
-.cd-unit { font-size: calc(13px * var(--type-scale)); font-weight: 400; line-height: 1.5; color: rgba(var(--t-ink), 1); }
+.cd-unit { width: 0; display: flex; justify-content: center; font-size: calc(13px * var(--type-scale)); font-weight: 400; line-height: 1.5; color: rgba(var(--t-ink), 1); }
 
 /* photo 04 shows a bright patch through the next row's glass: white holds 4.5 there */
-body[data-theme="night"] .mob-row.is-next :is(.cd-grid, .cd-unit) { color: #fff; }
+body[data-theme="night"] .mob-row.is-next .cd-plain { color: #fff; }
+.cd-plain { white-space: nowrap; }
 
 /* the wide «باقي» chip takes its own line when the large type leaves no room
    beside the time; the brighter accent holds 4.5 over photo 18 */
