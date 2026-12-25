@@ -171,7 +171,8 @@ export function skyPhase(now: Date, day: Day): SkyPhase {
     return { kind: 'night', label: 'قبل الفجر' };
   }
   if (m < day.sunrise) return { kind: 'dawn', label: 'وقت الفجر' };
-  if (m < day.maghrib - DUSK_WINDOW) return { kind: 'day', label: 'وقت الضحى' };
+  // the daylight hours keep one sky and are named by the last prayer passed
+  if (m < day.maghrib - DUSK_WINDOW) return { kind: 'day', label: m < day.dhuhr ? 'وقت الضحى' : m < day.asr ? 'بعد الظهر' : 'بعد العصر' };
   if (m < day.maghrib) return { kind: 'dusk', label: 'قبل الغروب' };
   if (m < day.isha) return { kind: 'dusk', label: 'بعد المغرب' };
   return { kind: 'night', label: 'بعد العشاء' };
