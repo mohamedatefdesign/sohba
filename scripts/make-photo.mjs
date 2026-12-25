@@ -16,10 +16,14 @@ const DAY = { knee: 178, limit: 104 };
 // for night pictures with large bright areas (lamps, pale vaults, a sunset):
 // without it their scrim would have to be so dark that little is left
 const DIM = { knee: 46, limit: 104 };
+// DIM flattened the sun of 01 and its glow into one grey disc. the same curve,
+// then only the blown-out highlights are given back some light, in the gold of
+// the sunset around them: white keeps no hue of its own to preserve
+const SUN = { ...DIM, sun: { from: 222, lift: 62, gold: [255, 184, 96] } };
 
 // id = the original's place in the folder, sorted by file name
 const PHOTOS = {
-  '01': ['wide', DIM], '02': ['phone', NIGHT], '03': ['phone', DIM], '04': ['phone', NIGHT],
+  '01': ['wide', SUN], '02': ['phone', NIGHT], '03': ['phone', DIM], '04': ['phone', NIGHT],
   '05': ['phone', NIGHT], '06': ['phone', NIGHT], '07': ['wide', NIGHT], '08': ['wide', DIM],
   10: ['wide', NIGHT], 11: ['phone', NIGHT], 12: ['phone', DIM], 14: ['phone', DIM],
   15: ['wide', DIM], 16: ['phone', DIM], 17: ['phone', DAY], 18: ['wide', NIGHT],
@@ -39,6 +43,20 @@ function curve({ knee, limit }) {
   return limit > knee ? (y) => (y <= knee ? y : knee + ease(y - knee)) : (y) => (y >= knee ? y : knee - ease(knee - y));
 }
 
+// brighter and warmer the closer the original was to white
+function glow(data, i, to, y, { from, lift, gold }) {
+  const t = Math.min(1, (y - from) / (255 - from));
+  const s = t * t * (3 - 2 * t);
+  const want = to + lift * s;
+  const goldY = 0.2126 * gold[0] + 0.7152 * gold[1] + 0.0722 * gold[2];
+  // full gold early, so the rim is warm and not grey
+  const warm = Math.min(1, t * 2.5);
+  for (let c = 0; c < 3; c++) {
+    const own = data[i + c] * (want / to);
+    data[i + c] = Math.min(255, Math.round(own + (gold[c] * (want / goldY) - own) * warm));
+  }
+}
+
 // moves each pixel's lightness along the curve and keeps its hue: darkening
 // scales the colour, lifting blends it toward white
 async function toned(pipeline, tone) {
@@ -52,6 +70,7 @@ async function toned(pipeline, tone) {
       const v = data[i + c];
       data[i + c] = Math.round(to < y ? v * (to / y) : v + (255 - v) * ((to - y) / (255 - y)));
     }
+    if (tone.sun && y > tone.sun.from) glow(data, i, to, y, tone.sun);
   }
   return () => sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } });
 }
