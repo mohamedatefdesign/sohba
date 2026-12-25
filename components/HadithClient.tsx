@@ -136,7 +136,7 @@ function Body({ phone }: { phone?: boolean }) {
         sub={<>٩ مجموعات · <bdi className="mock-num">{ar(36064)}</bdi> حديثًا</>}
       />
     ) : null}
-    <div className="adhkar-wrap">
+    <div className="adhkar-wrap" ref={root}>
       {/* where the text comes from, said on the page and not only in a footnote */}
       <p className="had-credit">
         مصدر نصوص الأحاديث:{' '}
