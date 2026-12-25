@@ -1,0 +1,11 @@
+:HL["/sohba/_next/static/chunks/347w0k2eiyd49.css","style"]
+:HL["/sohba/_next/static/chunks/3qyp3e__xwzb4.css","style"]
+:HL["/sohba/_next/static/chunks/0iv_6t_v4cvbn.css","style"]
+:HC["/",""]
+:HL["/sohba/_next/static/media/plex-400-arabic.3ik2qu-u9tgho.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/sohba/_next/static/media/plex-600-arabic.0da8nscnv1nkd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"slug","t":"d","k":"thanking","s":[]},"h":131168,"c":"$Q4"}]]
+2:[["children",{"s":"adhkar","h":262240,"c":"$Q3"}]]
+1:[["children",{"s":"(app)","h":262208,"c":"$Q2"}]]
+0:{"b":"K0I_gt3LJT_Rr9SBMSNwm","t":{"t":{"s":"","h":262160,"c":"$Q1"}}}
