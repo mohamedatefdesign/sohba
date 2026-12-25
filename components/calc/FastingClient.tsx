@@ -7,8 +7,9 @@ import { dayNumber, parseIso } from '@/lib/calc/hijriDate';
 import { standInDay } from '@/lib/calc/night';
 import { createOwed, OWED_KEY, OWED_MAX } from '@/lib/calc/owed';
 import { placeLabel } from '@/lib/place';
-import { clock, countdown, HIJRI_TAG } from '@/lib/prayer';
+import { clock, HIJRI_TAG } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
+import Countdown from '../Countdown';
 import CalcScreen from './CalcScreen';
 import { hijriMonthOn, shortDate } from './format';
 
@@ -31,8 +32,7 @@ function Today() {
       <p className="calc-kicker">{fast ? `${fast.today.weekday} · ${fast.today.hijriDay} ${fast.today.hijriMonth} · ${HIJRI_TAG} · ${placeLabel()}` : 'النهاردة'}</p>
       <p className="calc-count">
         <span>{!fast ? 'باقي' : fast.ahead === 'maghrib' ? 'باقي على المغرب' : fast.ahead === 'fajr' ? 'باقي على الفجر' : 'باقي على فجر بكرة'}</span>
-        <bdi className="mock-num">{fast ? countdown(Math.ceil(fast.minutesLeft)) : '—:—'}</bdi>
-        <span>ساعة : دقيقة</span>
+        <Countdown minutesLeft={fast?.minutesLeft ?? null} />
       </p>
       <div className="calc-ends">
         <span>الفجر · بداية الصيام<b><bdi className="mock-num">{fajr.time}</bdi> {fajr.mer}</b></span>

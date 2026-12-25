@@ -81,7 +81,7 @@ function Counts({ backup }: { backup: Backup }) {
   const c = summary(backup);
   const rows: [string, number][] = [
     ['المفضلة', c.favorites], ['أذكاري', c.adhkar], ['أقسام الأدعية', c.sections], ['الأحباب', c.people], ['الأدعية', c.duas],
-    ['أيام المتابعة', c.days], ['أيام الورد', c.wirdDays], ['إعدادات ومواضع محفوظة', c.settings],
+    ['أيام المتابعة', c.days], ['أيام الورد', c.wirdDays], ['أيام للقضا', c.owed], ['إعدادات ومواضع محفوظة', c.settings],
   ];
   return (
     <dl className="my-counts">
@@ -167,7 +167,7 @@ export default function BackupPanel() {
         <div className="adhkar-card my-preview">
           <p>الملف ده اتعمل يوم {day(file.date)} وفيه:</p>
           <Counts backup={file} />
-          <p>«ضيف» بيزوّد اللي في الملف على اللي عندك، ولو حاجة متغيّرة في الاتنين (اسم، ملاحظة، إعداد) اللي على الجهاز هو اللي بيفضل. «بدّل» بيصدّر نسخة من اللي عندك الأول، وبعدين يحط اللي في الملف مكانه.</p>
+          <p>«ضيف» بيزوّد اللي في الملف على اللي عندك، ولو حاجة متغيّرة في الاتنين (اسم، ملاحظة، إعداد، أيام القضا) اللي على الجهاز هو اللي بيفضل. «بدّل» بيصدّر نسخة من اللي عندك الأول، وبعدين يحط اللي في الملف مكانه.</p>
           <div className="my-row">
             <button type="button" className="rd-btn is-primary" onClick={() => void take('merge')}>ضيف على اللي عندي</button>
             <button type="button" className="rd-btn" onClick={() => void take('replace')}>بدّل اللي عندي</button>

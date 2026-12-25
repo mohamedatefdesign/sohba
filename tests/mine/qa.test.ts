@@ -81,6 +81,7 @@ describe('adversarial data handling', () => {
       'sohba.place.declined': '1', 'sohba.photos': JSON.stringify({ phone: {}, wide: {} }),
       'sohba.adhkar.reader': JSON.stringify({ view: 'one', day: '2026-12-25', chapters: { mine: { at: 1, done: [3] } } }),
       'sohba.quran.pos': JSON.stringify({ surah: 1, ayah: 2 }), 'sohba.quran.reciter': 'Alafasy_128kbps',
+      'sohba.fasting.owed': '12',
       'sohba.sabha.v1': JSON.stringify({ count: 3, laps: 1, total: 36, target: 33, day: 'Fri Dec 25 2026' }),
     };
     // Include a voice selected from the app's own valid options.

@@ -55,7 +55,9 @@
 .calc-hero { display: flex; flex-direction: column; gap: 8px; text-align: center; }
 .calc-kicker { margin: 0; font-size: calc(13.5px * var(--type-scale)); line-height: 1.7; }
 .calc-count { display: flex; flex-direction: column; align-items: center; margin: 0; font-size: calc(14px * var(--type-scale)); }
-.calc-count bdi { font-size: calc(52px * var(--type-scale)); font-weight: 700; line-height: 1.2; }
+/* the same h:mm:ss as the times page; capped so ten hours fit 320 at the largest type */
+.calc-count .cd-grid { font-size: min(calc(48px * var(--type-scale)), 14vw); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.app-desk .calc-count .cd-grid { font-size: calc(52px * var(--type-scale)); }
 .calc-ends { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 8px 16px; font-size: calc(13.5px * var(--type-scale)); }
 .calc-ends span { display: flex; flex-direction: column; }
 .calc-ends b { font-size: calc(19px * var(--type-scale)); font-weight: 600; }

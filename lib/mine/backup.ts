@@ -3,6 +3,7 @@
 // run or read as markup.
 import { RECITERS } from '@/components/live';
 import { ADHAN_VOICES } from '@/lib/adhan';
+import { OWED_KEY, parseOwed } from '@/lib/calc/owed';
 import { PHOTOS_KEY, parsePhotoChoice } from '@/lib/photos';
 import { parsePlace } from '@/lib/place';
 import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS } from '@/lib/prefs';
@@ -87,6 +88,8 @@ export const EXISTING: Record<string, (raw: string) => string | null> = {
     if (typeof v.on !== 'boolean' || !ADHAN_VOICES.some((x) => x.id === v.voice) || ![0, 5, 10, 15].includes(v.offset as number)) return null;
     return JSON.stringify({ on: v.on, voice: v.voice, offset: v.offset });
   },
+  // days to make up: merge keeps the device's own number, as for any other key
+  [OWED_KEY]: (raw) => (/^\d{1,4}$/.test(raw) ? String(parseOwed(raw)) : null),
 };
 
 const stored = (key: string) => {
@@ -165,7 +168,8 @@ export function summary(b: Backup) {
     duas: lists.reduce((n, l) => n + l.items.length, 0),
     days: Object.keys(b.mine.tracking.days).length,
     wirdDays: b.keys['sohba.wird.v2'] ? Object.keys((json(b.keys['sohba.wird.v2']) as Wird).days).length : 0,
-    settings: Object.keys(b.keys).filter((k) => k !== 'sohba.wird.v2').length,
+    owed: parseOwed(b.keys[OWED_KEY] ?? null),
+    settings: Object.keys(b.keys).filter((k) => k !== 'sohba.wird.v2' && k !== OWED_KEY).length,
   };
 }
 
@@ -179,7 +183,7 @@ export function hasData(): boolean {
   const s = buildBackup(new Date(0));
   if (!s.ok) return true;
   const c = summary(s.backup);
-  return c.favorites + c.adhkar + c.sections + c.people + c.days + c.wirdDays + s.backup.mine.tracking.custom.length > 0;
+  return c.favorites + c.adhkar + c.sections + c.people + c.days + c.wirdDays + c.owed + s.backup.mine.tracking.custom.length > 0;
 }
 
 /* ---- merge: nothing on the device is removed or changed ------------------ */

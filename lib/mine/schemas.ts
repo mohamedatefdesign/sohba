@@ -1,5 +1,6 @@
 // the four collections and the backup note: their shape, and the changes made to
 // them. pure, so every rule here is a unit test. all user text is plain text.
+import { PRAYER_NAMES } from '../prayer';
 import type { Schema } from './store';
 
 export const LIMITS = { text: 4000, name: 60, note: 300, count: 10000, items: 500, lists: 100, favorites: 2000, custom: 30, days: 40000 };
@@ -161,12 +162,13 @@ export function counterKey(listKey: string, list: Item[]) {
 
 /* ---- worship tracking ---------------------------------------------------- */
 
+// the prayers are called what the rest of the app calls them; the ids are stored
 export const FIXED_TASKS = [
-  { id: 'fajr', name: 'الفجر', group: 'prayers' },
-  { id: 'dhuhr', name: 'الضهر', group: 'prayers' },
-  { id: 'asr', name: 'العصر', group: 'prayers' },
-  { id: 'maghrib', name: 'المغرب', group: 'prayers' },
-  { id: 'isha', name: 'العشا', group: 'prayers' },
+  { id: 'fajr', name: PRAYER_NAMES[0], group: 'prayers' },
+  { id: 'dhuhr', name: PRAYER_NAMES[1], group: 'prayers' },
+  { id: 'asr', name: PRAYER_NAMES[2], group: 'prayers' },
+  { id: 'maghrib', name: PRAYER_NAMES[3], group: 'prayers' },
+  { id: 'isha', name: PRAYER_NAMES[4], group: 'prayers' },
   { id: 'wird', name: 'الورد', group: 'daily' },
   { id: 'morning', name: 'أذكار الصباح', group: 'daily' },
   { id: 'evening', name: 'أذكار المساء', group: 'daily' },
