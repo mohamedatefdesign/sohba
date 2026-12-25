@@ -1,0 +1,71 @@
+/* ===== «لون الصفحة»: the colour of the mushaf's page sheet =====
+   only the sheet changes. with the default nothing here touches it: <body> has
+   no data-mushaf. colours only: no size, face, spacing or position. */
+
+[data-mushaf='original'] { --mp-paper: #f8f2df; --mp-ink: #1b1a15; --mp-folio: #5d481c; --mp-edge: #f8f2df; --mp-frame: none; }
+body[data-theme='night'] [data-mushaf='original'] { --mp-paper: #efe7d0; --mp-edge: #efe7d0; }
+[data-mushaf='cream'] { --mp-paper: #f4e9cf; --mp-ink: #2b1d10; --mp-folio: #5a4019; --mp-edge: #d8c79f; --mp-frame: sepia(0.55) saturate(0.75); --mp-here: rgba(90, 64, 25, 0.12); }
+[data-mushaf='old'] { --mp-paper: #e8d8b4; --mp-ink: #22150a; --mp-folio: #4a3312; --mp-edge: #c9b282; --mp-frame: sepia(0.9) saturate(0.9) brightness(0.92); --mp-here: rgba(74, 51, 18, 0.12); }
+[data-mushaf='grey'] { --mp-paper: #e4e4e1; --mp-ink: #111111; --mp-folio: #2e2e2e; --mp-edge: #bdbdba; --mp-frame: grayscale(1) contrast(1.05); --mp-here: rgba(0, 0, 0, 0.1); }
+[data-mushaf='white'] { --mp-paper: #f3f3f0; --mp-ink: #000000; --mp-folio: #1a1a1a; --mp-edge: #8a8a87; --mp-frame: grayscale(1) contrast(1.7) brightness(0.9); --mp-here: rgba(0, 0, 0, 0.1); }
+
+body[data-mushaf][data-route='/quran'] .pg-sheet { background: var(--mp-paper); color: var(--mp-ink); box-shadow: 0 0 0 1px var(--mp-edge); }
+body[data-mushaf] .pg-sheet .pg-num { color: var(--mp-folio); }
+
+/* the frame holds no text, so the whole of it can be tinted */
+body[data-mushaf] .pg-sheet .pg-frame { filter: var(--mp-frame); }
+/* the surah band is drawn behind its name, so the tint never touches the name */
+body[data-mushaf][data-route='/quran'] .pg-surah { background: none; position: relative; isolation: isolate; }
+body[data-mushaf][data-route='/quran'] .pg-surah::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: url('./mushaf/surah.svg') center / 100% 100% no-repeat; filter: var(--mp-frame);
+}
+body[data-mushaf][data-route='/quran'] .pg-surah span { color: var(--mp-ink); }
+
+/* the current ayah: a shade and a ring. the one being recited: its badge */
+body[data-mushaf][data-route='/quran'] .pg-sheet .pg-ayah.is-here { background: var(--mp-here); box-shadow: inset 0 0 0 1.5px var(--mp-folio); }
+body[data-mushaf] .pg-sheet .pg-badge { background: var(--mp-ink); color: var(--mp-paper); }
+body[data-mushaf] .pg-sheet .pg-ayah { -webkit-tap-highlight-color: var(--mp-here); }
+body[data-mushaf] .pg-sheet :is(.pg-ayah, .pg-badge):focus-visible { outline: 2px solid var(--mp-ink); }
+
+/* the page before it arrives, and when it does not */
+body[data-mushaf] .pg-loading::before {
+  background:
+    linear-gradient(180deg, var(--mp-here) 0 40%, transparent 40%) 50% 0 / 76% 11% repeat-y,
+    var(--mp-paper);
+  box-shadow: 0 0 0 1px var(--mp-edge); animation: none;
+}
+body[data-mushaf] .pg-stage[role='alert'] .skel-fail { background: var(--mp-paper); color: var(--mp-ink); border: 1px solid var(--mp-edge); border-radius: 3px; }
+body[data-mushaf] .pg-stage[role='alert'] .skel-fail button { background: transparent; color: var(--mp-ink); border: 1px solid var(--mp-ink); }
+
+/* ---------- the previews and the two buttons ---------- */
+.mp-swatch {
+  flex: none; display: block; position: relative; overflow: hidden; width: 30px; height: 38px; border-radius: 3px;
+  background:
+    linear-gradient(var(--mp-ink), var(--mp-ink)) 50% 45% / 66% 2px no-repeat,
+    linear-gradient(var(--mp-ink), var(--mp-ink)) 50% 65% / 66% 2px no-repeat,
+    linear-gradient(var(--mp-ink), var(--mp-ink)) 50% 85% / 44% 2px no-repeat,
+    var(--mp-paper);
+  box-shadow: 0 0 0 1px var(--mp-edge), 0 0 0 2px rgba(128, 128, 128, 0.45);
+}
+.mp-swatch::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 9px;
+  background: url('./mushaf/edge-h.svg') repeat-x; background-size: auto 100%; filter: var(--mp-frame);
+}
+.mp-title { display: flex; align-items: center; gap: 12px; }
+.mp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.set-font.mp-tile { align-items: center; text-align: center; gap: 8px; }
+.mp-row { gap: 12px; justify-content: flex-start; }
+.mp-row > span:nth-child(2) { flex: 1; text-align: start; }
+.mp-btn { display: grid; place-items: center; }
+.mp-btn .mp-swatch { width: 18px; height: 23px; }
+.mp-btn .mp-swatch::before { height: 5px; }
+
+/* placed out of the flow: no other control moves for it */
+.pg-bar { position: relative; }
+.pg-bar .mp-btn { position: absolute; inset-inline-end: 0; bottom: 2px; }
+@media (max-width: 1024px) {
+  .mq-top { position: relative; }
+  .mq-top .mp-btn { position: absolute; inset-inline-end: 48px; top: 0; }
+  .mq-title { padding-inline: 44px; }
+}

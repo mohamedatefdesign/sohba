@@ -10,6 +10,7 @@ import ReciterPicker from './ReciterPicker';
 import { pressKey } from './pressKey';
 import pageIndex from '@/data/mushaf-pages.json';
 import { ayahsOfPage } from '@/lib/playerState';
+import PageColourButton from './PageColour';
 import MushafPageView, { pageOfAyah, pageOfSurah, lastAyahOfPage, firstAyahOfPage, TOTAL_PAGES } from './MushafPage';
 import SurahPicker from './SurahPicker';
 import { Count, FORMS } from './Count';
@@ -416,6 +417,7 @@ function QuranMob() {
           <SurahPicker surahs={SURAHS} value={surah.n} onPick={openSurah} note={<>الجزء <bdi className="mock-num">{arabicDigits(juz)}</bdi> · <Count n={surah.verses} forms={FORMS.ayah} /></>} />
         </div>
         <ReciterPicker value={reciter} onChange={setReciter} variant="menu" compact />
+        <PageColourButton className="nav-btn" />
       </div>
 
       <div className="mq-page" onClick={tapAround}>
