@@ -184,7 +184,7 @@ function Sabha({ mode }: { mode: 'desk' | 'mob' }) {
           {confirmReset ? 'متأكد؟ امسح' : 'ابدأ من الأول'}
         </button>
       </div>
-      <p className="sabha-note">العدد محفوظ على جهازك، ولو قفلت الصفحة وفتحتها تاني هتلاقيه زي ما هو.</p>
+      <p className="sabha-note note-card">العدد محفوظ على جهازك، ولو قفلت الصفحة وفتحتها تاني هتلاقيه زي ما هو.</p>
     </div>
     </>
   );

@@ -7,11 +7,27 @@ export const routeOf = (pathname: string | null) => (pathname ?? '/').replace(/\
 
 export const isTabRoot = (path: string) => (TAB_ROOTS as readonly string[]).includes(path);
 
+/** the screen a path belongs to: a chapter page is part of the adhkar screen */
+export const sectionOf = (path: string) => (path.startsWith('/adhkar/') ? '/adhkar' : path);
+
+/** whose scroll position is kept: the tabs, and the chapter index under them */
+export const isRemembered = (path: string) => isTabRoot(path) || path === '/adhkar';
+
 /** the tab a screen lives under: screens without one of their own are under «المزيد» */
 export const tabOf = (path: string) => (isTabRoot(path) ? path : '/more');
 
 /** what a tap on a tab does: the screen you are on goes to its top, any other is opened */
 export const tabTap = (tab: string, path: string): 'top' | 'open' => (tab === path ? 'top' : 'open');
+
+/**
+ * when the navigation bar shows its material and its small title: both once the
+ * large title has gone under the bar. a bar that already holds a way back takes
+ * its material as soon as the page moves, so nothing runs through that link
+ */
+export function navState(scrollY: number, titleBottom: number, barHeight: number, hasBack: boolean) {
+  const small = scrollY > 4 && titleBottom <= barHeight + 2;
+  return { stuck: small || (hasBack && scrollY > 4), small };
+}
 
 /** a sheet dragged this far, or flicked, is put away */
 export function dragCloses(dy: number, ms: number, height: number) {
@@ -19,11 +35,11 @@ export function dragCloses(dy: number, ms: number, height: number) {
   return dy > Math.min(140, height * 0.3) || (dy > 40 && dy / Math.max(1, ms) > 0.6);
 }
 
-/** where each tab was left */
+/** where each tab and the chapter index were left */
 export function scrollMemory() {
   const at = new Map<string, number>();
   return {
-    save: (path: string, y: number) => { if (isTabRoot(path)) at.set(path, Math.max(0, y)); },
+    save: (path: string, y: number) => { if (isRemembered(path)) at.set(path, Math.max(0, y)); },
     read: (path: string) => at.get(path) ?? 0,
   };
 }

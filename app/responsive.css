@@ -49,6 +49,9 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .mob-wrow.is-today { background: rgba(216, 178, 106, 0.12); color: rgba(var(--t-bright), var(--flat, 1)); font-weight: 600;
   box-shadow: inset 0 0 0 1px rgba(216, 178, 106, 0.18); }
+/* on day glass the pale gold wash disappears: the marked row takes the day skin's own selected look */
+body[data-theme="day"] .mob-wrow.is-today { background: rgba(122, 90, 21, 0.16); box-shadow: inset 0 0 0 1px rgba(122, 90, 21, 0.4); }
+body[data-theme="day"] .mob-wrow.is-head { border-bottom-color: rgba(58, 70, 44, 0.22); }
 .mob-wrow > span:not(:first-child) { text-align: center; }
 .mob-wd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; font-size: calc(13px * var(--type-scale)); }
 .mob-wd b { font-size: calc(13px * var(--type-scale)); font-weight: 600; }

@@ -15,8 +15,9 @@ const CACHES = {
   static: `${PREFIX}static-${VERSION}`,
   content: `${PREFIX}content-${CONTENT_VERSION}`,
 };
-// most entries kept per cache; the oldest goes first
-const LIMITS = { page: 80, static: 300, content: 160 };
+// most entries kept per cache; the oldest goes first. every adhkar chapter is a
+// page (132 of them, about two entries each): 80 would push the other screens out
+const LIMITS = { page: 400, static: 300, content: 160 };
 // with a saved copy in hand, do not wait longer than this for the network
 const TIMEOUT_MS = 4000;
 

@@ -22,9 +22,20 @@
   .app-mobile .mock-body { gap: 12px; }
 
   /* the installed app draws under a status bar with white letters: the light
-     theme puts a dark strip behind it */
-  body[data-theme="day"] .app-mobile::after {
-    content: ''; position: fixed; z-index: 90; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #2b3323;
+     theme shades the top, in the photo's own dark tone, fading to nothing a
+     half inset below it. no inset, no height: a browser tab shows none of it */
+  body[data-theme="day"] {
+    --top-shade: 43, 51, 35;
+  }
+  body[data-theme="day"] .app-mobile .mock-body {
+    --top-fade: linear-gradient(180deg, rgba(var(--top-shade), 0.72) 0%, rgba(var(--top-shade), 0.7) 30%, rgba(var(--top-shade), 0.64) 47%,
+      rgba(var(--top-shade), 0.46) 62%, rgba(var(--top-shade), 0.24) 76%, rgba(var(--top-shade), 0.08) 89%, rgba(var(--top-shade), 0) 100%);
+    --top-fade-height: calc(env(safe-area-inset-top) * 1.5);
+  }
+  /* over the page and under the navigation bar, whose own material carries it */
+  body[data-theme="day"] .app-mobile .mock-body::after {
+    content: ''; position: fixed; z-index: 19; top: 0; left: 0; right: 0; height: var(--top-fade-height);
+    background: var(--top-fade); pointer-events: none;
   }
 
   /* ---------- navigation bar ---------- */
@@ -32,15 +43,21 @@
     position: sticky; z-index: 20; top: 0; flex: none; display: flex; align-items: center; box-sizing: border-box;
     height: calc(44px + env(safe-area-inset-top)); margin: 0 -20px -12px; padding: env(safe-area-inset-top) 8px 0;
   }
-  /* a tab's own screen has nothing in the bar until it scrolls */
-  .nav-bar.is-root { margin-bottom: calc(-44px - env(safe-area-inset-top) + 2px); pointer-events: none; }
+  /* a tab's own screen has nothing in the bar until it scrolls. the large title
+     takes the bar's room, never the status bar's */
+  .nav-bar.is-root { margin-bottom: calc(-44px + 2px); pointer-events: none; }
+  /* unless the place strip above has already stepped down past it */
+  .app-top-place:not(:empty) ~ .app-mobile .nav-bar.is-root { margin-bottom: calc(-44px - env(safe-area-inset-top) + 2px); }
   .nav-bar::before {
     content: ''; position: absolute; z-index: -1; inset: 0; opacity: 0; transition: opacity 180ms ease;
     background: rgba(16, 20, 12, 0.8); border-bottom: 0.5px solid rgba(255, 255, 255, 0.14);
     -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
   }
   body[data-theme="night"] .nav-bar::before { background: rgba(10, 15, 30, 0.8); }
-  body[data-theme="day"] .nav-bar::before { background: rgba(246, 248, 240, 0.86); border-bottom-color: rgba(58, 70, 44, 0.2); }
+  /* one surface from the top edge to the hairline: the same shade, then the bar */
+  body[data-theme="day"] .nav-bar::before {
+    background: var(--top-fade) top / 100% var(--top-fade-height) no-repeat, rgba(246, 248, 240, 0.86); border-bottom-color: rgba(58, 70, 44, 0.2);
+  }
   .nav-bar.is-stuck::before { opacity: 1; }
   .nav-up {
     position: relative; z-index: 1; display: flex; align-items: center; gap: 2px; min-height: 44px; padding-inline: 2px 10px;
@@ -150,7 +167,8 @@
   body[data-route="/quran"] .app-mobile .mock-body { padding: 0; }
   body[data-route="/quran"] .app-top-place { display: none; }
   .mq {
-    position: fixed; z-index: 1; top: 0; left: 0; right: 0; bottom: var(--dock);
+    /* over the top shade, so its own top bar stays clean */
+    position: fixed; z-index: 20; top: 0; left: 0; right: 0; bottom: var(--dock);
     display: flex; flex-direction: column; padding-top: env(safe-area-inset-top);
   }
   .mq-top {

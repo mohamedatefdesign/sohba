@@ -92,5 +92,6 @@ export const BOOT_SCRIPT = `(function () {
   b.setAttribute('data-type', type === 'sm' || type === 'lg' || type === 'xl' ? type : 'md');
 
   var path = location.pathname.slice(${BASE_PATH.length}).replace(/\\/+$/, '') || '/';
+  if (path.indexOf('/adhkar/') === 0) path = '/adhkar';
   if (${JSON.stringify(ROUTES)}.indexOf(path) > -1) b.setAttribute('data-route', path);
 })();`;

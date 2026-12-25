@@ -229,7 +229,7 @@ body[data-theme="day"] .ticker-card .ticker-fade-bottom, body[data-theme="day"] 
 /* ---------- Liquid Glass: one material, every card, three moods ---------- */
 .desk-card, .desk-day-card, .desk-fast-card, .desk-tl-card, .desk-plan-card, .desk-debt-card,
 .desk-week-card, .desk-hadith-card, .mock-card, .mock-hadith, .mock-wird, .mock-more,
-.set-card, .stub, .place-bar, .adhkar-card, .adhkar-row, .mock-tabs, .live-card, .video-win {
+.set-card, .stub, .place-bar, .adhkar-row, .mock-tabs, .live-card, .video-win {
   background-color: transparent;
   background-image: var(--glass-noise), var(--glass-bg);
   background-size: 80px 80px, auto;
@@ -243,7 +243,7 @@ body[data-theme="day"] .ticker-card .ticker-fade-bottom, body[data-theme="day"] 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .desk-card, .desk-day-card, .desk-fast-card, .desk-tl-card, .desk-plan-card, .desk-debt-card,
   .desk-week-card, .desk-hadith-card, .mock-card, .mock-hadith, .mock-wird, .mock-more,
-  .set-card, .stub, .place-bar, .adhkar-card, .adhkar-row, .mock-tabs, .live-card, .video-win {
+  .set-card, .stub, .place-bar, .adhkar-row, .mock-tabs, .live-card, .video-win {
     background-image: none;
     background-color: #1b2018;
   }
@@ -622,10 +622,11 @@ body[data-route="/quran"] .pg-ayah.is-here {
    المتكررة ١١٤ مرة في شبكة السور لأن ١١٤ طبقة بلور مش هتفرق بصريًا.
    ========================================================================== */
 .hero-sky, .desk-wird, .desk-parts, .desk-reader, .mock-part, .adhan-card,
-.mob-item, .mob-row, .mob-tl-card, .mob-check,
+.mob-item, .mob-row, .mob-tl-card, .mob-check, .mob-week,
 .surah-trigger, .reciter-trigger, .adhan-voice, .adhan-btn,
 .mob-seg, .sabha-targets, .sabha-reset, .live-chip, .set-size,
-.desk-plan-opt, .day-sheet, .day-sheet-head button {
+.desk-plan-opt, .day-sheet, .day-sheet-head button,
+.note-card, .app-mobile .mob-tl-time, body.quran-fs .app-desk .pg-count, .adhkar-wrap .skel-fail {
   background-color: transparent;
   background-image: var(--glass-noise), var(--glass-bg);
   background-size: 80px 80px, auto;
@@ -637,19 +638,20 @@ body[data-route="/quran"] .pg-ayah.is-here {
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .hero-sky, .desk-wird, .desk-parts, .desk-reader, .mock-part, .adhan-card,
-  .mob-item, .mob-row, .mob-tl-card, .mob-check, .sabha-stage,
+  .mob-item, .mob-row, .mob-tl-card, .mob-check, .mob-week, .sabha-stage,
   .surah-trigger, .reciter-trigger, .pg-nav.pg-play, .adhan-voice, .adhan-btn,
   .mob-seg, .sabha-targets, .sabha-reset, .live-chip, .set-size,
   .mock-prayer-cell.is-active, .desk-nav-item.is-active, .desk-plan-opt,
-  .day-sheet, .day-sheet-head button {
+  .day-sheet, .day-sheet-head button,
+  .note-card, .app-mobile .mob-tl-time, body.quran-fs .app-desk .pg-count, .adhkar-wrap .skel-fail {
     background-image: none;
     background-color: #1b2018;
   }
   body[data-theme="day"] :where(.hero-sky, .desk-wird, .desk-parts, .desk-reader, .mock-part,
-  .adhan-card, .mob-item, .mob-row, .mob-tl-card, .mob-check, .sabha-stage,
+  .adhan-card, .mob-item, .mob-row, .mob-tl-card, .mob-check, .mob-week, .sabha-stage,
   .surah-trigger, .reciter-trigger, .pg-nav.pg-play, .adhan-voice, .adhan-btn,
   .mob-seg, .sabha-targets, .sabha-reset, .live-chip, .set-size,
-  .day-sheet, .day-sheet-head button) { background-color: rgba(255, 255, 255, 0.82); }
+  .day-sheet, .day-sheet-head button, .note-card, .app-mobile .mob-tl-time, body.quran-fs .app-desk .pg-count, .adhkar-wrap .skel-fail) { background-color: rgba(255, 255, 255, 0.82); }
 }
 /* الحالات الملوّنة (الذهبي) والأزرار الأساسية: بتاخد البلور بس، ولونها
    بتاعها بيفضل زي ما هو — لو دخلت في القاعدة اللي فوق كانت هتفقد الذهبي. */
@@ -759,3 +761,13 @@ body[data-theme="day"] .ticker-card .desk-hadith-text {
   -webkit-text-stroke: 0.2px currentColor;
 }
 body[data-theme="day"] .ticker-card .desk-hadith-src { font-weight: 500; }
+
+/* ==========================================================================
+   solid where the glass would hold long reading, or grow past 1000px on a
+   narrow phone: iOS does not paint a blurred layer that tall
+   ========================================================================== */
+.mock-part.is-long, .grp-box.is-long, body .set-card:has(.ph-panel), body .desk-week:has(button.desk-wrow) {
+  background: var(--read-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

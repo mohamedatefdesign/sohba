@@ -5,40 +5,25 @@ import { usePathname } from 'next/navigation';
 import { APP } from '@/lib/config';
 import { clock, nextPrayer } from '@/lib/prayer';
 import { NowProvider, useNow } from '@/lib/useNow';
-import {
-  IconAdhkar, IconClock, IconFriday, IconHadith, IconSabha, IconHome, IconMoon, IconMore, IconPlay, IconQuran, IconRadio, IconRamadan, IconSources, IconWird, IconWirdTab,
-} from './icons';
+import { IconClock, IconHome, IconMoon, IconPlay, IconQuran } from './icons';
+import { ALL_SECTIONS, SECTIONS } from '@/lib/sections';
 import { loadPlace, usePlace } from '@/lib/place';
 import { loadPrefs, useFontId, useMethodId, usePrefsLoaded } from '@/lib/prefs';
-import { IconSettings } from './icons';
 import { PlaceBar } from './PlaceBar';
 import ThemeApplier from './ThemeApplier';
 import { Slot } from './Screen';
-import { routeOf, tabOf, tabTap } from './shellNav';
-import { memory, restoreScroll, willReturnTo } from './shellScroll';
+import { routeOf, sectionOf, tabOf, tabTap } from './shellNav';
+import { memory, restoreScroll, scrolledTo, willReturnTo } from './shellScroll';
 
-const NAV = [
-  { href: '/', label: 'الرئيسية', Icon: IconHome },
-  { href: '/wird', label: 'الورد', Icon: IconWird },
-  { href: '/adhkar', label: 'الأذكار', Icon: IconAdhkar },
-  { href: '/sabha', label: 'السبحة', Icon: IconSabha },
-  { href: '/quran', label: 'المصحف', Icon: IconQuran },
-  { href: '/listen', label: 'استماع', Icon: IconPlay },
-  { href: '/times', label: 'المواقيت', Icon: IconClock },
-  { href: '/hadith', label: 'الحديث', Icon: IconHadith },
-  { href: '/friday', label: 'الجمعة', Icon: IconFriday },
-  { href: '/ramadan', label: 'رمضان', Icon: IconRamadan },
-  { href: '/radio', label: 'البث الحي', Icon: IconRadio },
-  { href: '/sources', label: 'مصادر دينية', Icon: IconSources },
-  { href: '/settings', label: 'الإعدادات', Icon: IconSettings },
-];
+// every section, and after home the page that lists and searches them
+const NAV = [SECTIONS[0], { ...ALL_SECTIONS, side: undefined }, ...SECTIONS.slice(1)].map((s) => ({ href: s.href, label: s.side ?? s.name, Icon: s.Icon }));
 
 const TABS = [
   { href: '/', label: 'الرئيسية', Icon: IconHome },
   { href: '/quran', label: 'المصحف', Icon: IconQuran },
   { href: '/listen', label: 'استماع', Icon: IconPlay },
   { href: '/times', label: 'المواقيت', Icon: IconClock },
-  { href: '/more', label: 'المزيد', Icon: IconMore },
+  { href: ALL_SECTIONS.href, label: ALL_SECTIONS.tab, Icon: ALL_SECTIONS.Icon },
 ];
 
 function SidebarFoot() {
@@ -56,6 +41,8 @@ function SidebarFoot() {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   // static export hands back '/quran/'; the tabs and the stylesheet ask for '/quran'
   const path = routeOf(usePathname());
+  // a chapter page looks and navigates like the adhkar screen it belongs to
+  const section = sectionOf(path);
   const place = usePlace();
   const methodId = useMethodId();
   const fontId = useFontId();
@@ -72,6 +59,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, [ready, fontId]);
   // a tab comes back to where it was left
   useLayoutEffect(() => restoreScroll(path), [path]);
+  // on a short wide screen the sidebar's list scrolls: the current row stays in sight
+  useEffect(() => {
+    // a frame later: the city card above the list has taken its room by then
+    const frame = requestAnimationFrame(() => document.querySelector('.desk-nav-item.is-active')?.scrollIntoView({ block: 'nearest' }));
+    return () => cancelAnimationFrame(frame);
+  }, [section, ready, place]);
   const tapTab = (e: React.MouseEvent, href: string) => {
     if (tabTap(href, path) === 'top') {
       e.preventDefault();
@@ -84,8 +77,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // the stylesheet asks which route it is on: replaced in place, before the new
   // screen is painted, and never taken away in between
   useLayoutEffect(() => {
-    document.body.dataset.route = path;
-  }, [path]);
+    document.body.dataset.route = section;
+  }, [section]);
   // settings changes the very values this key is made of: remounting it would drop focus and scroll
   const placeKey = path === '/settings' ? '' : `${place.id}:${place.lat},${place.lon}:${methodId}:${fontId}`;
   return (
@@ -113,7 +106,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
             <nav className="desk-nav">
               {NAV.map(({ href, label, Icon }) => (
-                <Link key={href} href={href} className={`desk-nav-item${path === href ? ' is-active' : ''}`} aria-current={path === href ? 'page' : undefined}>
+                <Link key={href} href={href} className={`desk-nav-item${section === href ? ' is-active' : ''}`} aria-current={path === href ? 'page' : section === href ? 'true' : undefined}>
                   <span className="desk-nav-ico"><Icon /></span>
                   <span className="desk-nav-label">{label}</span>
                 </Link>
@@ -128,7 +121,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <div className="desk-side-foot"><SidebarFoot /></div>
           </aside>
 
-          <main key={`${path}-${placeKey}`} className="desk-b-main">
+          <main key={`${path}-${placeKey}`} className="desk-b-main" onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) memory.save(path, scrolledTo()); }}>
             <Slot.Provider value="desk">{children}</Slot.Provider>
           </main>
         </div>
@@ -141,7 +134,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <nav className="mock-tabs">
               {TABS.map(({ href, label, Icon }) => {
-                // screens without a tab of their own are reached through «المزيد»
+                // screens without a tab of their own are reached through «الأقسام»
                 const on = tabOf(path) === href;
                 return (
                   <Link key={href} href={href} scroll={false} onClick={(e) => tapTab(e, href)} className={`mock-tab${on ? ' is-active' : ''}`} aria-current={path === href ? 'page' : undefined}>

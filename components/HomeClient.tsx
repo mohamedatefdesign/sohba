@@ -6,9 +6,8 @@ import { greeting } from '@/lib/prayer';
 import { useNow } from '@/lib/useNow';
 import Screen from './Screen';
 import NavBar from './NavBar';
-import adhkarData from '@/data/adhkar-full.json';
 import HadithTicker, { type TickerItem } from './HadithTicker';
-import { IconMore } from './icons';
+import { ContinueReading, NowCards, QuickGrid } from './HomeCards';
 import LiveCard from './LiveCard';
 import PrayerStrip from './PrayerStrip';
 import SkyPrayerCard from './SkyPrayerCard';
@@ -22,22 +21,15 @@ const HADITHS: TickerItem[] = (hadithData.hadiths as { number: number; text: str
   source: h.source,
 }));
 
-// dhikr from Hisn al-Muslim, verbatim, the short ones so the ticker stays even
-const MORNING = (adhkarData as unknown as { categories: { name: string; items: { text: string }[] }[] }).categories.find((c) => c.name.includes('الصباح'));
-const DHIKR: TickerItem[] = (MORNING?.items ?? [])
-  .map((it, i) => ({ id: `d${i}`, text: it.text.trim(), source: 'حصن المسلم · أذكار الصباح', quote: false }))
-  .filter((d) => d.text.length <= 170)
-  .slice(0, 6);
-
 // one stream: a hadith, then a dhikr, then a hadith…
-const TICKER: TickerItem[] = HADITHS.flatMap((h, i) => (DHIKR[i] ? [h, DHIKR[i]] : [h]));
+const mix = (dhikr: TickerItem[]) => HADITHS.flatMap((h, i) => (dhikr[i] ? [h, dhikr[i]] : [h]));
 
 function greetingFor(now: Date | null, name: string) {
   const base = now ? greeting(now) : 'أهلاً';
   return name ? `${base} يا ${name}` : base;
 }
 
-function HomeDesk() {
+function HomeDesk({ ticker }: { ticker: TickerItem[] }) {
   const now = useNow();
   const name = useName();
   return (
@@ -55,19 +47,22 @@ function HomeDesk() {
       <div className="desk-b-grid">
         <div className="desk-b-col desk-b-col-main">
           <SkyPrayerCard now={now} />
+          <NowCards now={now} />
           <PrayerStrip now={now} />
+          <QuickGrid />
           <WirdCard variant="desk" />
         </div>
         <div className="desk-b-col desk-b-col-side">
+          <ContinueReading />
           <LiveCard />
-          <HadithTicker items={TICKER} variant="desk" />
+          <HadithTicker items={ticker} variant="desk" />
         </div>
       </div>
     </>
   );
 }
 
-function HomeMobile() {
+function HomeMobile({ ticker }: { ticker: TickerItem[] }) {
   const now = useNow();
   const name = useName();
   return (
@@ -81,14 +76,18 @@ function HomeMobile() {
       />
 
       <SkyPrayerCard now={now} />
+      <NowCards now={now} />
       <PrayerStrip now={now} />
+      <QuickGrid />
       <WirdCard variant="mobile" />
+      <ContinueReading />
       <LiveCard variant="mobile" />
-      <HadithTicker items={TICKER} variant="mobile" />
+      <HadithTicker items={ticker} variant="mobile" />
     </>
   );
 }
 
-export default function HomeClient() {
-  return <Screen desktop={<HomeDesk />} mobile={<HomeMobile />} />;
+export default function HomeClient({ dhikr = [] }: { dhikr?: TickerItem[] }) {
+  const ticker = mix(dhikr);
+  return <Screen desktop={<HomeDesk ticker={ticker} />} mobile={<HomeMobile ticker={ticker} />} />;
 }
