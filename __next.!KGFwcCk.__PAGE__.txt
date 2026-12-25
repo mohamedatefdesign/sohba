@@ -1,82 +1,30 @@
-1:"$Sreact.fragment"
-3:"/sohba/_next/static/chunks/2m84bia0bfp-m.js"
+2:"$Sreact.fragment"
+3:"/sohba/_next/static/chunks/2h6b_nr9r256v.js"
 4:"/sohba/_next/static/chunks/0dskp7ur2lr18.js"
-5:I[43930,["$3","$4"],"default"]
-6:I[39756,["$3","$4"],"default"]
-7:I[37457,["$3","$4"],"default"]
-:HL["/sohba/_next/static/chunks/15wz62wed8kob.css","style"]
-:HL["/sohba/_next/static/chunks/2hgkwwp0t_4ad.css","style"]
-2:T80d,(function () {
-  var d = document, b = d.body;
-  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-
-  var theme = get('sohba.theme');
-  if (theme !== 'day' && theme !== 'night') theme = 'classic';
-  if (get('sohba.theme.auto') === '1') {
-    var now = Date.now(), r = null;
-    try { r = JSON.parse(get('sohba.theme.resolved')); } catch (e) {}
-    if (r && (r.id === 'day' || r.id === 'night') && now < r.until && r.until - now < 129600000) {
-      theme = r.id;
-    } else {
-      var fajr = 300, maghrib = 1080, min = null, tz = null;
-      if (r && typeof r.fajr === 'number' && typeof r.maghrib === 'number') {
-        fajr = r.fajr; maghrib = r.maghrib; tz = r.tz;
-      } else {
-        try { tz = JSON.parse(get('sohba.place.v1')).tz; } catch (e) {}
-      }
-      try {
-        var at = new Intl.DateTimeFormat('en-GB', { timeZone: typeof tz === 'string' && tz ? tz : 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(now)).split(':');
-        min = at[0] * 60 + 1 * at[1];
-      } catch (e) {}
-      if (min === null || min !== min) { var h = new Date(now); min = h.getHours() * 60 + h.getMinutes(); }
-      theme = min >= maghrib || min < fajr ? 'night' : 'day';
-    }
-  }
-  b.setAttribute('data-theme', theme);
-
-  var meta = d.createElement('meta');
-  meta.name = 'theme-color';
-  meta.content = theme === 'night' ? '#070a16' : theme === 'day' ? '#e6eadc' : '#0b0e08';
-  d.head.appendChild(meta);
-
-  var font = get('sohba.font');
-  if (font !== 'amiri' && font !== 'cairo') font = 'plex';
-  b.setAttribute('data-font', font);
-  if (font === 'amiri') b.classList.add('font-amiri');
-
-  var type = get('sohba.type');
-  b.setAttribute('data-type', type === 'sm' || type === 'lg' || type === 'xl' ? type : 'md');
-
-  var path = location.pathname.slice(6).replace(/\/+$/, '') || '/';
-  if (["/","/quran","/listen","/times","/more","/wird","/adhkar","/sabha","/hadith","/friday","/ramadan","/radio","/sources","/settings"].indexOf(path) > -1) b.setAttribute('data-route', path);
-})();b:X
-f:[["children",{"s":"__PAGE__","h":160,"d":{"r":"$L10","p":"$@11","v":null,"s":"$b"}}]]
-c:[["children",{"s":"(app)","h":96,"d":{"r":"$Ld","p":"$@e","v":null,"s":"$b"},"c":"$Qf"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/sohba/_next/static/chunks/15wz62wed8kob.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/sohba/_next/static/chunks/2hgkwwp0t_4ad.css","precedence":"next"}],["$","script","script-0",{"src":"/sohba/_next/static/chunks/2m84bia0bfp-m.js","async":true}],["$","script","script-1",{"src":"/sohba/_next/static/chunks/0dskp7ur2lr18.js","async":true}]],["$","html",null,{"lang":"ar","dir":"rtl","children":["$","body",null,{"suppressHydrationWarning":true,"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}],["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],"$L8"]}]}]],[]]}]}],"$L9"]}]}]]}],"p":"$@a","v":null,"s":"$b"},"c":"$Qc"},"h":{"r":"$L12","p":"$@13","v":null,"s":"$b"}},"u":"$@14","b":"ubCVrnT7_5tgG8AVKTQDl"}
-15:I[78888,["$3","$4"],"default"]
-16:"/sohba/_next/static/chunks/2jggh80__a4nx.js"
-17:I[59665,["$3","$4","$16"],"default"]
-18:"/sohba/_next/static/chunks/40v9m36zl2xq-.js"
-19:"/sohba/_next/static/chunks/0v74_3frw6xdt.js"
-1a:"/sohba/_next/static/chunks/2jdqqb33b8_qt.js"
-1b:I[8664,["$3","$4","$16","$18","$19","$1a"],"default"]
-1c:I[97367,["$3","$4"],"OutletBoundary"]
-1d:"$Sreact.suspense"
-1f:"ViewportBoundary"
-20:I[97367,["$3","$4"],"$1f"]
-21:"MetadataBoundary"
-22:I[97367,["$3","$4"],"$21"]
-23:I[27201,["$3","$4"],"IconMark"]
-8:["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]
-9:["$","$L15",null,{}]
-d:["$","$1","c",{"children":[[["$","script","script-0",{"src":"/sohba/_next/static/chunks/2jggh80__a4nx.js","async":true}]],["$","$L17",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:children:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:children:props:children:1:props:children:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$8:props:style","children":["$","h2",null,{"style":"$8:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]]}]}]]}]
-10:["$","$1","c",{"children":[["$","$L1b",null,{}],[["$","script","script-0",{"src":"/sohba/_next/static/chunks/40v9m36zl2xq-.js","async":true}],["$","script","script-1",{"src":"/sohba/_next/static/chunks/0v74_3frw6xdt.js","async":true}],["$","script","script-2",{"src":"/sohba/_next/static/chunks/2jdqqb33b8_qt.js","async":true}]],["$","$L1c",null,{"children":["$","$1d",null,{"name":"Next.MetadataOutlet","children":"$@1e"}]}]]}]
-12:["$","$1","h",{"children":[null,["$","$L20",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}]]}],["$","$L22",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1d",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"صُحبة — رفيقك في الدنيا"}],["$","meta","1",{"name":"description","content":"صُحبة — رفيقك في الدنيا"}],["$","meta","2",{"name":"application-name","content":"صُحبة"}],["$","link","3",{"rel":"manifest","href":"/sohba/manifest.webmanifest"}],["$","meta","4",{"name":"format-detection","content":"telephone=no"}],["$","meta","5",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","6",{"name":"apple-mobile-web-app-title","content":"صُحبة"}],["$","meta","7",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","8",{"rel":"icon","href":"/sohba/icon.svg","type":"image/svg+xml"}],["$","link","9",{"rel":"icon","href":"/sohba/icons/icon-192.png","type":"image/png","sizes":"192x192"}],["$","link","10",{"rel":"apple-touch-icon","href":"/sohba/icons/apple-touch-icon.png","sizes":"180x180"}],["$","$L23","11",{}]]}]}],null]}],null]}]
-1e:null
-14:true
+5:"/sohba/_next/static/chunks/1obdcr9y9c1s3.js"
+6:"/sohba/_next/static/chunks/0fy41f976o33a.js"
+7:I[59665,["$3","$4","$5","$6"],"default"]
+8:I[39756,["$3","$4","$5"],"default"]
+9:I[37457,["$3","$4","$5"],"default"]
+d:"/sohba/_next/static/chunks/2mkxok7y053kf.js"
+e:"/sohba/_next/static/chunks/0v74_3frw6xdt.js"
+f:"/sohba/_next/static/chunks/2jdqqb33b8_qt.js"
+10:I[8664,["$3","$4","$5","$6","$d","$e","$f"],"default"]
+11:I[97367,["$3","$4","$5"],"OutletBoundary"]
+12:"$Sreact.suspense"
+15:"ViewportBoundary"
+16:I[97367,["$3","$4","$5"],"$15"]
+17:"MetadataBoundary"
+18:I[97367,["$3","$4","$5"],"$17"]
+19:I[27201,["$3","$4","$5"],"IconMark"]
+b:X
+c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","$L10",null,{}],[["$","script","script-0",{"src":"/sohba/_next/static/chunks/2mkxok7y053kf.js","async":true}],["$","script","script-1",{"src":"/sohba/_next/static/chunks/0v74_3frw6xdt.js","async":true}],["$","script","script-2",{"src":"/sohba/_next/static/chunks/2jdqqb33b8_qt.js","async":true}]],["$","$L11",null,{"children":["$","$12",null,{"name":"Next.MetadataOutlet","children":"$@13"}]}]]}],"p":"$@14","v":null,"s":"$b"}}]]
+1:[["children",{"s":"(app)","h":64,"d":{"r":["$","$2","c",{"children":[[["$","script","script-0",{"src":"/sohba/_next/static/chunks/0fy41f976o33a.js","async":true}]],["$","$L7",null,{"children":["$","$L8",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}]]}],"p":"$@a","v":null,"s":"$b"},"c":"$Qc"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L16",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}]]}],["$","$L18",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$12",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"صُحبة — رفيقك في الدنيا"}],["$","meta","1",{"name":"description","content":"صُحبة — رفيقك في الدنيا"}],["$","meta","2",{"name":"application-name","content":"صُحبة"}],["$","link","3",{"rel":"manifest","href":"/sohba/manifest.webmanifest"}],["$","meta","4",{"name":"format-detection","content":"telephone=no"}],["$","meta","5",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","6",{"name":"apple-mobile-web-app-title","content":"صُحبة"}],["$","meta","7",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","8",{"rel":"icon","href":"/sohba/icon.svg","type":"image/svg+xml"}],["$","link","9",{"rel":"icon","href":"/sohba/icons/icon-192.png","type":"image/png","sizes":"192x192"}],["$","link","10",{"rel":"apple-touch-icon","href":"/sohba/icons/apple-touch-icon.png","sizes":"180x180"}],["$","$L19","11",{}]]}]}],null]}],null]}],"p":"$@1a","v":null,"s":"$b"}},"u":"$@1b","b":"P5Ggcp5Xtw8dRg3fBc47j"}
+13:null
+1b:true
 b:300
 b:C
-e:"$undefined"
-13:"$undefined"
-11:"$undefined"
 a:"$undefined"
+1a:"$undefined"
+14:"$undefined"
