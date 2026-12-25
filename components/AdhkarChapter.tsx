@@ -1,13 +1,16 @@
 'use client';
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 import type { ChapterData } from '@/lib/adhkarData';
 import { BASE_PATH } from '@/lib/config';
+import { textHash } from '@/lib/mine/schemas';
+import FavButton from './mine/FavButton';
 import { Count, FORMS } from './Count';
 import { IconChevron, IconPause, IconPlay } from './icons';
 import { useLive } from './live';
 import NavBar from './NavBar';
 import AdhkarReader from './AdhkarReader';
-import { setView, useReader } from './readerStore';
+import { go, setView, useReader } from './readerStore';
 import Screen from './Screen';
 import { willReturnTo } from './shellScroll';
 
@@ -36,15 +39,16 @@ export function PlayButton({ on, onClick }: { on: boolean; onClick: () => void }
 }
 
 /** the whole chapter, one card under the other */
-export function ChapterList({ chapter }: { chapter: ChapterData }) {
+export function ChapterList({ chapter, slug }: { chapter: ChapterData; slug: string }) {
   const sound = useDhikrSound(chapter);
   return (
     <div className="adhkar-items">
       {chapter.items.map((it, i) => (
-        <article className="adhkar-card" key={i}>
+        <article className="adhkar-card" key={i} data-i={i}>
           <p className="adhkar-body">{it.text}</p>
           <div className="adhkar-foot">
             {it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}
+            <FavButton target={{ kind: 'dhikr', slug, i, h: textHash(it.text) }} label="الذكر" />
             {it.audio ? <PlayButton on={sound.isOn(i)} onClick={() => sound.toggle(i)} /> : null}
           </div>
         </article>
@@ -72,7 +76,7 @@ function Views({ slug, chapter }: { slug: string; chapter: ChapterData }) {
           <button type="button" key={id} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
         ))}
       </div>
-      {view === 'list' ? <ChapterList chapter={chapter} /> : <AdhkarReader slug={slug} chapter={chapter} />}
+      {view === 'list' ? <ChapterList chapter={chapter} slug={slug} /> : <AdhkarReader slug={slug} chapter={chapter} />}
     </>
   );
 }
