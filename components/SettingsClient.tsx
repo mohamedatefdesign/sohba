@@ -341,7 +341,7 @@ export default function SettingsClient() {
               <PhotoField />
               <ThemeField />
             </section>
-            <BackupPanel className="set-card" />
+            <BackupPanel />
             <section className="set-card">
               <h2>عن التطبيق</h2>
               <p className="set-about">

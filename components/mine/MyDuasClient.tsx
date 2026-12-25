@@ -62,9 +62,9 @@ export default function MyDuasClient() {
       {editing ? (
         <ListForm kind={open.kind} start={open} onCancel={() => setEditing(false)} onSave={(name, note) => { if (patch(open.id, (l) => ({ ...l, name, note })).ok) setEditing(false); }} />
       ) : (
-        <div className="adhkar-card my-item">
-          {open.note ? <p className="adhkar-body my-text" dir="auto">{open.note}</p> : null}
-          <div className="my-row">
+        <div className="my-item">
+          {open.note ? <div className="adhkar-card my-read"><p className="adhkar-body my-text" dir="auto">{open.note}</p></div> : null}
+          <div className="set-card my-glass my-foot">
             <button type="button" className="rd-btn" onClick={() => setEditing(true)}>{open.kind === 'person' ? 'عدّل الاسم والملاحظة' : 'عدّل اسم القسم'}</button>
             <button
               type="button"
@@ -96,7 +96,7 @@ export default function MyDuasClient() {
   const index = (
     <>
       <BackupReminder />
-      <p className="adhkar-card my-note">الأدعية هنا بكلامك إنت، مش من نصوص التطبيق ومش متراجعة.</p>
+      <p className="set-card my-glass my-note">الأدعية هنا بكلامك إنت، مش من نصوص التطبيق ومش متراجعة.</p>
       <Alert text={error} />
       {removed ? (
         <Undo
@@ -109,9 +109,9 @@ export default function MyDuasClient() {
         return (
           <section className="my-group" key={kind} aria-label={KINDS[kind].label}>
             <h2 className="my-head">{KINDS[kind].label}</h2>
-            {rows.length ? null : <p className="adhkar-card my-empty">{KINDS[kind].empty}</p>}
+            {rows.length ? null : <p className="set-card my-glass my-empty">{KINDS[kind].empty}</p>}
             {rows.map((l) => (
-              <button type="button" className="adhkar-card my-open" key={l.id} onClick={() => { setError(''); setEditing(false); openLevel(l.id); }}>
+              <button type="button" className="set-card my-glass my-open" key={l.id} onClick={() => { setError(''); setEditing(false); openLevel(l.id); }}>
                 <b><bdi>{l.name}</bdi></b>
                 <span><Count n={l.items.length} forms={DUA} /></span>
               </button>

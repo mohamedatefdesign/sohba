@@ -12,7 +12,7 @@ function Body() {
   return (
     <>
       <BackupReminder />
-      <p className="adhkar-card my-note">اللي هنا كلامك إنت، مش من نصوص التطبيق ومش متراجع.</p>
+      <p className="set-card my-glass my-note">اللي هنا كلامك إنت، مش من نصوص التطبيق ومش متراجع.</p>
       {mine ? (
         <OwnList
           items={mine.items}
@@ -21,7 +21,7 @@ function Body() {
           words={WORDS}
           change={(fn) => save(ADHKAR, (a) => ({ items: fn(a.items) }))}
         />
-      ) : <p className="adhkar-card my-empty">{WORDS.empty}</p>}
+      ) : <p className="set-card my-glass my-empty">{WORDS.empty}</p>}
       <BackupPanel />
     </>
   );

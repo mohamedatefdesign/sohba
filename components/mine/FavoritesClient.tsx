@@ -78,7 +78,7 @@ const Remove = ({ onRemove, what }: { onRemove: () => void; what: string }) => (
 function ChapterRow({ f, onRemove }: { f: Extract<Favorite, { kind: 'chapter' }>; onRemove: () => void }) {
   const chapter = CHAPTER_LIST.find((c) => c.slug === f.slug);
   return (
-    <article className="adhkar-card my-item">
+    <article className="set-card my-glass my-item">
       <p className="adhkar-body">{chapter ? chapter.name : MISSING}</p>
       <div className="my-row">
         {chapter ? <Link className="rd-btn is-primary" href={chapterHref(chapter.slug)} prefetch={false}>افتح الباب</Link> : null}
@@ -91,10 +91,12 @@ function ChapterRow({ f, onRemove }: { f: Extract<Favorite, { kind: 'chapter' }>
 function DhikrRow({ f, data, onRemove }: { f: Extract<Favorite, { kind: 'dhikr' }>; data: ReturnType<typeof useAdhkarFile>; onRemove: () => void }) {
   const found = data.file ? resolveDhikr(data.file, f) : undefined;
   return (
-    <article className="adhkar-card my-item">
-      {found ? <small className="my-own">{found.chapter}</small> : null}
-      <p className="adhkar-body">{found ? found.text : found === null ? MISSING : data.failed ? 'الذكر ما وصلش. جرّب تاني.' : 'بنجيب الذكر…'}</p>
-      <div className="my-row">
+    <article className="my-item">
+      <div className="adhkar-card my-read">
+        {found ? <small className="my-own">{found.chapter}</small> : null}
+        <p className="adhkar-body">{found ? found.text : found === null ? MISSING : data.failed ? 'الذكر ما وصلش. جرّب تاني.' : 'بنجيب الذكر…'}</p>
+      </div>
+      <div className="set-card my-glass my-foot">
         {found ? <Link className="rd-btn is-primary" href={`${chapterHref(f.slug)}#d=${found.i}`} prefetch={false}>افتحه في بابه</Link> : null}
         <Remove what="الذكر" onRemove={onRemove} />
       </div>
@@ -108,11 +110,13 @@ function HadithRowCard({ f, onRemove }: { f: Extract<Favorite, { kind: 'hadith' 
   const name = collections.find((c) => c.slug === f.col)?.name;
   const gone = rows === 'missing' || (Array.isArray(rows) && !found);
   return (
-    <article className="adhkar-card my-item">
-      <p className="adhkar-body">{found ? found.t : gone ? MISSING : rows === 'failed' ? 'الحديث ما وصلش. اتأكد من النت وافتح الصفحة تاني.' : 'بنجيب الحديث…'}</p>
-      <span className="adhkar-rep">{name ?? f.col} · <bdi className="mock-num">{hadithNumber(f.col, found?.n ?? f.n).label}</bdi></span>
-      {found ? <small className="my-own">{numberingNote(f.col)}</small> : null}
-      <div className="my-row">
+    <article className="my-item">
+      <div className="adhkar-card my-read">
+        <p className="adhkar-body">{found ? found.t : gone ? MISSING : rows === 'failed' ? 'الحديث ما وصلش. اتأكد من النت وافتح الصفحة تاني.' : 'بنجيب الحديث…'}</p>
+        <span className="adhkar-rep">{name ?? f.col} · <bdi className="mock-num">{hadithNumber(f.col, found?.n ?? f.n).label}</bdi></span>
+        {found ? <small className="my-own">{numberingNote(f.col)}</small> : null}
+      </div>
+      <div className="set-card my-glass my-foot">
         {found ? <Link className="rd-btn is-primary" href={`/hadith#h=${f.col}/${f.book}/${found.n}`} prefetch={false}>افتحه في بابه</Link> : null}
         <Remove what="الحديث" onRemove={onRemove} />
       </div>
@@ -147,7 +151,7 @@ function Body() {
       <Alert text={error} />
       {removed ? <Undo label="اتشال من المفضلة." onUndo={undo} /> : null}
       {items.length ? null : (
-        <p className="adhkar-card my-empty">
+        <p className="set-card my-glass my-empty">
           لسه مفيش حاجة هنا. دوس على القلب جنب أي ذكر أو باب أو حديث علشان تلاقيه هنا.
           {' '}<Link href="/adhkar">الأذكار</Link> · <Link href="/hadith">الحديث</Link>
         </p>

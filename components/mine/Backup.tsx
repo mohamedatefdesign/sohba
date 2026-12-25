@@ -66,7 +66,7 @@ export function BackupReminder() {
   useEffect(() => setShow(!!note && remindBackup(note, hasData(), Date.now())), [note]);
   if (!show) return null;
   return (
-    <div className="adhkar-card my-reminder" role="status">
+    <div className="set-card my-glass my-reminder" role="status">
       <p>بقالك فترة ما عملتش نسخة احتياطية من بياناتك.</p>
       <div className="my-row">
         <button type="button" className="rd-btn is-primary" onClick={() => void exportNow(tz).then((r) => setError(r.ok ? '' : r.error))}>صدّر دلوقتي</button>
@@ -92,7 +92,7 @@ function Counts({ backup }: { backup: Backup }) {
   );
 }
 
-export default function BackupPanel({ className = 'adhkar-card' }: { className?: string }) {
+export default function BackupPanel() {
   const note = useCollection(BACKUP);
   const { tz } = usePlace();
   const day = useDay();
@@ -149,19 +149,22 @@ export default function BackupPanel({ className = 'adhkar-card' }: { className?:
   };
 
   return (
-    <section className={`${className} my-backup`}>
-      <h2>النسخة الاحتياطية</h2>
-      <p>بياناتك محفوظة في المتصفح ده بس. على الآيفون، Safari ممكن يمسح بيانات الموقع لو ما فتحتوش ٧ أيام، فصدّر نسخة كل فترة.</p>
-      <p className="my-last">{note?.last ? `آخر نسخة: ${day(note.last)}` : 'لسه ما اتعملتش نسخة.'}</p>
-      <div className="my-row">
-        <button type="button" className="rd-btn is-primary" onClick={() => void exportNow(tz).then((r) => { setError(r.ok ? '' : r.error); setSaid(r.ok ? 'النسخة اتعملت. اتأكد إن الملف اتحفظ.' : ''); })}>صدّر نسخة</button>
-        <label className="rd-btn my-file">
-          استورد من ملف
-          <input type="file" accept=".json,application/json" onChange={(e) => void read(e.target)} />
-        </label>
-      </div>
+    <div className="my-backup">
+      <section className="set-card my-glass">
+        <h2>النسخة الاحتياطية</h2>
+        <p className="my-last">{note?.last ? `آخر نسخة: ${day(note.last)}` : 'لسه ما اتعملتش نسخة.'}</p>
+        <div className="my-row">
+          <button type="button" className="rd-btn is-primary" onClick={() => void exportNow(tz).then((r) => { setError(r.ok ? '' : r.error); setSaid(r.ok ? 'النسخة اتعملت. اتأكد إن الملف اتحفظ.' : ''); })}>صدّر نسخة</button>
+          <label className="rd-btn my-file">
+            استورد من ملف
+            <input type="file" accept=".json,application/json" onChange={(e) => void read(e.target)} />
+          </label>
+        </div>
+        {error ? <p role="alert" className="my-error">{error}</p> : null}
+        {said ? <p role="status">{said}</p> : null}
+      </section>
       {file ? (
-        <div className="my-preview">
+        <div className="adhkar-card my-preview">
           <p>الملف ده اتعمل يوم {day(file.date)} وفيه:</p>
           <Counts backup={file} />
           <p>«ضيف» بيزوّد اللي في الملف على اللي عندك، ولو حاجة متغيّرة في الاتنين (اسم، ملاحظة، إعداد) اللي على الجهاز هو اللي بيفضل. «بدّل» بيصدّر نسخة من اللي عندك الأول، وبعدين يحط اللي في الملف مكانه.</p>
@@ -172,8 +175,8 @@ export default function BackupPanel({ className = 'adhkar-card' }: { className?:
           </div>
         </div>
       ) : null}
-      {error ? <p role="alert" className="my-error">{error}</p> : null}
-      {said ? <p role="status">{said}</p> : null}
-    </section>
+      {/* long to read: solid, under the glass panel */}
+      <p className="adhkar-card">بياناتك محفوظة في المتصفح ده بس. على الآيفون، Safari ممكن يمسح بيانات الموقع لو ما فتحتوش ٧ أيام، فصدّر نسخة كل فترة.</p>
+    </div>
   );
 }

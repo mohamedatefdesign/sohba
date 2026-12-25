@@ -29,7 +29,7 @@ function Body() {
   const [removed, setRemoved] = useState<{ item: Custom; at: number } | null>(null);
   const [error, setError] = useState('');
 
-  if (!now || !tracking) return <p className="adhkar-card my-empty">علّم على صلواتك ووردك وأذكارك يوم بيوم. البيانات بتفضل على جهازك.</p>;
+  if (!now || !tracking) return <p className="set-card my-glass my-empty">علّم على صلواتك ووردك وأذكارك يوم بيوم. البيانات بتفضل على جهازك.</p>;
 
   const today = placeNow(now, tz).dateKey;
   const day = picked && picked <= today ? picked : today;
@@ -48,7 +48,7 @@ function Body() {
 
   return (
     <>
-      <div className="adhkar-card my-day">
+      <div className="set-card my-glass my-day">
         <div className="my-day-head">
           <button type="button" className="rd-btn" onClick={() => go(addDays(day, -1))}>اليوم اللي قبله</button>
           <h2 aria-live="polite">{day === today ? 'النهاردة' : dayName(day, { weekday: 'long' })}<span>{dayName(day, { day: 'numeric', month: 'long' })}</span></h2>
@@ -78,14 +78,14 @@ function Body() {
       {GROUPS.map(([group, label]) => {
         const rows = view.tasks.filter((x) => x.group === group);
         return rows.length ? (
-          <section className="adhkar-card my-tasks" key={group} aria-label={label}>
-            <h2>{label}</h2>
+          <section className={group === 'mine' ? 'my-tasks' : 'set-card my-glass my-tasks'} key={group} aria-label={label}>
+            <h2 className={group === 'mine' ? 'my-head' : undefined}>{label}</h2>
             <ul>
               {rows.map((x) => {
                 // the wird page's own record is shown here and never written from here
                 const locked = x.id === 'wird' && wirdDone(wird, day);
                 return (
-                  <li key={x.id}>
+                  <li key={x.id} className={group === 'mine' ? 'set-card my-glass' : undefined}>
                     <button type="button" role="checkbox" aria-checked={x.done} aria-disabled={locked || undefined} className="my-tick" onClick={() => { if (!locked) apply((t) => setDone(t, day, x.id, !x.done)); }}>
                       <span className="my-box" aria-hidden="true">{x.done ? <IconCheck /> : null}</span>
                       <span><bdi>{x.name}</bdi>{locked ? <small>من صفحة الورد</small> : null}</span>

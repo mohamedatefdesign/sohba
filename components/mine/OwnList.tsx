@@ -83,7 +83,7 @@ export default function OwnList({ items, listKey, name, words, change }: {
               onUndo={() => { if (apply((list) => insertAt(list, removed.at, removed.item))) setRemoved(null); }}
             />
           ) : null}
-          {items.length ? null : <p className="adhkar-card my-empty">{words.empty}</p>}
+          {items.length ? null : <p className="set-card my-glass my-empty">{words.empty}</p>}
           {items.map((it, i) =>
             editing === it.id ? (
               <Editor
@@ -94,11 +94,13 @@ export default function OwnList({ items, listKey, name, words, change }: {
                 onSave={(text, count) => { if (apply((list) => list.map((x) => (x.id === it.id ? { id: x.id, text, count } : x)))) setEditing(null); }}
               />
             ) : (
-              <article className="adhkar-card my-item" key={it.id}>
-                <small className="my-own">من كلامي</small>
-                <p className="adhkar-body my-text" dir="auto">{it.text}</p>
-                {it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}
-                <div className="my-row">
+              <article className="my-item" key={it.id}>
+                <div className="adhkar-card my-read">
+                  <small className="my-own">من كلامي</small>
+                  <p className="adhkar-body my-text" dir="auto">{it.text}</p>
+                  {it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}
+                </div>
+                <div className="set-card my-glass my-foot">
                   <button type="button" className="rd-btn" disabled={i === 0} aria-label={`طلّع رقم ${arNum(i + 1)} لفوق`} onClick={() => apply((l) => move(l, l.findIndex((x) => x.id === it.id), -1))}>لفوق</button>
                   <button type="button" className="rd-btn" disabled={i === items.length - 1} aria-label={`نزّل رقم ${arNum(i + 1)} لتحت`} onClick={() => apply((l) => move(l, l.findIndex((x) => x.id === it.id), 1))}>لتحت</button>
                   <button type="button" className="rd-btn" aria-label={`عدّل رقم ${arNum(i + 1)}`} onClick={() => setEditing(it.id)}>عدّل</button>

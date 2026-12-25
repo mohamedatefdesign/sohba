@@ -1,14 +1,22 @@
 /* «بتاعي»: favourites, the user's own adhkar and duas, tracking and the backup.
-   every block of text is a solid reading surface (.adhkar-card); no new glass. */
+   short cards wear the app's glass card (.set-card, from theme.css). religious
+   text, the user's own words, editors and long explanations are a solid reading
+   surface (.adhkar-card). a row that holds long text is two pieces, the solid
+   text and a glass foot, so no blurred element grows tall (iPhone drops those) */
 .my-wrap { display: flex; flex-direction: column; gap: 12px; }
 .my-wrap > .adhkar-wrap { gap: 10px; }
-.my-wrap .adhkar-card { color: rgba(var(--t-read), var(--flat, 0.96)); font-size: calc(15px * var(--type-scale)); line-height: 1.7; }
-.my-wrap .adhkar-card p { margin: 0; }
+.my-glass, :is(.my-wrap, .my-backup) .adhkar-card { color: rgba(var(--t-read), var(--flat, 0.96)); font-size: calc(15px * var(--type-scale)); line-height: 1.7; }
+.my-glass { box-sizing: border-box; align-self: stretch; min-width: 0; margin: 0; padding: 14px 16px; gap: 10px; }
+.my-glass p, :is(.my-wrap, .my-backup) .adhkar-card p { margin: 0; }
 /* app.css has a later, faint .adhkar-card: here the surface is solid again */
-.my-wrap .adhkar-card { background: var(--read-surface); border-color: var(--read-edge); }
-.my-item > .adhkar-rep { align-self: flex-start; }
-.my-item, .my-form, .my-backup, .my-reminder, .my-day, .my-tasks, .my-preview { display: flex; flex-direction: column; gap: 10px; }
-.my-wrap .adhkar-card h2, .my-backup h2 { margin: 0; font-size: calc(17px * var(--type-scale)); font-weight: 600; }
+:is(.my-wrap, .my-backup) .adhkar-card { background: var(--read-surface); border-color: var(--read-edge); }
+.my-read > .adhkar-rep { align-self: flex-start; }
+.my-item, .my-read, .my-form, .my-backup, .my-reminder, .my-day, .my-tasks, .my-preview { display: flex; flex-direction: column; gap: 10px; }
+.my-item { gap: 6px; }
+.my-item.set-card { gap: 10px; }
+.my-foot { box-sizing: border-box; flex-direction: row; flex-wrap: wrap; align-items: center; align-self: stretch; gap: 8px; margin: 0; padding: 10px 12px; }
+.my-foot > .rd-btn { justify-content: center; }
+:is(.my-wrap, .my-backup) :is(.adhkar-card, .set-card) h2, .my-backup h2 { margin: 0; font-size: calc(17px * var(--type-scale)); font-weight: 600; }
 .my-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* the card's own ink, in full: the day skin's softer small print fell under 4.5 here */
 .my-own { font-size: calc(13px * var(--type-scale)); }
@@ -23,11 +31,11 @@
 .my-wrap .my-row .set-input { width: auto; }
 .my-area { line-height: 1.8; resize: vertical; padding: 10px 12px; }
 .my-num { max-width: 140px; }
-.my-undo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.my-undo { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
 .my-group { display: flex; flex-direction: column; gap: 8px; }
 /* a heading over a photo carries its own surface */
 .my-head { align-self: flex-start; margin: 6px 0 0; padding: 4px 12px; border-radius: 10px; background: var(--read-surface); color: rgba(var(--t-read), var(--flat, 0.96)); font-size: calc(17px * var(--type-scale)); font-weight: 600; }
-.my-wrap button.my-open { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; font-family: inherit; text-align: start; cursor: pointer; }
+.my-wrap button.my-open { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; font-family: inherit; text-align: start; cursor: pointer; }
 .my-open b { min-width: 0; overflow-wrap: anywhere; font-size: calc(17px * var(--type-scale)); }
 
 /* the heart beside a dhikr, a chapter or a hadith */
@@ -51,7 +59,9 @@
 .my-counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; margin: 0; }
 .my-counts div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid var(--read-edge); border-radius: 10px; }
 .my-counts dd { margin: 0; font-weight: 700; }
-.set-card.my-backup p, .grp-box .my-backup p { margin: 0; font-size: calc(14px * var(--type-scale)); line-height: 1.7; }
+.my-backup p { margin: 0; font-size: calc(14px * var(--type-scale)); line-height: 1.7; }
+/* a field is typed in: solid, not the glass theme.css gives .set-input */
+.my-wrap :is(.set-input, .my-area) { background: var(--read-surface); border: 1px solid var(--read-edge); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* tracking */
 .my-day-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -65,6 +75,8 @@
 .my-score { text-align: center; font-weight: 700; }
 .my-tasks ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .my-tasks li { display: flex; align-items: center; gap: 8px; }
+/* the user's own tasks can be many: the glass is on each row, not on the list */
+.my-tasks li.set-card { flex-direction: row; padding: 4px 14px; }
 .my-tick { display: flex; flex: 1; min-width: 0; align-items: center; gap: 12px; min-height: 48px; padding: 4px 0; border: 0; background: none; color: inherit; font-family: inherit; font-size: calc(16px * var(--type-scale)); text-align: start; cursor: pointer; overflow-wrap: anywhere; }
 .my-tick[aria-disabled="true"] { cursor: default; }
 .my-tick small { display: block; font-size: calc(13px * var(--type-scale)); }

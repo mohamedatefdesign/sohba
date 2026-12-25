@@ -42,7 +42,7 @@ export const Alert = ({ text }: { text: string }) => (text ? <p className="adhka
 /** the way back after a delete. it stays until the next one */
 export function Undo({ label, onUndo }: { label: string; onUndo: () => void }) {
   return (
-    <div className="adhkar-card my-undo" role="status">
+    <div className="set-card my-glass my-undo" role="status">
       <span>{label}</span>
       <button type="button" className="rd-btn" onClick={onUndo}>رجّعه</button>
     </div>
