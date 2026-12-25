@@ -119,7 +119,7 @@ function RamMob() {
       </section>
 
       <div className="mob-sect"><h2>الشهر</h2><span>{r ? `${fmtDate(r.first.date)} – ${fmtDate(r.last.date)} · تقديري` : ''}</span></div>
-      <p className="calc-note">البداية والنهاية تقديرية وبتتأكد بإعلان دار الإفتاء بعد رؤية الهلال.</p>
+      <p className="calc-note note-card">البداية والنهاية تقديرية وبتتأكد بإعلان دار الإفتاء بعد رؤية الهلال.</p>
       <div className="mob-rows">
         {r?.days.map((d, i) => {
           const f = clock(d.day.fajr);
