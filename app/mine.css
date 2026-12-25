@@ -4,10 +4,15 @@
 .my-wrap > .adhkar-wrap { gap: 10px; }
 .my-wrap .adhkar-card { color: rgba(var(--t-read), var(--flat, 0.96)); font-size: calc(15px * var(--type-scale)); line-height: 1.7; }
 .my-wrap .adhkar-card p { margin: 0; }
+/* app.css has a later, faint .adhkar-card: here the surface is solid again */
+.my-wrap .adhkar-card { background: var(--read-surface); border-color: var(--read-edge); }
+.my-item > .adhkar-rep { align-self: flex-start; }
 .my-item, .my-form, .my-backup, .my-reminder, .my-day, .my-tasks, .my-preview { display: flex; flex-direction: column; gap: 10px; }
 .my-wrap .adhkar-card h2, .my-backup h2 { margin: 0; font-size: calc(17px * var(--type-scale)); font-weight: 600; }
 .my-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.my-own { font-size: calc(13px * var(--type-scale)); opacity: 0.86; }
+/* the card's own ink, in full: the day skin's softer small print fell under 4.5 here */
+.my-own { font-size: calc(13px * var(--type-scale)); }
+.adhkar-card .my-own, .rd-card .my-own { color: inherit; }
 .my-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .my-row > .rd-btn { justify-content: center; }
 .my-wrap .rd-btn:disabled, .my-backup .rd-btn:disabled { opacity: 0.45; cursor: default; }
