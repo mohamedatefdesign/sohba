@@ -41,11 +41,12 @@
 .mob-sect h2 { font-size: calc(15px * var(--type-scale)); font-weight: 600; color: rgba(var(--t-ink), var(--flat, 0.88)); }
 .mob-sect span { font-size: calc(13px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); }
 
-.mob-week { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px;
+/* six columns on a narrow phone: larger text grows only as far as a time still fits its column */
+.mob-week { --week-size: min(calc(13px * var(--type-scale)), max(13px, 9vw - 18px)); display: flex; flex-direction: column; gap: 2px; padding: 8px 10px;
   border-radius: 18px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.05); }
 .mob-wrow { display: grid; grid-template-columns: 62px repeat(5, minmax(0, 1fr)); align-items: center;
-  padding: 7px 4px; border-radius: 10px; font-size: calc(13px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); }
-.mob-wrow.is-head { font-size: calc(13px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); padding-bottom: 4px;
+  padding: 7px 4px; border-radius: 10px; font-size: var(--week-size); color: rgba(var(--t-ink), var(--flat, 0.82)); }
+.mob-wrow.is-head { font-size: var(--week-size); color: rgba(var(--t-ink), var(--flat, 0.82)); padding-bottom: 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .mob-wrow.is-today { background: rgba(216, 178, 106, 0.12); color: rgba(var(--t-bright), var(--flat, 1)); font-weight: 600;
   box-shadow: inset 0 0 0 1px rgba(216, 178, 106, 0.18); }
@@ -53,8 +54,8 @@
 body[data-theme="day"] .mob-wrow.is-today { background: rgba(122, 90, 21, 0.16); box-shadow: inset 0 0 0 1px rgba(122, 90, 21, 0.4); }
 body[data-theme="day"] .mob-wrow.is-head { border-bottom-color: rgba(58, 70, 44, 0.22); }
 .mob-wrow > span:not(:first-child) { text-align: center; }
-.mob-wd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; font-size: calc(13px * var(--type-scale)); }
-.mob-wd b { font-size: calc(13px * var(--type-scale)); font-weight: 600; }
+.mob-wd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; font-size: var(--week-size); }
+.mob-wd b { font-size: var(--week-size); font-weight: 600; }
 .mob-note { font-size: calc(13px * var(--type-scale)); line-height: 1.9; color: rgba(var(--t-ink), var(--flat, 0.82)); }
 .mob-note b { color: rgba(var(--t-accent), var(--flat, 0.85)); font-weight: 600; }
 
