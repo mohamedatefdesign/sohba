@@ -27,7 +27,7 @@ const tap = (sel) => async (p, root) => { await p.locator(sel.replaceAll('ROOT',
 const type = (sel, text, enter) => async (p, root) => { const f = p.locator(sel.replaceAll('ROOT', root)).filter({ visible: true }).first(); await f.fill(text); if (enter) await f.press('Enter'); };
 const seq = (...steps) => async (p, root) => { for (const s of steps) { await s(p, root); await p.waitForTimeout(450); } };
 const hadith = (name, chapter) => [tap(`ROOT .adhkar-row:has-text("${name}")`), ...(chapter == null ? [] : [async (p, root) => { await p.locator(`${root} .adhkar-index:not(.had-cols) .adhkar-row`).nth(chapter).click(); }])];
-const search = (text) => [...hadith('صحيح البخاري'), async (p, root, phone) => {
+const search = (text, name = 'صحيح البخاري') => [...hadith(name), async (p, root, phone) => {
   if (phone) await p.locator(`${root} .nav-up`).click(); else await p.locator(`${root} .adhkar-back`).click();
 }, type('ROOT .had-search input', text, true)];
 const view = (v) => ({ 'sohba.adhkar.reader': JSON.stringify({ view: v, chapters: {} }) });
@@ -70,6 +70,14 @@ add('hadith-nothing-open', 'hadith', [type('ROOT .had-search input', 'الصلا
 add('hadith-chapters', 'hadith', hadith('صحيح البخاري'));
 add('hadith-list', 'hadith', hadith('صحيح البخاري', 0));
 add('hadith-long', 'hadith', hadith('صحيح مسلم', 50));
+// the longest hadith in muslim/50 is far down: draw on until it is there, and bring it up
+const longest = async (p, root) => {
+  const more = p.locator(`${root} .had-more`);
+  while (await more.count()) await more.evaluate((e) => e.click());
+  await p.evaluate((r) => [...document.querySelectorAll(`${r} .adhkar-card`)].reduce((a, e) => (e.textContent.length > a.textContent.length ? e : a)).scrollIntoView(), root);
+};
+add('hadith-long-scrolled', 'hadith', [...hadith('صحيح مسلم', 50), longest]);
+add('hadith-muslim-results', 'hadith', search('تخلفت عن رسول الله', 'صحيح مسلم'));
 add('hadith-results', 'hadith', search('الصلاة'));
 add('hadith-long-results', 'hadith', search('حديث الإفك'));
 add('hadith-empty', 'hadith', search('ززززز'));
@@ -266,7 +274,7 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
     await h?.ctx.close();
   }
   // long reading is opaque and nothing on it is composited, in every look
-  if (!contrast) for (const [theme, photo] of [['classic'], ['day'], ['night'], ['day', '22']]) for (const s of S.filter((x) => ['hadith-list', 'hadith-results', 'chapter-list'].includes(x.id) && states.includes(x))) {
+  if (!contrast) for (const [theme, photo] of [['classic'], ['day'], ['night'], ['day', '22']]) for (const s of S.filter((x) => ['hadith-list', 'hadith-long-scrolled', 'hadith-muslim-results', 'hadith-results', 'chapter-list'].includes(x.id) && states.includes(x))) {
     const h = await open(browser, s, { theme, photo });
     const got = await h.page.evaluate(() => [...document.querySelectorAll('.app-mobile .adhkar-card')].map((e) => { const c = getComputedStyle(e); return { bg: c.backgroundColor, odd: [c.backdropFilter, c.filter, c.willChange, c.mixBlendMode].join() }; }));
     const bad = got.filter((g) => !/^rgb\(/.test(g.bg) || g.odd !== 'none,none,auto,normal');
