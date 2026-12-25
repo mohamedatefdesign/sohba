@@ -34,7 +34,7 @@ export type Section = {
 // the order is the sidebar's order
 export const SECTIONS: Section[] = [
   { id: 'home', name: 'الرئيسية', note: 'الصلاة الجاية وورد النهاردة', Icon: IconHome, href: '/', group: 'app', words: ['البداية'] },
-  { id: 'wird', name: 'الورد', note: 'القرآن والأذكار والتسبيح وتقدّم اليوم', Icon: IconWird, href: '/wird', group: 'worship', words: ['ختمة', 'ورد اليوم'], quick: true },
+  { id: 'wird', name: 'الورد', note: 'القرآن والأذكار والتسبيح وتقدّم اليوم', Icon: IconWird, href: '/wird', group: 'worship', words: ['ختمة', 'ورد اليوم'] },
   { id: 'adhkar', name: 'الأذكار', note: '١٣٢ بابًا من حصن المسلم', Icon: IconAdhkar, href: '/adhkar', group: 'worship', words: ['حصن المسلم', 'أدعية', 'دعاء'], quick: true },
   { id: 'sabha', name: 'السبحة', note: 'عدّاد التسبيح لوحده', Icon: IconSabha, href: '/sabha', group: 'worship', words: ['تسبيح', 'مسبحة', 'عداد'], quick: true },
   { id: 'quran', name: 'القرآن', side: 'المصحف', note: 'المصحف كامل، ١١٤ سورة', Icon: IconQuran, href: '/quran', group: 'worship', words: ['مصحف', 'سورة', 'قراءة'] },
@@ -45,7 +45,7 @@ export const SECTIONS: Section[] = [
   { id: 'ramadan', name: 'رمضان', note: 'مواعيد الشهر يوم بيوم', Icon: IconRamadan, href: '/ramadan', group: 'season', words: ['صيام', 'إمساكية', 'الإفطار', 'السحور'], quick: true },
   { id: 'radio', name: 'البث الحي', note: 'قنوات مباشرة وإذاعات', Icon: IconRadio, href: '/radio', group: 'media', words: ['راديو', 'إذاعة', 'قنوات', 'مباشر'], quick: true },
   { id: 'sources', name: 'مصادر دينية', note: 'sunnah.com وويكي مصدر وquran.com والشاملة', Icon: IconSources, href: '/sources', group: 'app', words: ['مراجع', 'مواقع'], quick: true },
-  { id: 'settings', name: 'الإعدادات', note: 'المدينة والأذان والخط والمظهر', Icon: IconSettings, href: '/settings', group: 'app', words: ['ضبط', 'ثيم', 'المظهر', 'المدينة', 'الخط'] },
+  { id: 'settings', name: 'الإعدادات', note: 'المدينة والأذان والخط والمظهر', Icon: IconSettings, href: '/settings', group: 'app', words: ['ضبط', 'ثيم', 'المظهر', 'المدينة', 'الخط'], quick: true },
 ];
 
 /** the page that lists them all: it is the list, so it is not in it */

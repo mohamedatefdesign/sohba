@@ -1,5 +1,6 @@
 'use client';
 import { APP } from '@/lib/config';
+import { hms, timeLeft } from '@/lib/countdown';
 import { clock, hijriLabel, nextPrayer, placeDay, skyPhase, sunPosition } from '@/lib/prayer';
 import { getPlace, placeLabel } from '@/lib/place';
 
@@ -13,14 +14,7 @@ export default function SkyPrayerCard({ now }: { now: Date | null }) {
 
   const nextClock = next ? clock(next.at) : null;
   // seconds included: the countdown ticks, it does not wait a minute to move
-  const secsLeft = next ? Math.max(0, Math.ceil(next.minutesLeft * 60)) : 0;
-  const hms = (s: number) => {
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const ss = s % 60;
-    const d = (v: number) => String(v).padStart(2, '0');
-    return `${h}:${d(m)}:${d(ss)}`;
-  };
+  const left = next ? hms(timeLeft(next.minutesLeft)) : DASH;
   const gregorian = now
     ? now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: getPlace().tz })
     : null;
@@ -70,7 +64,7 @@ export default function SkyPrayerCard({ now }: { now: Date | null }) {
           </div>
           <div className="mock-count">
             <span className="mock-count-label">باقي</span>
-            <span className="mock-count-num"><bdi className="mock-num">{next ? hms(secsLeft) : DASH}</bdi></span>
+            <span className="mock-count-num"><bdi className="mock-num">{left}</bdi></span>
           </div>
         </div>
         <div className="mock-track" aria-hidden="true"><span style={{ width: `${next ? Math.round(next.progress * 100) : 0}%` }} /></div>
