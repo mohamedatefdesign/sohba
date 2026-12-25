@@ -23,7 +23,6 @@ function Index({ counts = [], source = '' }: Props) {
         <section key={g.id} className="adhkar-group">
           <div className="adhkar-head">
             <h2>{g.label}</h2>
-            <span><Count n={g.list.length} forms={FORMS.bab} /></span>
           </div>
           <div className="adhkar-index">
             {g.list.map((c) => {
