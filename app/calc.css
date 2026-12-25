@@ -1,0 +1,69 @@
+/* qibla, night times, fasting and date conversion. every surface that is read is
+   the app's solid reading surface; no glass of its own */
+.calc-col { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 720px; min-width: 0; }
+.app-mobile .calc-col { max-width: none; }
+.calc-card {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 16px;
+  background: var(--read-surface); border: 1px solid var(--read-edge); border-radius: 18px;
+}
+.calc-card h2 { margin: 0; font-size: calc(17px * var(--type-scale)); font-weight: 600; }
+.calc-card > .rd-btn { align-self: flex-start; }
+.calc-center { align-items: center; text-align: center; }
+.calc-center > .rd-btn { align-self: center; }
+.calc-text, .calc-small { margin: 0; line-height: 1.8; }
+.calc-text { font-size: calc(15px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.92)); }
+.calc-text:empty { display: none; }
+.calc-small { font-size: calc(13.5px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); }
+.calc-small a { display: inline-block; padding-block: 4px; }
+.calc-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.calc-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.calc-col .rd-btn { justify-content: center; }
+.calc-col .rd-btn:disabled { opacity: 0.6; cursor: default; }
+
+.calc-big { display: flex; flex-direction: column; align-items: center; margin: 0; font-size: calc(17px * var(--type-scale)); }
+.calc-big bdi { font-size: calc(46px * var(--type-scale)); font-weight: 700; line-height: 1.25; }
+
+/* ---------- qibla ---------- */
+.calc-dial { width: min(100%, 320px); height: auto; overflow: visible; fill: none; stroke: currentColor; }
+.calc-ring { stroke-width: 1.5; opacity: 0.55; }
+.calc-tick { stroke-width: 1.5; opacity: 0.7; }
+.calc-point { fill: currentColor; stroke: none; font-size: 18px; text-anchor: middle; }
+.calc-point.is-north { font-weight: 700; }
+.calc-needle { stroke: var(--accent-btn-bottom); stroke-width: 6; stroke-linecap: round; }
+.calc-head { fill: var(--accent-btn-bottom); stroke: currentColor; stroke-width: 1; }
+.calc-kaaba { fill: #14170e; stroke: var(--accent-btn-bottom); stroke-width: 2.5; }
+.calc-hub, .calc-top { fill: currentColor; stroke: none; }
+.calc-turn { margin: 0; font-size: calc(19px * var(--type-scale)); font-weight: 600; }
+
+/* ---------- rows: a name with its small print, and a value ---------- */
+.calc-rows { list-style: none; margin: 0; padding: 0; }
+.calc-rows:empty { display: none; }
+.calc-rows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--read-edge); }
+.calc-rows li > span:first-child { display: flex; flex-direction: column; font-size: calc(15.5px * var(--type-scale)); }
+.calc-rows small { font-size: calc(13px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); }
+.calc-rows li > b { font-size: calc(17px * var(--type-scale)); font-weight: 600; }
+.calc-rows li.is-main > span:first-child { font-weight: 600; }
+.calc-rows li.is-main > b { font-size: calc(22px * var(--type-scale)); }
+.calc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.calc-chips i { font-style: normal; font-size: calc(13px * var(--type-scale)); padding: 2px 10px; border: 1px solid var(--read-edge); border-radius: 999px; background: rgba(216, 178, 106, 0.14); }
+
+/* ---------- today's fast ---------- */
+.calc-hero { display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.calc-kicker { margin: 0; font-size: calc(13.5px * var(--type-scale)); line-height: 1.7; }
+.calc-count { display: flex; flex-direction: column; align-items: center; margin: 0; font-size: calc(14px * var(--type-scale)); }
+.calc-count bdi { font-size: calc(52px * var(--type-scale)); font-weight: 700; line-height: 1.2; }
+.calc-ends { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 8px 16px; font-size: calc(13.5px * var(--type-scale)); }
+.calc-ends span { display: flex; flex-direction: column; }
+.calc-ends b { font-size: calc(19px * var(--type-scale)); font-weight: 600; }
+
+/* ---------- date conversion ---------- */
+.calc-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: calc(14px * var(--type-scale)); }
+.calc-field :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; font-family: inherit; font-size: max(16px, calc(16px * var(--type-scale))); color: inherit; border-radius: 12px; }
+.calc-field select option { color: #14170e; background: #fff; }
+.calc-hijri { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+.calc-result { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; min-height: 2.6em; font-size: calc(21px * var(--type-scale)); font-weight: 600; line-height: 1.6; }
+.calc-result em { font-style: normal; font-weight: 400; font-size: calc(13px * var(--type-scale)); padding: 1px 10px; border: 1px solid var(--read-edge); border-radius: 999px; }
+.calc-result.is-error { font-size: calc(14.5px * var(--type-scale)); font-weight: 400; }
+
+/* the night card on the times page keeps its own height in the wide column */
+.desk-b-main > .calc-card, .desk-b-main > .calc-col { flex: none; }
