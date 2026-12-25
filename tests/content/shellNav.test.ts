@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dragCloses, EDGE, levelScroll, scrollMemory, swipeTurn, tabOf, tabTap } from '@/components/shellNav';
+import { dragCloses, EDGE, levelScroll, navState, scrollMemory, swipeTurn, tabOf, tabTap } from '@/components/shellNav';
 
 describe('phone shell', () => {
   it('files every other screen under «المزيد»', () => {
@@ -10,6 +10,14 @@ describe('phone shell', () => {
   it('scrolls to the top only on the screen already shown', () => {
     expect(tabTap('/more', '/more')).toBe('top');
     expect(tabTap('/more', '/settings')).toBe('open');
+  });
+  it('shows the bar material and the small title together, once the large title is under the bar', () => {
+    // at rest, even where the title already measures under the bar
+    expect(navState(0, 90, 103, false)).toEqual({ stuck: false, small: false });
+    expect(navState(20, 140, 103, false)).toEqual({ stuck: false, small: false });
+    expect(navState(40, 105, 103, false)).toEqual({ stuck: true, small: true });
+    // a bar with a way back covers what moves under it, the title still waits
+    expect(navState(8, 140, 103, true)).toEqual({ stuck: true, small: false });
   });
   it('remembers tab roots only', () => {
     const m = scrollMemory();
