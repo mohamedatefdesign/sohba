@@ -16,6 +16,8 @@
 .calc-small { font-size: calc(13.5px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); }
 .calc-small a { display: inline-block; padding-block: 4px; }
 .calc-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+/* these sit on the page itself, not inside a card */
+.calc-links .rd-btn { background: var(--read-surface); border-color: var(--read-edge); }
 .calc-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .calc-col .rd-btn { justify-content: center; }
 .calc-col .rd-btn:disabled { opacity: 0.6; cursor: default; }
@@ -60,6 +62,8 @@
 .calc-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: calc(14px * var(--type-scale)); }
 .calc-field :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; font-family: inherit; font-size: max(16px, calc(16px * var(--type-scale))); color: inherit; border-radius: 12px; }
 .calc-field select option { color: #14170e; background: #fff; }
+/* the browser's own calendar icon follows the field's scheme: dark ink on day */
+body[data-theme="day"] .calc-field :is(input, select) { color-scheme: light; }
 .calc-hijri { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
 .calc-result { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; min-height: 2.6em; font-size: calc(21px * var(--type-scale)); font-weight: 600; line-height: 1.6; }
 .calc-result em { font-style: normal; font-weight: 400; font-size: calc(13px * var(--type-scale)); padding: 1px 10px; border: 1px solid var(--read-edge); border-radius: 999px; }

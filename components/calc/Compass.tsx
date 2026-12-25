@@ -93,7 +93,8 @@ export function Dial({ bearing, heading }: { bearing: number | null; heading: nu
           <line key={i} className="calc-tick" x1="150" y1="12" x2="150" y2={i % 6 === 0 ? 26 : 19} transform={`rotate(${i * 15} 150 150)`} />
         ))}
         {['شمال', 'شرق', 'جنوب', 'غرب'].map((w, i) => (
-          <text key={w} className={`calc-point${i === 0 ? ' is-north' : ''}`} x="150" y="47" transform={`rotate(${i * 90} 150 150)`}>{w}</text>
+          // carried round to its side, then turned back so the word stays upright
+          <text key={w} className={`calc-point${i === 0 ? ' is-north' : ''}`} x="150" y="47" transform={`rotate(${i * 90} 150 150) rotate(${turn - i * 90} 150 42)`}>{w}</text>
         ))}
         {bearing == null ? null : (
           <g transform={`rotate(${bearing} 150 150)`}>

@@ -3,7 +3,8 @@ import { hijri } from '@/lib/solar';
 
 const fmt = (o: Intl.DateTimeFormatOptions) => {
   let f: Intl.DateTimeFormat | null = null;
-  return (dayNo: number) => (f ??= new Intl.DateTimeFormat('ar-EG', { ...o, timeZone: 'UTC' })).format(noonUtc(dayNo));
+  // the same digits as the prayer times and Hijri dates beside them
+  return (dayNo: number) => (f ??= new Intl.DateTimeFormat('ar-EG-u-nu-latn', { ...o, timeZone: 'UTC' })).format(noonUtc(dayNo));
 };
 
 export const longDate = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
