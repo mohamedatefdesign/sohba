@@ -1,0 +1,292 @@
+// Text on the bare photo, over-tall blurred surfaces and contrast, in every state.
+// usage: npm run build && node scripts/bare-scan.mjs <dir with playwright in node_modules> [out] [--only=text] [--contrast] [--shots=dir] [--json=file]
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+
+const args = process.argv.slice(2);
+const flag = (k) => args.find((a) => a === `--${k}` || a.startsWith(`--${k}=`))?.split('=')[1] ?? (args.includes(`--${k}`) ? '' : null);
+const [deps, out = 'out'] = args.filter((a) => !a.startsWith('--'));
+if (!deps) { console.error('usage: node scripts/bare-scan.mjs <dir with playwright> [out] [--only=text] [--contrast] [--shots=dir] [--json=file]'); process.exit(2); }
+const { chromium } = createRequire(path.resolve(deps, 'package.json'))('playwright');
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const server = http.createServer((q, s) => {
+  let f = path.join(out, decodeURIComponent(q.url.split('?')[0]).replace(/^\/sohba/, ''));
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!fs.existsSync(f)) { s.writeHead(404); return s.end(); }
+  s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(s);
+}).listen(0, '127.0.0.1');
+await new Promise((r) => server.once('listening', r));
+const BASE = `http://127.0.0.1:${server.address().port}/sohba`;
+
+// ---------- the states ----------
+const tap = (sel) => async (p, root) => { await p.locator(sel.replaceAll('ROOT', root)).filter({ visible: true }).first().click(); };
+const type = (sel, text, enter) => async (p, root) => { const f = p.locator(sel.replaceAll('ROOT', root)).filter({ visible: true }).first(); await f.fill(text); if (enter) await f.press('Enter'); };
+const seq = (...steps) => async (p, root) => { for (const s of steps) { await s(p, root); await p.waitForTimeout(450); } };
+const hadith = (name, chapter) => [tap(`ROOT .adhkar-row:has-text("${name}")`), ...(chapter == null ? [] : [async (p, root) => { await p.locator(`${root} .adhkar-index:not(.had-cols) .adhkar-row`).nth(chapter).click(); }])];
+const search = (text) => [...hadith('صحيح البخاري'), async (p, root, phone) => {
+  if (phone) await p.locator(`${root} .nav-up`).click(); else await p.locator(`${root} .adhkar-back`).click();
+}, type('ROOT .had-search input', text, true)];
+const view = (v) => ({ 'sohba.adhkar.reader': JSON.stringify({ view: v, chapters: {} }) });
+
+const S = [];
+const add = (id, route, steps = [], o = {}) => S.push({ id, route, steps, ...o });
+add('home', '');
+add('home-first-visit', '', [], { keep: { 'sohba.place.declined': null } });
+add('home-city-sheet', '', [tap('.place-city')], { only: 'phone', keep: { 'sohba.place.declined': null } });
+add('home-continue', '', [], { keep: { 'sohba.quran.pos': JSON.stringify({ surah: 2, ayah: 5 }) } });
+add('quran', 'quran');
+add('quran-surah-menu', 'quran', [tap('ROOT .surah-trigger')]);
+add('quran-surah-none', 'quran', [tap('ROOT .surah-trigger'), type('.surah-search input', 'ززز')]);
+add('quran-reciter-menu', 'quran', [tap('ROOT [aria-label^="المقرئ"], ROOT .reciter-trigger')]);
+add('quran-full-screen', 'quran', [tap('ROOT [aria-label="المصحف في ملء الشاشة"], ROOT .pg-fs')]);
+add('quran-load-fail', 'quran', [], { block: '**/data/mushaf/**', only: 'wide' });
+add('listen', 'listen');
+add('listen-reciter-menu', 'listen', [tap('ROOT .reciter-trigger')]);
+add('listen-playing', 'listen', [tap('ROOT .lis-cell')]);
+add('times', 'times');
+add('times-week', 'times', [tap('ROOT .mob-seg-opt:has-text("الأسبوع")')], { only: 'phone' });
+add('more', 'more');
+add('more-results', 'more', [type('ROOT .find-input', 'ال')]);
+add('more-empty', 'more', [type('ROOT .find-input', 'ززز')]);
+add('wird', 'wird');
+add('wird-adhkar-open', 'wird', [tap('ROOT [aria-expanded="false"]:has-text("أذكار")')]);
+add('wird-tasbih-open', 'wird', [tap('ROOT [aria-expanded="false"]:has-text("تسبيح")')]);
+add('wird-all-closed', 'wird', [tap('ROOT [aria-expanded="true"]')]);
+add('adhkar', 'adhkar');
+add('adhkar-results', 'adhkar', [type('ROOT .find-input', 'النوم')]);
+add('adhkar-empty', 'adhkar', [type('ROOT .find-input', 'ززز')]);
+add('chapter-one', 'adhkar/sleep', [], { keep: view('one') });
+add('chapter-list', 'adhkar/sleep', [], { keep: view('list') });
+add('chapter-end', 'adhkar/sleep', [async (p, root) => { const n = p.locator(`${root} .rd-next`); for (let i = 0; i < 60 && await n.isEnabled(); i++) await n.click(); }], { keep: view('one') });
+add('sabha', 'sabha');
+add('sabha-reset-armed', 'sabha', [tap('ROOT .sabha-stage'), tap('ROOT .sabha-reset')]);
+add('hadith', 'hadith');
+add('hadith-short-query', 'hadith', [type('ROOT .had-search input', 'ال')]);
+add('hadith-nothing-open', 'hadith', [type('ROOT .had-search input', 'الصلاة', true)]);
+add('hadith-chapters', 'hadith', hadith('صحيح البخاري'));
+add('hadith-list', 'hadith', hadith('صحيح البخاري', 0));
+add('hadith-long', 'hadith', hadith('صحيح مسلم', 50));
+add('hadith-results', 'hadith', search('الصلاة'));
+add('hadith-long-results', 'hadith', search('حديث الإفك'));
+add('hadith-empty', 'hadith', search('ززززز'));
+add('hadith-load-fail', 'hadith', hadith('صحيح البخاري'), { block: '**/data/hadith/**' });
+add('friday', 'friday');
+add('friday-checked', 'friday', [tap('ROOT .mob-check')]);
+add('ramadan', 'ramadan');
+add('ramadan-day', 'ramadan', [tap('ROOT .mob-row, ROOT button.desk-wrow')]);
+add('radio', 'radio');
+add('sources', 'sources');
+add('settings', 'settings');
+add('settings-city-sheet', 'settings', [tap('ROOT .grp-row:has-text("المدينة")')], { only: 'phone' });
+add('settings-reciter-sheet', 'settings', [tap('ROOT .grp-row:has-text("المقرئ")')], { only: 'phone' });
+add('settings-photo', 'settings', [tap('ROOT .grp-row:has-text("صورة الخلفية"), ROOT .ph-open')]);
+add('not-found', '404.html');
+
+export const VIEWPORTS = { phone: { width: 393, height: 852 }, wide: { width: 1366, height: 900 } };
+
+// ---------- what runs in the page ----------
+const scan = () => {
+  const alpha = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return 0; const p = m[1].split(/[ ,/]+/).filter(Boolean); return p.length > 3 ? +p[3] : 1; };
+  const surface = (s) => (s.backdropFilter && s.backdropFilter !== 'none') || alpha(s.backgroundColor) >= 0.35
+    || (s.backgroundImage.includes('gradient') && (s.backgroundImage.match(/rgba?\([^)]+\)/g) ?? []).some((x) => alpha(x) >= 0.35))
+    || s.backgroundImage.includes('url(') && s.backgroundImage.includes('.svg');
+  const covered = (e) => { for (let n = e; n && n !== document.body; n = n.parentElement) if (surface(getComputedStyle(n))) return true; return false; };
+  const sheet = document.querySelector('.sheet, .day-sheet, .menu-layer');
+  const blocks = new Map();
+  const walk = document.createTreeWalker(sheet ?? document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const node = walk.currentNode, el = node.parentElement, t = node.textContent.trim();
+    if (!t || el.closest('script,style,noscript,svg,option,.sr-only,.rd-said,.nav-small') || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) || covered(el)) continue;
+    let block = el;
+    while (/^(inline|contents)$/.test(getComputedStyle(block).display) && block.parentElement) block = block.parentElement;
+    const range = document.createRange(); range.selectNodeContents(node);
+    const rects = [...range.getClientRects()].filter((r) => r.width > 1);
+    if (!rects.length) continue;
+    const b = blocks.get(block) ?? { text: '', tops: [], el };
+    b.text += (b.text ? ' ' : '') + t;
+    for (const r of rects) if (!b.tops.some((y) => Math.abs(y - (r.top + r.height / 2)) < 9)) b.tops.push(r.top + r.height / 2);
+    blocks.set(block, b);
+  }
+  return [...blocks].map(([block, b]) => {
+    const lines = b.tops.length;
+    const back = b.el.closest('.nav-up, a.adhkar-back, button.adhkar-back');
+    const control = b.el.closest('button, [role="button"], input, select, a.adhkar-row, a.mob-item, .grp-row');
+    const table = b.el.closest('.mob-wrow, .desk-wrow, .mob-tl');
+    // the mushaf's top bar names the surah: that control is the screen's title
+    const title = b.el.closest('.mq-title');
+    const heading = b.el.closest('h1, h2, h3, .masthead');
+    const why = back ? 'back link' : title ? 'page title' : control || table ? '' : heading ? 'heading' : lines === 1 ? 'one line' : '';
+    const name = (e) => (e.getAttribute('class') || e.tagName.toLowerCase()).split(' ').join('.');
+    return { where: `${name(block.parentElement)} > ${name(block)}`, lines, text: b.text.slice(0, 40), ok: !!why, why };
+  });
+};
+
+const tall = () => {
+  const found = [];
+  for (const e of document.querySelectorAll('body *')) for (const pseudo of [null, '::before', '::after']) {
+    const s = getComputedStyle(e, pseudo);
+    if (!s.backdropFilter || s.backdropFilter === 'none') continue;
+    if (pseudo && (s.content === 'none' || s.content === 'normal')) continue;
+    const h = pseudo ? parseFloat(s.height) || 0 : e.getBoundingClientRect().height;
+    if (h > 1000) found.push(`${(e.getAttribute('class') || e.tagName).split(' ').join('.')}${pseudo ?? ''} ${Math.round(h)}px`);
+  }
+  return found;
+};
+
+// pieces of text on screen, with the colour they are drawn in
+const pieces = () => {
+  const items = [];
+  const sheet = document.querySelector('.sheet, .day-sheet, .menu-layer');
+  const walk = document.createTreeWalker(sheet ?? document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement;
+    if (!n.textContent.trim() || el.closest('script,style,noscript,.pg-sheet,svg,option,select,.sr-only,.rd-said,:disabled,[aria-hidden="true"]') || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
+    if (op < 0.3) continue;
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    for (const b of rg.getClientRects()) {
+      if (b.width < 4 || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) continue;
+      const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+      if (hit && !el.contains(hit) && !hit.contains(el)) continue;
+      const cs = getComputedStyle(el), size = parseFloat(cs.fontSize);
+      const c = cs.color.match(/[\d.]+/g).map(Number);
+      items.push({ text: n.textContent.trim().slice(0, 30), cls: (el.getAttribute('class') || el.tagName).slice(0, 30), c, a: (c[3] ?? 1) * op, large: size >= 24 || (size >= 18.66 && +cs.fontWeight >= 700), x: b.x, y: b.y, w: b.width, h: b.height });
+    }
+  }
+  return items;
+};
+
+/** the 10th percentile of what lies under each piece: busy detail counts, an average would hide it */
+const measure = async ({ items, png }) => {
+  const img = new Image(); img.src = `data:image/png;base64,${png}`; await img.decode();
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const lum = (r) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r[0]) + 0.7152 * f(r[1]) + 0.0722 * f(r[2]); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  return items.map((it) => {
+    const x0 = Math.max(0, Math.floor(it.x)), y0 = Math.max(0, Math.floor(it.y));
+    const d = g.getImageData(x0, y0, Math.max(1, Math.floor(it.w)), Math.max(1, Math.floor(it.h))).data;
+    const w = Math.max(1, Math.floor(it.w)), rs = [];
+    for (let i = 0; i < d.length; i += 4 * 3) {
+      if (Math.floor(i / 4 / w) % 2) continue;
+      const bg = [d[i], d[i + 1], d[i + 2]];
+      rs.push(ratio(it.c.slice(0, 3).map((v, k) => v * it.a + bg[k] * (1 - it.a)), bg));
+    }
+    rs.sort((a, b) => a - b);
+    return { text: it.text, cls: it.cls, r: rs[Math.floor(rs.length * 0.1)], need: it.large ? 3 : 4.5 };
+  });
+};
+
+// ---------- the run ----------
+export async function open(browser, s, { view = 'phone', theme = 'day', photo, width, type = 'md', base = BASE } = {}) {
+  const vp = width ? { width, height: VIEWPORTS[view].height } : VIEWPORTS[view];
+  const ctx = await browser.newContext({ viewport: vp, hasTouch: view === 'phone', serviceWorkers: 'block', reducedMotion: 'reduce', timezoneId: 'Africa/Cairo' });
+  await ctx.route((u) => u.hostname !== '127.0.0.1' || /\.mp3$/.test(u.pathname), (r) => r.abort());
+  if (s.block) await ctx.route(s.block, (r) => r.abort());
+  const store = { 'sohba.theme': theme, 'sohba.theme.auto': '0', 'sohba.place.declined': '1', 'sohba.type': type, ...(photo ? { 'sohba.photos': JSON.stringify({ [view]: { [theme]: photo } }) } : {}), ...s.keep };
+  await ctx.addInitScript((kv) => { for (const [k, v] of Object.entries(kv)) if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }, store);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
+  await page.clock.setFixedTime(new Date('2026-12-24T10:00:00Z'));
+  await page.goto(`${base}/${s.route}${s.route && !s.route.endsWith('.html') ? '/' : ''}`, { waitUntil: 'load' });
+  await page.waitForTimeout(700);
+  const root = view === 'phone' ? '.app-mobile' : '.app-desk';
+  for (const step of s.steps) { await step(page, root, view === 'phone'); await page.waitForTimeout(600); }
+  await page.evaluate(() => document.fonts.ready);
+  await page.mouse.move(0, 0);
+  return { ctx, page };
+}
+
+export async function contrastOf(page) {
+  const all = [];
+  const scroller = await page.evaluate(() => (document.querySelector('.sheet, .day-sheet, .menu-layer') ? null : document.querySelector('.app-desk')?.checkVisibility() ? '.desk-b-main' : 'window'));
+  for (let step = 0; step < 4; step++) {
+    const items = await page.evaluate(pieces);
+    const style = await page.addStyleTag({ content: '*, *::before, *::after, ::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; -webkit-text-stroke-color: transparent !important; text-shadow: none !important; transition: none !important; caret-color: transparent !important; }' });
+    await page.waitForTimeout(80);
+    const png = (await page.screenshot({ animations: 'disabled' })).toString('base64');
+    all.push(...await page.evaluate(measure, { items, png }));
+    await style.evaluate((e) => e.remove());
+    if (!scroller) break;
+    const moved = await page.evaluate((sel) => { const e = sel === 'window' ? document.scrollingElement : document.querySelector(sel); const y = e.scrollTop; e.scrollTop = y + e.clientHeight * 0.7; return e.scrollTop !== y; }, scroller);
+    if (!moved) break;
+    await page.waitForTimeout(150);
+  }
+  return all;
+}
+
+export const STATES = S;
+
+if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
+  const only = flag('only'), shots = flag('shots'), contrast = flag('contrast') !== null, json = flag('json');
+  const states = S.filter((s) => !only || only.split(',').some((o) => s.id === o));
+  const browser = await chromium.launch();
+  const report = { bare: [], tall: [], tallWide: [], surfaces: [], contrast: [], broken: [], measured: 0, states: 0 };
+  if (shots) fs.mkdirSync(shots, { recursive: true });
+  const runs = contrast
+    ? [['phone', 'day', '22'], ['phone', 'day', '17'], ['phone', 'night', '04'], ['phone', 'night', '16'], ['wide', 'day', '23'], ['wide', 'night', '18'], ['wide', 'night', '08']]
+    : [['phone', 'day', '22'], ['wide', 'day', '23']];
+  for (const [v, theme, photo] of runs) for (const s of states) {
+    if (s.only && s.only !== v) continue;
+    const tag = `${s.id} ${v} ${photo}`;
+    let h;
+    try {
+      h = await open(browser, s, { view: v, theme, photo });
+      report.states++;
+      for (const b of await h.page.evaluate(scan)) if (!report.bare.some((x) => x.state === s.id && x.view === v && x.where === b.where && x.ok === b.ok)) report.bare.push({ state: s.id, view: v, ...b });
+      if (shots) await h.page.screenshot({ path: `${shots}/${s.id}-${photo}.png` });
+      if (contrast) {
+        const m = await contrastOf(h.page);
+        report.measured += m.length;
+        for (const x of m) if (x.r < x.need && !report.contrast.some((y) => y.tag === tag && y.cls === x.cls)) report.contrast.push({ tag, ...x, r: +x.r.toFixed(2) });
+      }
+    } catch (e) {
+      report.broken.push(`${tag}: ${e.message.split('\n')[0]}`);
+    }
+    await h?.ctx.close();
+  }
+  // the tall check: the narrowest phone with the largest text, and the narrowest wide screen
+  if (!contrast) for (const [view, width, photo, into] of [['phone', 320, '22', 'tall'], ['wide', 1025, '23', 'tallWide']]) for (const s of states) {
+    if (s.only && s.only !== view) continue;
+    let h;
+    try {
+      h = await open(browser, s, { view, theme: 'day', photo, width, type: 'xl' });
+      for (const t of await h.page.evaluate(tall)) report[into].push(`${s.id}: ${t}`);
+    } catch (e) {
+      report.broken.push(`${s.id} ${width}/xl: ${e.message.split('\n')[0]}`);
+    }
+    await h?.ctx.close();
+  }
+  // long reading is opaque and nothing on it is composited, in every look
+  if (!contrast) for (const [theme, photo] of [['classic'], ['day'], ['night'], ['day', '22']]) for (const s of S.filter((x) => ['hadith-list', 'hadith-results', 'chapter-list'].includes(x.id) && states.includes(x))) {
+    const h = await open(browser, s, { theme, photo });
+    const got = await h.page.evaluate(() => [...document.querySelectorAll('.app-mobile .adhkar-card')].map((e) => { const c = getComputedStyle(e); return { bg: c.backgroundColor, odd: [c.backdropFilter, c.filter, c.willChange, c.mixBlendMode].join() }; }));
+    const bad = got.filter((g) => !/^rgb\(/.test(g.bg) || g.odd !== 'none,none,auto,normal');
+    report.surfaces.push({ state: s.id, look: `${theme}${photo ? '/' + photo : ''}`, cards: got.length, bg: got[0]?.bg, bad: bad.length });
+    await h.ctx.close();
+  }
+  await browser.close();
+  server.close();
+  if (json) fs.writeFileSync(json, JSON.stringify(report, null, 1));
+  const fails = report.bare.filter((b) => !b.ok);
+  console.log(`states run ${report.states}, broken ${report.broken.length}`);
+  for (const b of report.broken) console.log('  BROKEN', b);
+  console.log(`text on the photo that breaks the rule: ${fails.length}`);
+  for (const b of fails) console.log(`  ${b.view} ${b.state} [${b.where}] ${b.lines}L «${b.text}»`);
+  if (contrast) {
+    console.log(`contrast: ${report.measured} pieces measured, ${report.contrast.length} below AA`);
+    for (const c of report.contrast) console.log(`  ${c.tag} .${c.cls} ${c.r} «${c.text}»`);
+  } else {
+    console.log(`blurred surfaces over 1000px at 320/xl: ${report.tall.length}`);
+    for (const t of report.tall) console.log('  ', t);
+    console.log(`the same at 1025/xl: ${report.tallWide.length}`);
+    for (const t of report.tallWide) console.log('  ', t);
+    console.log('reading cards:');
+    for (const x of report.surfaces) console.log(`   ${x.state} ${x.look}: ${x.cards} cards, ${x.bg}, ${x.bad} not solid`);
+  }
+  process.exitCode = fails.length || report.broken.length || report.tall.length || report.tallWide.length || report.surfaces.some((x) => x.bad || !x.cards) || report.contrast.length ? 1 : 0;
+} else server.close();
