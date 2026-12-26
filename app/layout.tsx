@@ -18,6 +18,7 @@ import './shell.css';
 import './mine.css';
 import './content.css';
 import './pagecolour.css';
+import './mushaftools.css';
 
 export const metadata: Metadata = {
   title: { default: `${APP.name} — ${APP.tagline}`, template: `%s · ${APP.name}` },

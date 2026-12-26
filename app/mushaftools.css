@@ -1,0 +1,111 @@
+/* ===== the mushaf as an e-book: the turn, the bookmark, dimming, the tools =====
+   loaded after pagecolour.css. nothing here sizes or places the page or its lines */
+
+/* ---------- the page that follows the finger ---------- */
+.pg-wrap.has-turn { position: relative; }
+.pg-wrap.has-turn .pg-stage { touch-action: pan-y pinch-zoom; }
+/* the neighbours are laid out ahead, over the page, and seen only during a turn */
+.pg-wrap .pg-stage.pg-near { position: absolute; top: 0; left: 0; right: 0; visibility: hidden; pointer-events: none; }
+.mq .pg-wrap .pg-stage.pg-near { bottom: 0; }
+.pg-wrap.is-turning { overflow: hidden; overflow: clip; }
+.pg-wrap.is-turning .pg-stage { will-change: transform; }
+.pg-wrap.is-turning .pg-stage.pg-near { visibility: visible; }
+.pg-wrap.is-settling .pg-stage { transition: transform 220ms cubic-bezier(0.25, 0.8, 0.4, 1); }
+@media (prefers-reduced-motion: reduce) { .pg-wrap.is-settling .pg-stage { transition: none; } }
+
+/* ---------- a bookmarked page: a ribbon in the top of the frame, over no text ---------- */
+.pg-ribbon {
+  position: absolute; top: 0; left: calc(var(--pg-band) * 1.9); z-index: 2; pointer-events: none;
+  width: calc(var(--pg-band) * 0.36); height: calc(var(--pg-band) * 0.86);
+  background: #8a2b1f; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+}
+
+/* ---------- night dimming: black over the sheet, and nothing else ---------- */
+.pg-sheet.is-dim::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: rgba(0, 0, 0, var(--pg-dim)); }
+/* the ink goes to black as the paper darkens, so the two stay apart */
+body[data-route='/quran'] .pg-wrap .pg-sheet.is-dim,
+body[data-route='/quran'] .pg-wrap .pg-sheet.is-dim :is(.pg-num, .pg-surah span) { color: #000; }
+/* the surah's name stands on the darker band art: dimmed, it gets the paper behind it */
+body[data-route='/quran'] .pg-wrap .pg-sheet.is-dim .pg-surah span { background: var(--mp-paper, #f8f2df); border-radius: 0.3em; padding: 0.1em 0.5em; }
+body[data-route='/quran'][data-theme='night']:not([data-mushaf]) .pg-wrap .pg-sheet.is-dim .pg-surah span { background: #efe7d0; }
+.pg-wrap.is-dim .pg-loading::before { filter: brightness(calc(1 - var(--pg-dim))); }
+
+/* ---------- the page number opens the tools ---------- */
+button.mx-count, button.pg-count {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 4px;
+  background: none; border: 0; font-family: inherit; cursor: pointer;
+}
+button.pg-count { min-height: 30px; font-size: inherit; color: inherit; }
+.mx-caret { flex: none; width: 6px; height: 6px; margin-top: -4px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+
+/* ---------- the tools sheet ---------- */
+.mx { display: flex; flex-direction: column; gap: 14px; padding: 4px 14px 18px; font-size: calc(15px * var(--type-scale)); }
+.mx-sec { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(128, 128, 128, 0.3); }
+.mx h3 { margin: 0; font-size: calc(15px * var(--type-scale)); font-weight: 600; }
+.mx-progress { display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.mx-progress b { font-size: calc(17px * var(--type-scale)); }
+.mx-row { display: flex; align-items: center; gap: 8px; }
+.mx-row > * { flex: 1; min-width: 0; }
+.mx-row > .mx-btn { flex: 1 0 auto; }
+.mx-row > .mx-input { flex: 1 1 0; }
+.mx-btn {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; padding: 4px 14px;
+  border-radius: 12px; border: 1px solid rgba(128, 128, 128, 0.45); background: rgba(128, 128, 128, 0.12);
+  color: inherit; font-family: inherit; font-size: inherit; cursor: pointer;
+}
+.mx-btn.is-primary { color: var(--accent-btn-ink); background: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom)); border-color: var(--accent-btn-line); font-weight: 600; }
+.mx-btn i { font-style: normal; font-size: calc(13px * var(--type-scale)); }
+.mx-btn[aria-current='true'] { border-color: currentColor; font-weight: 700; }
+.mx-back { align-self: flex-start; }
+.mx-input {
+  box-sizing: border-box; width: 100%; min-height: 44px; padding: 6px 12px; border-radius: 12px;
+  border: 1px solid rgba(128, 128, 128, 0.55); background: var(--read-surface); color: inherit;
+  font-family: inherit; font-size: max(16px, 1em);
+}
+.mx-input::placeholder { color: inherit; opacity: 0.75; }
+.mx-note { margin: 0; text-align: center; font-size: calc(14px * var(--type-scale)); }
+.mx-note p { margin: 6px 0; }
+.mx-note progress { width: 100%; height: 6px; }
+.mx-scrub, .mx-dim { display: flex; flex-direction: column; gap: 4px; }
+.mx input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--accent-btn-bottom); }
+body[data-theme='day'] .mx input[type='range'] { accent-color: var(--th-accent); }
+.mx-where { display: block; text-align: center; font-size: calc(13px * var(--type-scale)); }
+.mx-juzs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mx-juzs .mx-btn { width: 100%; }
+.mx-switch { flex-direction: row; justify-content: space-between; gap: 12px; }
+.mx-knob { flex: none; position: relative; width: 40px; height: 24px; border-radius: 12px; background: rgba(128, 128, 128, 0.55); }
+.mx-knob i { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+.mx-switch[aria-checked='true'] .mx-knob { background: #3f7d3a; }
+.mx-switch[aria-checked='true'] .mx-knob i { right: 18px; }
+.mx-search, .mx-marks { display: flex; flex-direction: column; gap: 10px; }
+.mx-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mx-hit {
+  display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 10px 12px; border-radius: 14px; text-align: start;
+  border: 1px solid var(--read-edge); background: var(--read-surface); color: inherit; font-family: inherit; font-size: inherit; cursor: pointer;
+}
+.mx-ayah { font-family: 'Amiri', serif; font-size: calc(21px * var(--type-scale)); line-height: 2.1; }
+.mx-hit .mx-where { text-align: start; }
+.mx-mark { display: flex; flex-direction: column; gap: 6px; }
+.mx-mark .mx-btn { min-height: 40px; }
+.mx-undo span { flex: 1; }
+
+/* a wide screen has no bottom sheet of its own: the same one, as a centred panel */
+@media (min-width: 1025px) {
+  body.has-sheet { overflow: hidden; }
+  .sheet-wrap:has(> .mx-sheet) {
+    position: fixed; z-index: 210; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--ui-font, 'IBM Plex Sans Arabic'), system-ui, sans-serif; color: rgba(var(--t-ink), var(--flat, 1));
+  }
+  .sheet-wrap:has(> .mx-sheet) .sheet-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.52); }
+  .mx-sheet {
+    position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 460px; max-height: 86vh; outline: none;
+    border-radius: 18px; background: #171b12; border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  body[data-theme='night'] .mx-sheet { background: #10172a; }
+  body[data-theme='day'] .mx-sheet { background: #f6f8f1; border-color: rgba(58, 70, 44, 0.18); color: var(--th-ink); }
+  .mx-sheet .sheet-grabber { display: none; }
+  .mx-sheet .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; }
+  .mx-sheet .sheet-title { font-size: calc(16.5px * var(--type-scale)); }
+  .mx-sheet .sheet-done { min-height: 40px; background: none; border: 0; color: inherit; font-family: inherit; font-size: calc(15px * var(--type-scale)); font-weight: 600; cursor: pointer; }
+  .mx-sheet .sheet-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+}

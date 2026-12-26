@@ -14,13 +14,17 @@ import PageColourButton from './PageColour';
 import MushafPageView, { pageOfAyah, pageOfSurah, lastAyahOfPage, firstAyahOfPage, TOTAL_PAGES } from './MushafPage';
 import SurahPicker from './SurahPicker';
 import { Count, FORMS } from './Count';
+import MushafTools from './MushafTools';
+import { useReading, type Pos } from './useReading';
+import { juzOfAyah } from '@/lib/mushafNav';
+import { BOOKMARKS } from '@/lib/mine/schemas';
+import { useCollection } from '@/lib/mine/use';
 
 import { SURAHS, type Surah } from '@/lib/surahs';
 import { LoadFail, Skeleton, useSlow } from './skel';
 const JUZS = meta.juzs as unknown as Record<string, { parts: { chapter: number; from: number; to: number }[] }>;
 
 const arabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-const POS_KEY = 'sohba.quran.pos';
 const pageAyahs = (p: number) => ayahsOfPage(pageIndex.ayah as Record<string, number>, p);
 // one breakpoint decides the reader: from here up the real 604-page mushaf,
 // below it the flowing text. flipping the phone over is this number alone
@@ -48,18 +52,6 @@ function useReciterVariant(): 'menu' | 'inline' {
   return v;
 }
 
-type Pos = { surah: number; ayah: number };
-
-function readPos(): Pos | null {
-  try {
-    const p = JSON.parse(localStorage.getItem(POS_KEY) ?? 'null') as Pos | null;
-    const s = SURAHS.find((x) => x.n === p?.surah);
-    return p && s && Number.isInteger(p.ayah) && p.ayah >= 1 && p.ayah <= s.verses ? p : null;
-  } catch {
-    return null;
-  }
-}
-
 function juzOf(surah: number) {
   for (const [j, data] of Object.entries(JUZS)) {
     if (data.parts.some((p) => p.chapter === surah)) return Number(j);
@@ -67,13 +59,10 @@ function juzOf(surah: number) {
   return 1;
 }
 
-// the juz of a page, from the ayah the page opens with: a surah can span
-// several juz, so the surah number alone does not answer it
-function juzOfAyah(surah: number, ayah: number) {
-  for (const [j, data] of Object.entries(JUZS)) {
-    if (data.parts.some((p) => p.chapter === surah && ayah >= p.from && ayah <= p.to)) return Number(j);
-  }
-  return juzOf(surah);
+/** the pages that carry a bookmark, for the ribbon */
+function useMarkedPages() {
+  const marks = useCollection(BOOKMARKS);
+  return useMemo(() => new Set(marks?.items.map((b) => b.page)), [marks]);
 }
 
 function useSurah(n: number) {
@@ -103,8 +92,9 @@ function useSurah(n: number) {
 }
 
 function Reader({
-  surah, pos, onPick, variant, wide, page, onPage, onAyahTap, onSurah, onSurahPick, allSurahs, fs, onFs,
+  surah, pos, onPick, variant, wide, page, onPage, onAyahTap, onSurah, onSurahPick, allSurahs, fs, onFs, flag, onTools,
 }: {
+  flag: string | null; onTools: () => void;
   surah: Surah; pos: Pos | null; onPick: (a: number) => void; variant: 'menu' | 'inline';
   wide: boolean; page: number; onPage: (p: number) => void; onAyahTap: (s: number, a: number) => void; onSurah: (n: number) => void;
   onSurahPick: (n: number) => void; allSurahs: Surah[];
@@ -114,6 +104,7 @@ function Reader({
   const versesSlow = useSlow(verses === null);
   const { recit, playing, playAyah, playPage, playSurah, togglePlay, reciter, setReciter, rate, rateUp, rateDown, stop, setEndGate, pageStop, clearPageStop } = useLive();
   const juz = juzOf(surah.n);
+  const marked = useMarkedPages();
   // playback that runs on past a page stops at its last ayah, counts five
   // seconds, then turns the page by itself. a single tapped ayah never does.
   const lastOfPage = lastAyahOfPage[page];
@@ -170,7 +161,7 @@ function Reader({
         </div>
       ) : null}
       {wide ? (
-        <MushafPageView page={page} pos={pos} onPage={onPage} onAyah={onAyahTap} onSurah={onSurah} onPlayPage={playThisPage} fs={fs} onFs={onFs} />
+        <MushafPageView page={page} pos={pos} flag={flag} marked={marked} onTools={onTools} onPage={onPage} onAyah={onAyahTap} onSurah={onSurah} onPlayPage={playThisPage} fs={fs} onFs={onFs} />
       ) : (
       <div className="desk-reader-scroll">
         {surah.n !== 1 && surah.n !== 9 ? <p className="desk-basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p> : null}
@@ -215,19 +206,10 @@ function QuranDesk() {
   const variant = useReciterVariant();
   const wide = useWide();
   const { recit, playAyah } = useLive();
-  const [pos, setPos] = useState<Pos | null>(null);
-  const [current, setCurrent] = useState(1);
-  const [page, setPage] = useState(1);
+  const { pos, current, setCurrent, page, flag, turn, open, keep } = useReading(wide);
+  const [tools, setTools] = useState(false);
   const [fs, setFs] = useState(false);
   useFullScreen(fs);
-  useLayoutEffect(() => {
-    const p = readPos();
-    setPos(p);
-    if (p) {
-      setCurrent(p.surah);
-      setPage(pageOfAyah(p.surah, p.ayah));
-    }
-  }, []);
   const surah = SURAHS.find((s) => s.n === current) ?? SURAHS[0];
   const pageOpens = firstAyahOfPage[page];
 
@@ -242,32 +224,17 @@ function QuranDesk() {
   // page the reader has already left
   useEffect(() => {
     if (!wide || !recit || !recit.ayah) return;
-    const p = pageOfAyah(recit.surah, recit.ayah);
-    setPage((cur) => (cur === p ? cur : p));
+    turn(pageOfAyah(recit.surah, recit.ayah));
   }, [wide, recit?.surah, recit?.ayah]);
 
-  const pick = (a: number) => {
-    const next = { surah: current, ayah: a };
-    setPos(next);
-    try {
-      localStorage.setItem(POS_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
+  const pick = (a: number) => keep(current, a);
 
   const tapAyah = (s: number, a: number) => {
     const target = SURAHS.find((x) => x.n === s);
     if (!target) return;
     playAyah({ surah: s, surahName: target.name, ayah: a, total: target.verses });
     setCurrent(s);
-    const next = { surah: s, ayah: a };
-    setPos(next);
-    try {
-      localStorage.setItem(POS_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
+    keep(s, a);
   };
 
   // a page can carry the end of one surah and the start of the next: the
@@ -280,7 +247,7 @@ function QuranDesk() {
 
   const openSurah = (n: number) => {
     setCurrent(n);
-    if (wide) setPage(pageOfSurah(n));
+    if (wide) turn(pageOfSurah(n));
   };
 
   return (
@@ -294,9 +261,10 @@ function QuranDesk() {
       <div className="desk-quran-grid">
 
         <section className="desk-reader">
-          <Reader surah={surah} pos={pos} onPick={pick} variant={variant} wide={wide} page={page} onPage={setPage} onAyahTap={tapAyah} onSurah={onSurahOnPage} onSurahPick={openSurah} allSurahs={SURAHS} fs={fs} onFs={() => setFs((v) => !v)} />
+          <Reader surah={surah} pos={pos} onPick={pick} variant={variant} wide={wide} page={page} onPage={turn} onAyahTap={tapAyah} onSurah={onSurahOnPage} onSurahPick={openSurah} allSurahs={SURAHS} fs={fs} onFs={() => setFs((v) => !v)} flag={flag} onTools={() => setTools(true)} />
         </section>
       </div>
+      {tools && wide ? <MushafTools page={page} surah={surah.n} pos={pos} onClose={() => setTools(false)} onTurn={turn} onOpen={open} /> : null}
     </>
   );
 }
@@ -304,50 +272,27 @@ function QuranDesk() {
 function QuranMob() {
   const wide = useWide();
   const { recit, playAyah, playPage, playSurah, reciter, setReciter, setEndGate, pageStop, clearPageStop } = useLive();
-  const [pos, setPos] = useState<Pos | null>(null);
-  const [current, setCurrent] = useState(1);
-  const [page, setPage] = useState(1);
+  const { pos, current, setCurrent, page, flag, turn, open, keep } = useReading(!wide);
+  const marked = useMarkedPages();
+  const [tools, setTools] = useState(false);
   const [fs, setFs] = useState(false);
   useFullScreen(fs);
-  useLayoutEffect(() => {
-    const p = readPos();
-    setPos(p);
-    if (p) {
-      setCurrent(p.surah);
-      setPage(pageOfAyah(p.surah, p.ayah));
-    }
-  }, []);
   const surah = SURAHS.find((s) => s.n === current) ?? SURAHS[0];
   const pageOpens = firstAyahOfPage[page];
   useEffect(() => {
     const f = firstAyahOfPage[page];
     if (f && f.s !== current) setCurrent(f.s);
   }, [page]);
-  const pick = (a: number) => {
-    const next = { surah: current, ayah: a };
-    setPos(next);
-    try {
-      localStorage.setItem(POS_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
   const openSurah = (n: number) => {
     setCurrent(n);
-    setPage(pageOfSurah(n));
+    turn(pageOfSurah(n));
   };
   const tapAyah = (s: number, a: number) => {
     const target = SURAHS.find((x) => x.n === s);
     if (!target) return;
     playAyah({ surah: s, surahName: target.name, ayah: a, total: target.verses });
     setCurrent(s);
-    const next = { surah: s, ayah: a };
-    setPos(next);
-    try {
-      localStorage.setItem(POS_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
+    keep(s, a);
   };
   const onSurahOnPage = (n: number) => {
     if (recit && recit.surah !== n) return;
@@ -373,7 +318,7 @@ function QuranMob() {
         clearPageStop();
         const nextPage = Math.min(TOTAL_PAGES, page + 1);
         playPage(pageAyahs(nextPage));
-        setPage(nextPage);
+        turn(nextPage);
       }
     }, 1000);
     return () => clearInterval(iv);
@@ -389,7 +334,7 @@ function QuranMob() {
   // turning by hand drops a waiting countdown: it was counting from the old page
   const turnByHand = (p: number) => {
     clearPageStop();
-    setPage(p);
+    turn(p);
   };
 
   // full screen: a tap outside the text puts the controls away and brings them
@@ -422,7 +367,7 @@ function QuranMob() {
 
       <div className="mq-page" onClick={tapAround}>
         {/* a wide screen has its own reader: this one stays empty there */}
-        {!wide ? <MushafPageView phone page={page} pos={pos} onPage={turnByHand} onAyah={tapAyah} onSurah={onSurahOnPage} fs={fs} /> : null}
+        {!wide ? <MushafPageView phone page={page} pos={pos} flag={flag} marked={marked} onPage={turnByHand} onAyah={tapAyah} onSurah={onSurahOnPage} fs={fs} /> : null}
       </div>
 
       <div className="mq-foot">
@@ -433,15 +378,19 @@ function QuranMob() {
           </div>
         ) : (
           <div className="mq-controls">
-            <button type="button" className="mq-btn" onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} aria-label="الصفحة السابقة">
+            <button type="button" className="mq-btn" onClick={() => turn(Math.max(1, page - 1))} disabled={page <= 1} aria-label="الصفحة السابقة">
               <IconChevron className="mq-prev" />
             </button>
-            <span className="mq-count">صفحة <bdi className="mock-num">{arabicDigits(page)}</bdi></span>
+            <button type="button" className="mq-count mx-count" onClick={() => setTools(true)} aria-haspopup="dialog" title="أدوات المصحف">
+              صفحة <bdi className="mock-num">{arabicDigits(page)}</bdi>
+              <span className="mx-caret" aria-hidden="true" />
+              <span className="sr-only">أدوات المصحف</span>
+            </button>
             <button type="button" className="mq-btn mq-play" onClick={playThisPage} aria-label="اسمع هذه الصفحة">
               <IconPlay />
               <span>اسمع الصفحة</span>
             </button>
-            <button type="button" className="mq-btn" onClick={() => setPage(Math.min(TOTAL_PAGES, page + 1))} disabled={page >= TOTAL_PAGES} aria-label="الصفحة التالية">
+            <button type="button" className="mq-btn" onClick={() => turn(Math.min(TOTAL_PAGES, page + 1))} disabled={page >= TOTAL_PAGES} aria-label="الصفحة التالية">
               <IconChevron />
             </button>
             <button type="button" className="mq-btn" onClick={() => setFs((v) => !v)} aria-pressed={fs} aria-label={fs ? 'خروج من ملء الشاشة' : 'المصحف في ملء الشاشة'}>
@@ -450,6 +399,7 @@ function QuranMob() {
           </div>
         )}
       </div>
+      {tools && !wide ? <MushafTools page={page} surah={surah.n} pos={pos} onClose={() => setTools(false)} onTurn={turnByHand} onOpen={(p, mark, reading) => { clearPageStop(); open(p, mark, reading); }} /> : null}
     </div>
   );
 }
