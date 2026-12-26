@@ -287,6 +287,11 @@
 /* the phone's own city button: a wide screen keeps the menu it has */
 @media (min-width: 1025px) { .place-city { display: none; } }
 
+/* the background row on the narrowest phones: the name of the choice gives way,
+   the row's own label is never cut into */
+@media (max-width: 359px) { .grp-row:has(.ph-now) .grp-text { min-width: min-content; } }
+
+
 @keyframes sheet-up { from { transform: translateY(100%); } }
 @keyframes sheet-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {

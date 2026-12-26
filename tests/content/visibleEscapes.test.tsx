@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { LiveProvider } from '@/components/live';
 import { Slot } from '@/components/Screen';
 import { SOURCE, chapterBySlug } from '@/lib/adhkarData';
+import { dhikrTexts } from '@/lib/dhikrData';
 
 const clock = vi.hoisted(() => ({ now: null as Date | null }));
 vi.mock('@/lib/useNow', () => ({ useNow: () => clock.now, NowProvider: ({ children }: { children: unknown }) => children }));
@@ -43,7 +44,8 @@ describe('visible text', () => {
       clock.now = now;
       const Client = (await import(`../../components/${name}Client.tsx`)).default;
       for (const slot of ['desk', 'mobile'] as const) {
-        const shown = text(<Client />, slot);
+        // the sabha takes its dhikr texts from the server page
+        const shown = text(<Client {...(name === 'Sabha' ? { dhikr: dhikrTexts() } : {})} />, slot);
         expect(shown.trim().length).toBeGreaterThan(0);
         expect(shown.match(ESCAPE)?.[0]).toBeUndefined();
       }

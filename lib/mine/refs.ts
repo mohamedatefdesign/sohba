@@ -1,7 +1,7 @@
 // a saved reference against the data as it is now. the text is found by its
 // position, then by its hash if the list moved; otherwise it is gone.
 import { CHAPTER_LIST } from '@/lib/adhkarChapters';
-import { textHash } from './schemas';
+import { currentHash, textHash } from './schemas';
 
 export type AdhkarFile = { categories: { name: string; items: { text: string }[] }[] };
 export type HadithRow = { n: number; t: string };
@@ -11,7 +11,8 @@ export function resolveDhikr(file: AdhkarFile, ref: { slug: string; i: number; h
   const chapter = file.categories[at];
   if (!chapter) return null;
   let i = ref.i;
-  if (!chapter.items[i] || textHash(chapter.items[i].text) !== ref.h) i = chapter.items.findIndex((x) => textHash(x.text) === ref.h);
+  const h = currentHash(ref.h);
+  if (!chapter.items[i] || textHash(chapter.items[i].text) !== h) i = chapter.items.findIndex((x) => textHash(x.text) === h);
   return i < 0 ? null : { chapter: chapter.name, i, text: chapter.items[i].text };
 }
 

@@ -4,25 +4,30 @@
 import { RECITERS } from '@/components/live';
 import { ADHAN_VOICES } from '@/lib/adhan';
 import { OWED_KEY, parseOwed } from '@/lib/calc/owed';
+import { PAGE_COLOURS, PAGE_COLOUR_KEY } from '@/lib/pageColour';
+import { DHIKR_KEY, checkDhikr, dhikrUsed, mergeDhikr } from '@/lib/dhikr';
 import { PHOTOS_KEY, parsePhotoChoice } from '@/lib/photos';
 import { parsePlace } from '@/lib/place';
 import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS } from '@/lib/prefs';
-import { QURAN_POS_KEY, parsePos } from '@/lib/quranPos';
+import { AWAKE_KEY, DIM_KEY, DIM_MAX } from '@/lib/mushafPrefs';
+import { QURAN_PAGE_KEY, QURAN_POS_KEY, parsePageNote, parsePos } from '@/lib/quranPos';
 import { READER_KEY, parseSaved } from '@/lib/reader';
 import {
-  ADHKAR, BACKUP, DUAS, FAVORITES, TRACKING, LIMITS, isDay, newId, refKey,
-  type Adhkar, type Duas, type Favorites, type Item, type Tracking,
+  ADHKAR, BACKUP, BOOKMARKS, DUAS, FAVORITES, TRACKING, LIMITS, bookmarkKey, isDay, mergeTracking, newId, refKey,
+  type Adhkar, type Bookmarks, type Duas, type Favorites, type Item, type Tracking,
 } from './schemas';
+import { wirdDone } from './wirdDone';
 import { decode, envelope, keyOf, peek, read, same, writeAll, FAILURE_TEXT, type Schema } from './store';
 
 /** above what the browser can hold for one site (ten million characters of up to
     three bytes), so our own file always fits */
 export const MAX_BYTES = 40 * 1024 * 1024;
 
-export type Mine = { favorites: Favorites; adhkar: Adhkar; duas: Duas; tracking: Tracking };
+/** bookmarks came later: a file from before them has none, and says nothing about them */
+export type Mine = { favorites: Favorites; adhkar: Adhkar; duas: Duas; tracking: Tracking; bookmarks?: Bookmarks };
 export type Backup = { app: 'sohba'; version: 1; date: string; mine: Mine; keys: Record<string, string> };
 
-const COLLECTIONS: { [K in keyof Mine]: Schema<Mine[K]> } = { favorites: FAVORITES, adhkar: ADHKAR, duas: DUAS, tracking: TRACKING };
+const COLLECTIONS: { [K in keyof Mine]-?: Schema<NonNullable<Mine[K]>> } = { favorites: FAVORITES, adhkar: ADHKAR, duas: DUAS, tracking: TRACKING, bookmarks: BOOKMARKS };
 const NAMES = Object.keys(COLLECTIONS) as (keyof Mine)[];
 
 /* ---- the keys the app already had, each through its own rules ------------ */
@@ -72,6 +77,7 @@ export const EXISTING: Record<string, (raw: string) => string | null> = {
     return JSON.stringify({ id: p.id, label: p.label, lat: p.lat, lon: p.lon, tz: p.tz, source });
   },
   'sohba.place.declined': oneOf(['1']),
+  [PAGE_COLOUR_KEY]: oneOf(PAGE_COLOURS.map((o) => o.id)),
   [PHOTOS_KEY]: (raw) => (json(raw) ? JSON.stringify(parsePhotoChoice(raw)) : null),
   [READER_KEY]: (raw) => {
     const day = obj(json(raw)).day;
@@ -81,12 +87,19 @@ export const EXISTING: Record<string, (raw: string) => string | null> = {
     const p = parsePos(raw);
     return p ? JSON.stringify({ surah: p.surah, ayah: p.ayah }) : null;
   },
+  [QURAN_PAGE_KEY]: (raw) => {
+    const p = parsePageNote(raw);
+    return p ? JSON.stringify(p) : null;
+  },
+  [AWAKE_KEY]: oneOf(['0', '1']),
+  [DIM_KEY]: oneOf(Array.from({ length: DIM_MAX + 1 }, (_, i) => String(i))),
   'sohba.quran.reciter': oneOf(RECITERS.map((r) => r.id)),
   'sohba.sabha.v1': (raw) => {
     const v = obj(json(raw));
     if (!whole(v.count, 1000) || !whole(v.laps) || !whole(v.total) || (v.target !== 33 && v.target !== 99) || typeof v.day !== 'string' || v.day.length > 40) return null;
     return JSON.stringify({ count: v.count, laps: v.laps, target: v.target, total: v.total, day: v.day });
   },
+  [DHIKR_KEY]: checkDhikr,
   'sohba.adhan': (raw) => {
     const v = obj(json(raw));
     if (typeof v.on !== 'boolean' || !ADHAN_VOICES.some((x) => x.id === v.voice) || ![0, 5, 10, 15].includes(v.offset as number)) return null;
@@ -116,7 +129,10 @@ export function buildBackup(now: Date): Built {
     const good = raw === null ? null : check(raw);
     if (good !== null) keys[key] = good;
   }
-  const mine = { favorites: read(FAVORITES), adhkar: read(ADHKAR), duas: read(DUAS), tracking: read(TRACKING) };
+  const mine: Mine = { favorites: read(FAVORITES), adhkar: read(ADHKAR), duas: read(DUAS), tracking: read(TRACKING) };
+  // left out while there are none, so an older version of the app still takes the file
+  const marks = read(BOOKMARKS);
+  if (marks.items.length) mine.bookmarks = marks;
   const backup: Backup = { app: 'sohba', version: 1, date: now.toISOString(), mine, keys };
   return { ok: true, text: JSON.stringify(backup), backup };
 }
@@ -143,7 +159,10 @@ export function parseBackup(text: string): Parsed {
   for (const name of NAMES) {
     const schema = COLLECTIONS[name] as Schema<unknown>;
     // a missing collection would read as an empty one, and «replace» would empty it
-    if (!Object.hasOwn(m, name)) return no(BROKEN);
+    if (!Object.hasOwn(m, name)) {
+      if (name === 'bookmarks') continue;
+      return no(BROKEN);
+    }
     const clean = schema.parse(m[name]);
     // strict here: a single bad field refuses the file, rather than dropping it quietly
     if (!same(clean, m[name])) return no(BROKEN);
@@ -170,10 +189,12 @@ export function summary(b: Backup) {
     sections: lists.filter((l) => l.kind === 'section').length,
     people: lists.filter((l) => l.kind === 'person').length,
     duas: lists.reduce((n, l) => n + l.items.length, 0),
-    days: Object.keys(b.mine.tracking.days).length,
+    days: new Set([b.mine.tracking.days, b.mine.tracking.auto, b.mine.tracking.mosque].flatMap((m) => Object.keys(m ?? {}))).size,
+    bookmarks: b.mine.bookmarks?.items.length ?? 0,
     wirdDays: b.keys['sohba.wird.v2'] ? Object.keys((json(b.keys['sohba.wird.v2']) as Wird).days).length : 0,
     owed: parseOwed(b.keys[OWED_KEY] ?? null),
-    settings: Object.keys(b.keys).filter((k) => k !== 'sohba.wird.v2' && k !== OWED_KEY).length,
+    dhikr: dhikrUsed(b.keys[DHIKR_KEY] ?? null),
+    settings: Object.keys(b.keys).filter((k) => k !== 'sohba.wird.v2' && k !== OWED_KEY && k !== DHIKR_KEY).length,
   };
 }
 
@@ -183,11 +204,14 @@ export function somethingToKeep(): boolean {
   return !s.ok || Object.keys(s.backup.keys).length > 0 || hasData();
 }
 
+/** items turned on or off, reordered or given weekdays: a «replace» would lose them */
+const chose = (t: Tracking) => Boolean(t.order || t.shown || t.week);
+
 export function hasData(): boolean {
   const s = buildBackup(new Date(0));
   if (!s.ok) return true;
   const c = summary(s.backup);
-  return c.favorites + c.adhkar + c.sections + c.people + c.days + c.wirdDays + c.owed + s.backup.mine.tracking.custom.length > 0;
+  return c.favorites + c.bookmarks + c.adhkar + c.sections + c.people + c.days + c.wirdDays + c.owed + c.dhikr + s.backup.mine.tracking.custom.length > 0 || chose(s.backup.mine.tracking);
 }
 
 /* ---- merge: nothing on the device is removed or changed ------------------ */
@@ -222,20 +246,23 @@ export function mergeMine(a: Mine, b: Mine): Mine {
       twin.items = mergeItems(twin.items, l.items);
     }
   }
-  const days: Record<string, string[]> = { ...a.tracking.days };
-  for (const [day, done] of Object.entries(b.tracking.days)) days[day] = [...new Set([...(days[day] ?? []), ...done])];
-  const custom = [...a.tracking.custom, ...b.tracking.custom.filter((c) => !a.tracking.custom.some((x) => x.id === c.id))];
+  const marks = a.bookmarks?.items ?? [];
+  const placed = new Set(marks.map(bookmarkKey));
+  const ids = new Set(marks.map((x) => x.id));
+  const more = (b.bookmarks?.items ?? []).filter((x) => !placed.has(bookmarkKey(x))).map((x) => (ids.has(x.id) ? { ...x, id: newId() } : x));
   return {
+    bookmarks: { items: [...marks, ...more] },
     favorites: { items: [...a.favorites.items, ...b.favorites.items.filter((f) => !favs.has(refKey(f)))] },
     adhkar: { items: mergeItems(a.adhkar.items, b.adhkar.items) },
     duas: { lists },
-    tracking: { custom, days: Object.fromEntries(Object.entries(days).sort(([x], [y]) => x.localeCompare(y))) },
+    tracking: mergeTracking(a.tracking, b.tracking),
   };
 }
 
-/** the wird's days are joined; any other key is taken only where the device has none */
+/** the wird's days and the dhikr counts are joined; any other key is taken only where the device has none */
 export function mergeKey(key: string, mine: string | null, theirs: string): string {
   if (mine === null || EXISTING[key](mine) === null) return theirs;
+  if (key === DHIKR_KEY) return mergeDhikr(EXISTING[key](mine)!, theirs);
   if (key !== 'sohba.wird.v2') return mine;
   const a = json(EXISTING[key](mine)!) as Wird;
   const b = json(theirs) as Wird;
@@ -251,6 +278,21 @@ export function mergeKey(key: string, mine: string | null, theirs: string): stri
 
 export type Mode = 'merge' | 'replace';
 
+/** a wird tick this device shows is not taken back by the file's undo */
+function keptWird(device: Tracking, theirs: Mine): Mine {
+  const off = theirs.tracking.off;
+  const raw = stored('sohba.wird.v2');
+  const good = raw === null ? null : wird(raw);
+  if (!off || good === null) return theirs;
+  const state = json(good) as Wird;
+  const left = Object.entries(off)
+    .map(([day, ids]) => [day, ids.filter((id) => id !== 'wird' || device.off?.[day]?.includes(id) || !wirdDone(state, day))] as const)
+    .filter(([, ids]) => ids.length);
+  const tracking: Tracking = { ...theirs.tracking, off: Object.fromEntries(left) };
+  if (!left.length) delete tracking.off;
+  return { ...theirs, tracking };
+}
+
 export function applyBackup(b: Backup, mode: Mode, now: number): { ok: true } | { ok: false; error: string } {
   const no = (error: string) => ({ ok: false as const, error });
   const entries: [string, string | null][] = [];
@@ -264,9 +306,11 @@ export function applyBackup(b: Backup, mode: Mode, now: number): { ok: true } | 
     // something there could not be read: it is set aside, not written over
     if (!got.whole && raw !== null) entries.push([`${keyOf(schema)}.bak.${now}`, raw]);
   }
-  const next = mode === 'merge' ? mergeMine(current, b.mine) : b.mine;
+  const next = mode === 'merge' ? mergeMine(current, keptWird(current.tracking, b.mine)) : b.mine;
   for (const name of NAMES) {
     const schema = COLLECTIONS[name] as Schema<unknown>;
+    // the file says nothing about it: what is here stays
+    if (next[name] === undefined) continue;
     if (!same(schema.parse(next[name]), next[name])) {
       return no(`الدمج هيعدّي الحد المسموح (${LIMITS.items} في القايمة الواحدة)، فما غيرناش حاجة.`);
     }

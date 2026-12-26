@@ -2,8 +2,12 @@
 // the reader's one state. the shell renders a screen twice (wide and phone), so
 // the place, the pending advance and the undo history cannot live in either.
 import { useSyncExternalStore } from 'react';
+import { TRACKING, autoTick } from '@/lib/mine/schemas';
+import { save } from '@/lib/mine/use';
+import { chapterItem } from '@/lib/mine/worship';
 import { getPlace } from '@/lib/place';
-import { READER_KEY, START, countOne, fitTo, moveTo, parseSaved, uncount, type Progress, type Saved, type View } from '@/lib/reader';
+import { placeDay } from '@/lib/prayer';
+import { READER_KEY, START, countOne, fitTo, moveTo, needed, parseSaved, uncount, type Progress, type Saved, type View } from '@/lib/reader';
 import { placeNow } from '@/lib/time';
 
 /** the moment a finished dhikr stays before the next one comes */
@@ -66,6 +70,15 @@ export function go(slug: string, counts: (number | null)[], to: number) {
   change(slug, counts, (p) => moveTo(p, to, counts.length));
 }
 
+/** a chapter read to its end ticks its item in «عبادتي». other lists are not one */
+function tickWorship(slug: string) {
+  const now = new Date();
+  const times = placeDay(now);
+  const clock = placeNow(now, getPlace().tz);
+  const item = times ? chapterItem(slug, clock.minuteOfDay, times) : null;
+  if (item) save(TRACKING, (t) => autoTick(t, clock.dateKey, item));
+}
+
 export function count(slug: string, counts: (number | null)[]) {
   const now = fitTo(read().saved.chapters[slug], counts);
   const { next, finished } = countOne(now, counts);
@@ -74,6 +87,7 @@ export function count(slug: string, counts: (number | null)[]) {
   history.set(slug, [...(history.get(slug) ?? []), now.at]);
   clearTimeout(timer);
   change(slug, counts, () => next, finished ? slug : null);
+  if (finished && counts.every((c, i) => next.done[i] >= needed(c))) tickWorship(slug);
   if (finished) {
     timer = setTimeout(() => go(slug, counts, now.at + 1), ADVANCE_MS);
     try { navigator.vibrate?.(18); } catch { /* no motor */ }

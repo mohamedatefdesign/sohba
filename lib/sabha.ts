@@ -1,7 +1,8 @@
 // the counter as it is saved. `total` is every tap ever made on this device:
 // only its own clear takes it back to zero.
 
-export type Target = 33 | 99;
+/** 33 or 99; a dhikr may also offer its own count (lib/dhikr.ts) */
+export type Target = number;
 export type Sabha = { count: number; laps: number; target: Target; total: number; day: string };
 
 export const SABHA_KEY = 'sohba.sabha.v1';

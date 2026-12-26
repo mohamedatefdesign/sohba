@@ -10,6 +10,7 @@ import collectionsJson from '@/data/hadith-collections.json';
 import { LoadFail, Skeleton, useSlow } from './skel';
 import { getList, needleOf, searchHadiths, type Hit, type Row } from '@/lib/hadithData';
 import { hadithNumber, numberingNote } from '@/lib/hadithRef';
+import ShareButton from './ShareButton';
 import { textHash } from '@/lib/mine/schemas';
 import FavButton from './mine/FavButton';
 
@@ -200,7 +201,10 @@ function Body({ phone }: { phone?: boolean }) {
                     <p className="adhkar-body">{h.t}</p>
                     <div className="adhkar-foot">
                       <span className="adhkar-rep">{(cols ?? []).find((c) => c.slug === h.slug)?.name} · <bdi className="mock-num">{hadithNumber(h.slug, h.n).label}</bdi></span>
-                      {save(h.slug, h.sid, h)}
+                      <span className="card-acts">
+                        <ShareButton text={h.t} source={`${(cols ?? []).find((c) => c.slug === h.slug)?.name} · ${hadithNumber(h.slug, h.n).label}`} />
+                        {save(h.slug, h.sid, h)}
+                      </span>
                     </div>
                   </article>
                 ))}
@@ -237,7 +241,10 @@ function Body({ phone }: { phone?: boolean }) {
                     <p className="adhkar-body">{h.t}</p>
                     <div className="adhkar-foot">
                       <span className="adhkar-rep">{col?.name} · <bdi className="mock-num">{hadithNumber(slug, h.n).label}</bdi></span>
-                      {save(slug, open.id, h)}
+                      <span className="card-acts">
+                        <ShareButton text={h.t} source={`${col?.name} · ${hadithNumber(slug, h.n).label}`} />
+                        {save(slug, open.id, h)}
+                      </span>
                     </div>
                   </article>
                 )}

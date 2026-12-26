@@ -3,6 +3,7 @@ import adhkar from '@/data/adhkar-full.json';
 import { hadithNumber, numberingNote } from '@/lib/hadithRef';
 import { MAX_BYTES, applyBackup, buildBackup, hasData, parseBackup, somethingToKeep, summary } from '@/lib/mine/backup';
 import { parseSaved } from '@/lib/reader';
+import { PAGE_COLOURS, PAGE_COLOUR_KEY } from '@/lib/pageColour';
 import { resolveDhikr, resolveHadith } from '@/lib/mine/refs';
 import { ADHKAR, DUAS, FAVORITES, LIMITS, TRACKING, newId, textHash, setDone, toggleFavorite } from '@/lib/mine/schemas';
 import { PREFIX, read, update } from '@/lib/mine/store';
@@ -25,7 +26,7 @@ function seed() {
   storage.map.set('sohba.name', 'تيفو');
   storage.map.set('sohba.theme', 'night');
   storage.map.set('sohba.place.v1', '{"id":"cairo","label":"القاهرة","lat":30,"lon":31,"tz":"Africa/Cairo","source":"manual","extra":1}');
-  storage.map.set('sohba.photos', '{"phone":{"day":"22","night":"nope"}}');
+  storage.map.set('sohba.photos', '{"phone":{"day":"22","night":"nope"},"wide":{"day":"cream","night":"navy"}}');
   storage.map.set('sohba.adhkar.reader', '{"view":"list","day":"2026-12-25","chapters":{"mine":{"at":1,"done":[1]}}}');
   storage.map.set('sohba.font', 'comic');
   storage.map.set('unrelated', 'secret');
@@ -42,6 +43,23 @@ const tamper = (fn: (v: any) => void) => {
   return parseBackup(JSON.stringify(v));
 };
 
+describe('page colour', () => {
+  it('is exported and imported when it is one of the five', () => {
+    for (const id of PAGE_COLOURS.map((o) => o.id)) {
+      storage.map.set(PAGE_COLOUR_KEY, id);
+      const { backup, text } = exported();
+      expect(backup.keys[PAGE_COLOUR_KEY]).toBe(id);
+      expect(parseBackup(text).ok).toBe(true);
+    }
+  });
+
+  it('junk is left out of an export and refuses an import', () => {
+    storage.map.set(PAGE_COLOUR_KEY, 'neon');
+    expect(exported().backup.keys[PAGE_COLOUR_KEY]).toBeUndefined();
+    for (const bad of ['neon', '', '"grey"', 5, null]) expect(tamper((v) => { v.keys[PAGE_COLOUR_KEY] = bad; }).ok, String(bad)).toBe(false);
+  });
+});
+
 describe('export', () => {
   it('holds a version, a date, every collection and only the keys that pass their own rules', () => {
     seed();
@@ -50,6 +68,7 @@ describe('export', () => {
     expect(Object.keys(backup.keys).sort()).toEqual(['sohba.adhkar.reader', 'sohba.name', 'sohba.photos', 'sohba.place.v1', 'sohba.theme', 'sohba.wird.v2']);
     expect(backup.keys['sohba.place.v1']).not.toContain('extra');
     expect(backup.keys['sohba.photos']).not.toContain('nope');
+    expect(JSON.parse(backup.keys['sohba.photos'])).toEqual({ phone: { day: '22' }, wide: { day: 'cream', night: 'navy' } });
     expect(text).not.toContain('secret');
     expect(parseBackup(text).ok).toBe(true);
   });
@@ -112,7 +131,7 @@ describe('import validation', () => {
   });
 
   it('says what the file holds', () => {
-    expect(summary(exported().backup)).toEqual({ favorites: 1, adhkar: 1, sections: 0, people: 1, duas: 1, days: 1, wirdDays: 1, owed: 0, settings: 5 });
+    expect(summary(exported().backup)).toEqual({ favorites: 1, adhkar: 1, sections: 0, people: 1, duas: 1, days: 1, bookmarks: 0, wirdDays: 1, owed: 0, dhikr: 0, settings: 5 });
   });
 });
 

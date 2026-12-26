@@ -17,6 +17,11 @@ import './calc.css';
 import './shell.css';
 import './mine.css';
 import './content.css';
+import './share.css';
+import './pagecolour.css';
+import './dhikr.css';
+import './mushaftools.css';
+import './worship.css';
 
 export const metadata: Metadata = {
   title: { default: `${APP.name} — ${APP.tagline}`, template: `%s · ${APP.name}` },

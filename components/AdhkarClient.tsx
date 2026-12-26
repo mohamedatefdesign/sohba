@@ -17,6 +17,9 @@ function Index({ counts = [], source = '' }: Props) {
   const groups = CHAPTER_GROUPS.map((g) => ({ ...g, list: found.filter((c) => c.group === g.id) })).filter((g) => g.list.length);
   return (
     <div className="adhkar-wrap">
+      <Link className="note-card bk-link" href="/booklet" prefetch={false}>
+        <span>اعمل كتيّب PDF من الأبواب</span>
+      </Link>
       <SearchField value={q} onChange={setQ} label="دوّر على باب" />
       {groups.length ? null : <p className="find-none" role="status">مفيش باب بالاسم ده.</p>}
       {groups.map((g) => (

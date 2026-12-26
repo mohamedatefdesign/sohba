@@ -10,6 +10,7 @@ import NavBar from './NavBar';
 import { Choice, CityRow, Group, Switch } from './Grouped';
 import ReciterPicker from './ReciterPicker';
 import { PhotoField, PhotoRow } from './PhotoPicker';
+import { PageColourField, PageColourGroup } from './PageColour';
 import BackupPanel from './mine/Backup';
 
 function Avatar({ size }: { size: number }) {
@@ -265,6 +266,8 @@ function PhoneFields() {
         <ReciterPicker value={reciter} onChange={setReciter} variant="menu" row />
       </Group>
 
+      <PageColourGroup />
+
       <Group label="الأذان" note={ADHAN_LIMIT}>
         <Switch label="تنبيه الأذان" on={prefs.on} onToggle={toggle} />
         <label className="grp-row">
@@ -329,6 +332,7 @@ export default function SettingsClient() {
             <section className="set-card">
               <h2>القرآن والأذان</h2>
               <ReciterField />
+              <PageColourField />
               <AdhanField />
             </section>
             <section className="set-card">
