@@ -98,7 +98,7 @@ body { background: var(--ds-page); }
 .mock-prayer-cell { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 0 5px; border-radius: 15px; }
 .mock-cell-name { font-size: calc(13px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); }
 .mock-mer { font-size: max(0.66em, calc(13px * var(--type-scale))); font-weight: 500; opacity: 0.85; margin-inline-start: 2px; }
-.mock-cell-time { font-size: calc(15px * var(--type-scale)); font-weight: 500; color: rgba(var(--t-ink), var(--flat, 0.8)); font-variant-numeric: tabular-nums; }
+.mock-cell-time { font-size: calc(15px * var(--type-scale)); font-weight: 500; color: rgba(var(--t-ink), var(--flat, 0.8)); font-variant-numeric: tabular-nums; line-height: 1.6; white-space: nowrap; }
 .mock-cell-dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
 .mock-prayer-cell.is-active .mock-cell-name { color: rgba(var(--t-accent), var(--flat, 1)); }
 .mock-prayer-cell.is-active .mock-cell-time { color: rgba(var(--t-lit), var(--flat, 1)); font-weight: 600; }

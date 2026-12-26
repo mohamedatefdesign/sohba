@@ -8,6 +8,7 @@ import Screen from './Screen';
 import NavBar from './NavBar';
 import AdhanCard from './AdhanCard';
 import Countdown from './Countdown';
+import { listedAt } from '@/lib/countdown';
 import NightCard from './calc/NightCard';
 import { getPlace, placeLabel, usePlace } from '@/lib/place';
 import { methodLabel } from '@/lib/solar';
@@ -97,7 +98,7 @@ function TimesDesk() {
           <span className="desk-bar" aria-hidden="true"><span style={{ width: `${next ? Math.round(next.progress * 100) : 0}%` }} /></span>
           <div className="desk-now-list">
             {rows.map((r) => {
-              const c = timeOf(r.at);
+              const c = timeOf(listedAt(r.key, r.at, next));
               const isNext = next ? r.name === next.name : false;
               const past = r.at != null && r.at <= minute && !isNext;
               return (
@@ -196,7 +197,7 @@ function TimesMob() {
 
           <div className="mob-rows">
             {rows.map((r) => {
-              const c = timeOf(r.at);
+              const c = timeOf(listedAt(r.key, r.at, next));
               const isNext = next ? r.name === next.name : false;
               const past = r.at != null && r.at <= minute && !isNext;
               return (

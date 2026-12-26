@@ -373,9 +373,15 @@ body[data-theme="day"] .place-select { background: rgba(255, 255, 255, 0.85); co
 }
 .sabha-desk { height: 100%; justify-content: center; }
 .sabha-mob { padding: 6px 0 2px; }
-.sabha-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 420px; }
+/* rounds and every tap, side by side; the clear sits under the figure it clears */
+.sabha-tally { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; width: 100%; max-width: 420px; box-sizing: border-box; text-align: center; }
+.sabha-tally p { margin: 0; display: flex; flex-direction: column; align-items: center; font-size: calc(13.5px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); }
+.sabha-tally bdi { font-size: min(calc(26px * var(--type-scale)), 7.5vw); line-height: 1.3; font-weight: 600; color: rgba(var(--t-bright), var(--flat, 1)); font-variant-numeric: tabular-nums; }
+.sabha-desk .sabha-tally bdi { font-size: calc(26px * var(--type-scale)); }
+body[data-theme="day"] .sabha-tally bdi { color: var(--th-accent); }
+.sabha-clear { grid-column: 2; min-height: max(44px, calc(35px * var(--type-scale) + 4px)); padding: 2px 4px; border: 0; border-radius: 10px; background: none; font-family: inherit; font-size: calc(12.5px * var(--type-scale)); line-height: 1.4; color: rgba(var(--t-ink), var(--flat, 0.82)); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sabha-clear.is-armed { font-weight: 700; color: rgba(var(--t-soft), var(--flat, 1)); }
 .sabha-kicker { font-size: calc(13.5px * var(--type-scale)); color: rgba(var(--t-ink), var(--flat, 0.82)); }
-.sabha-laps { font-size: calc(13.5px * var(--type-scale)); color: rgba(var(--t-accent), var(--flat, 1)); }
 
 .sabha-stage {
   position: relative; display: grid; place-items: center; cursor: pointer;
@@ -407,7 +413,8 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
 .sabha.is-done .sabha-ring { animation: sabhaPulse 600ms ease; }
 @keyframes sabhaPulse { 0% { transform: scale(1); } 45% { transform: scale(1.04); } 100% { transform: scale(1); } }
 
-.sabha-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+/* one under the other: the longer «are you sure» never re-wraps the row */
+.sabha-foot { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .sabha-targets { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); }
 .sabha-target {
   min-width: 52px; padding: 7px 12px; border-radius: 10px; cursor: pointer;
@@ -419,7 +426,7 @@ body[data-theme="day"] .sabha-count .mock-num { color: var(--th-accent); }
   padding: 8px 14px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: calc(13.5px * var(--type-scale));
   color: rgba(var(--t-ink), var(--flat, 0.82)); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09);
 }
-.sabha-reset.is-armed { color: rgba(var(--t-soft), var(--flat, 1)); border-color: rgba(216, 178, 106, 0.5); background: rgba(216, 178, 106, 0.12); }
+.sabha-reset.is-armed { color: rgba(var(--t-soft), var(--flat, 1)); border-color: rgba(216, 178, 106, 0.5); background-color: rgba(216, 178, 106, 0.12); }
 .sabha-note { margin: 0; max-width: 340px; text-align: center; font-size: calc(13px * var(--type-scale)); line-height: 1.7; color: rgba(var(--t-ink), var(--flat, 0.82)); }
 .sabha-mob .sabha-stage { width: min(74vw, 300px); }
 .sabha-mob .sabha-count .mock-num { font-size: calc(56px * var(--type-scale)); }
@@ -898,6 +905,7 @@ button.rd-key:disabled { opacity: 0.35; cursor: default; }
 /* small labels that read under 4.5 on some photo or hour: the ink is lifted, the glass is not touched */
 body[data-theme="night"] .mock-prayer-cell.is-active .mock-cell-name { color: rgba(var(--t-lit), 1); }
 body:is([data-photo-phone], [data-photo-wide]) .mock-prayer-cell.is-active .mock-cell-name { color: rgba(var(--t-ink), 1); }
+body:is([data-photo-phone], [data-photo-wide]) .mock-strip .mock-mer { opacity: 1; }
 .hero-sky .mock-sky-time { color: rgba(var(--t-sky), 1); }
 .ticker-item .desk-hadith-src { color: rgba(var(--t-bright), var(--flat, 1)); }
 body:is([data-photo-phone], [data-photo-wide]) .ticker-item .desk-hadith-text { color: rgba(var(--t-ink), 1); }

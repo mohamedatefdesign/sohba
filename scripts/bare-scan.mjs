@@ -64,6 +64,7 @@ add('chapter-list', 'adhkar/sleep', [], { keep: view('list') });
 add('chapter-end', 'adhkar/sleep', [async (p, root) => { const n = p.locator(`${root} .rd-next`); for (let i = 0; i < 60 && await n.isEnabled(); i++) await n.click(); }], { keep: view('one') });
 add('sabha', 'sabha');
 add('sabha-reset-armed', 'sabha', [tap('ROOT .sabha-stage'), tap('ROOT .sabha-reset')]);
+add('sabha-clear-armed', 'sabha', [tap('ROOT .sabha-clear')]);
 add('hadith', 'hadith');
 add('hadith-short-query', 'hadith', [type('ROOT .had-search input', 'ال')]);
 add('hadith-nothing-open', 'hadith', [type('ROOT .had-search input', 'الصلاة', true)]);
@@ -227,7 +228,11 @@ const pieces = () => {
     let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
     if (op < 0.3) continue;
     const rg = document.createRange(); rg.selectNodeContents(n);
-    for (const b of rg.getClientRects()) {
+    const own = el.getBoundingClientRect();
+    for (const r of rg.getClientRects()) {
+      // a font box can be taller than its line: what is above or below the element is not behind the text
+      const top = Math.max(r.top, own.top), bottom = Math.min(r.bottom, own.bottom);
+      const b = { x: r.x, y: top, top, bottom, left: r.left, right: r.right, width: r.width, height: bottom - top };
       if (b.width < 4 || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) continue;
       // scrolled under the stuck navigation bar: the bar is drawn there, not this text
       const bar = document.querySelector('.nav-bar.is-stuck');
@@ -315,8 +320,11 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
     ? [['phone', 'day', '22'], ['phone', 'day', '17'], ['phone', 'night', '04'], ['phone', 'night', '16'], ['wide', 'day', '23'], ['wide', 'night', '18'], ['wide', 'night', '08']]
     : [['phone', 'day', '22'], ['wide', 'day', '23']];
   const photos = flag('photos')?.split(',');
-  for (const [v, theme, photo] of runs.filter((r) => !photos || photos.includes(r[2]))) for (const s of states) {
-    if (s.only && s.only !== v) continue;
+  // --jobs=N keeps N states open at once, so a full run fits in a few minutes
+  const jobs = Number(flag('jobs') ?? 1);
+  const pooled = async (list, fn) => { let next = 0; await Promise.all(Array.from({ length: jobs }, async () => { while (next < list.length) await fn(list[next++]); })); };
+  const todo = runs.filter((r) => !photos || photos.includes(r[2])).flatMap((r) => states.filter((s) => !s.only || s.only === r[0]).map((s) => [...r, s]));
+  await pooled(todo, async ([v, theme, photo, s]) => {
     const tag = `${s.id} ${v} ${photo}`;
     let h;
     try {
@@ -333,10 +341,9 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
       report.broken.push(`${tag}: ${e.message.split('\n')[0]}`);
     }
     await h?.ctx.close();
-  }
+  });
   // the tall check: the narrowest phone with the largest text, and the narrowest wide screen
-  if (!contrast) for (const [view, width, photo, into] of [['phone', 320, '22', 'tall'], ['wide', 1025, '23', 'tallWide']]) for (const s of states) {
-    if (s.only && s.only !== view) continue;
+  if (!contrast) await pooled([['phone', 320, '22', 'tall'], ['wide', 1025, '23', 'tallWide']].flatMap((r) => states.filter((s) => !s.only || s.only === r[0]).map((s) => [...r, s])), async ([view, width, photo, into, s]) => {
     let h;
     try {
       h = await open(browser, s, { view, theme: 'day', photo, width, type: 'xl' });
@@ -345,7 +352,7 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
       report.broken.push(`${s.id} ${width}/xl: ${e.message.split('\n')[0]}`);
     }
     await h?.ctx.close();
-  }
+  });
   // long reading is opaque and nothing on it is composited, in every look
   if (!contrast) for (const [theme, photo] of [['classic'], ['day'], ['night'], ['day', '22']]) for (const s of S.filter((x) => ['hadith-list', 'hadith-long-scrolled', 'hadith-muslim-results', 'hadith-results', 'chapter-list'].includes(x.id) && states.includes(x))) {
     const h = await open(browser, s, { theme, photo });
