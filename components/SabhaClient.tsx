@@ -5,7 +5,7 @@ import NavBar from './NavBar';
 import Menu from './Menu';
 import { IconCheck, IconChevron } from './icons';
 import { SABHA_KEY, fresh, parseSabha, restarted, tapped, totalCleared, type Sabha, type Target } from '@/lib/sabha';
-import { DHIKR_KEY, PIECES, counterOf, freshDhikr, overall, parseDhikr, targetsFor, type DhikrState, type Mode } from '@/lib/dhikr';
+import { DHIKR_KEY, PIECES, counterOf, freshDhikr, overall, parseDhikr, shownPick, targetsFor, type DhikrState, type Mode } from '@/lib/dhikr';
 import type { DhikrTexts } from '@/lib/dhikrData';
 
 const today = () => new Date().toDateString();
@@ -57,7 +57,8 @@ function commit(next: Both) {
 /** the counter on screen, changed by `run` */
 function change(run: (c: Sabha) => Sabha): Sabha {
   const s = snapshot();
-  const { mode, pick, each } = s.dhikr;
+  const { mode, each } = s.dhikr;
+  const pick = shownPick(s.dhikr.pick);
   const next = run(mode === 'dhikr' ? counterOf(s.dhikr, pick, today()) : s.free);
   commit(mode === 'dhikr' ? { ...s, dhikr: { ...s.dhikr, each: { ...each, [pick]: next } } } : { ...s, free: next });
   return next;
@@ -114,7 +115,7 @@ function useSabha() {
   }, []);
 
   // the «done» badge belongs to the counter it was earned on
-  const at = state.dhikr.mode === 'dhikr' ? state.dhikr.pick : 'free';
+  const at = state.dhikr.mode === 'dhikr' ? shownPick(state.dhikr.pick) : 'free';
   useEffect(() => setJustDone(false), [at]);
 
   return { state, at, tap, setTarget, reset, clearTotal, justDone };
@@ -203,7 +204,8 @@ function Sabha({ mode, dhikr }: { mode: 'desk' | 'mob'; dhikr: DhikrTexts }) {
   useEffect(() => setArmed(null), [at]);
 
   const inDhikr = state.dhikr.mode === 'dhikr';
-  const { count, target, laps, total } = inDhikr ? counterOf(state.dhikr, state.dhikr.pick, today()) : state.free;
+  const pick = shownPick(state.dhikr.pick);
+  const { count, target, laps, total } = inDhikr ? counterOf(state.dhikr, pick, today()) : state.free;
   const n = (v: number) => <bdi className="mock-num">{v.toLocaleString('en-US')}</bdi>;
 
   const head =
@@ -240,12 +242,9 @@ function Sabha({ mode, dhikr }: { mode: 'desk' | 'mob'; dhikr: DhikrTexts }) {
         <p><span>خلصت</span> {n(laps)}</p>
         <p><span>{inDhikr ? 'الذكر ده' : 'الحرة'}</span> {n(total)}</p>
         <p><span>الكلي</span> {n(overall(state.free, state.dhikr))}</p>
-        <button type="button" className={`sabha-clear${armed === 'total' ? ' is-armed' : ''}`} onClick={confirm('total', clearTotal)}>
-          {armed === 'total' ? 'متأكد؟ صفّر الكلي' : 'صفّر العدد الكلي'}
-        </button>
       </div>
 
-      <DhikrCard dhikr={dhikr} pick={state.dhikr.pick} shown={inDhikr} />
+      <DhikrCard dhikr={dhikr} pick={pick} shown={inDhikr} />
 
       <button type="button" className="sabha-stage" onClick={tap} aria-label={`سبّح، العدد ${count} من ${target}`}>
         <Beads count={count} target={target} />
@@ -258,7 +257,7 @@ function Sabha({ mode, dhikr }: { mode: 'desk' | 'mob'; dhikr: DhikrTexts }) {
 
       <div className="sabha-foot">
         <div className="sabha-targets" role="group" aria-label="الهدف">
-          {(inDhikr ? targetsFor(state.dhikr.pick) : [33, 99]).map((t) => (
+          {(inDhikr ? targetsFor(pick) : [33, 99]).map((t) => (
             <button
               key={t}
               type="button"
@@ -276,6 +275,14 @@ function Sabha({ mode, dhikr }: { mode: 'desk' | 'mob'; dhikr: DhikrTexts }) {
           onClick={confirm('reset', reset)}
         >
           {armed === 'reset' ? 'امسح العدّ والمرات؟' : 'ابدأ من الأول'}
+        </button>
+        {/* under the other clear, so neither question moves anything */}
+        <button
+          type="button"
+          className={`sabha-reset sabha-clear${armed === 'total' ? ' is-armed' : ''}`}
+          onClick={confirm('total', clearTotal)}
+        >
+          {armed === 'total' ? 'متأكد؟ صفّر الكلي' : 'صفّر العدد الكلي'}
         </button>
       </div>
       <p className="sabha-note note-card">العدد محفوظ على جهازك، ولو قفلت الصفحة وفتحتها تاني هتلاقيه زي ما هو.</p>

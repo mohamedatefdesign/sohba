@@ -7,11 +7,13 @@
 /* two more rows stand above the ring now, so the phone spends less between them */
 .sabha-mob { gap: 10px; }
 
-/* three figures: rounds, this counter, everything. the clear keeps one line of its own */
+/* three figures: rounds, this counter, everything */
 .sabha-tally { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .sabha-tally p { justify-content: space-between; text-align: center; }
 .sabha-mob .sabha-tally bdi { font-size: min(calc(24px * var(--type-scale)), 6.4vw); }
-.sabha-clear { grid-column: 1 / -1; font-size: calc(13px * var(--type-scale)); }
+.sabha-clear { font-size: calc(13px * var(--type-scale)); text-decoration: none; }
+/* a little air between the dhikr and the ring */
+.sabha-stage { margin-top: 8px; }
 .sabha-tally p { font-size: min(calc(13.5px * var(--type-scale)), 4.8vw); }
 .sabha-desk .sabha-tally p { font-size: calc(13.5px * var(--type-scale)); }
 
@@ -43,7 +45,7 @@
 .dhikr-chev { width: 11px; height: 11px; transform: rotate(-90deg); }
 
 /* the list: whole pieces, on as many lines as they take */
-.reciter-menu.dhikr-list { min-height: 0; overflow-y: auto; }
+.reciter-menu.dhikr-list { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
 .dhikr-list .reciter-row {
   flex: none; width: auto; height: auto; gap: 10px; padding-block: 8px; text-align: start; white-space: normal;
   font-family: var(--read-font, 'Amiri'), serif; font-size: calc(18px * var(--type-scale)); line-height: 1.9;
