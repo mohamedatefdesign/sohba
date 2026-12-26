@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { PAGE_COLOUR_KEY, parsePageColour, type PageColourId } from '@/lib/pageColour';
 import { NO_PHOTOS, PHOTOS_KEY, parsePhotoChoice, type PhotoChoice, type PhotoMode, type PhotoSet } from '@/lib/photos';
 
 // what the app remembers about the person using it: a name and a calculation
@@ -53,6 +54,7 @@ let theme: ThemeId = 'classic';
 let themeAuto = false;
 let type: TypeId = 'md';
 let photos: PhotoChoice = NO_PHOTOS;
+let pageColour: PageColourId = 'original';
 let loaded = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
@@ -72,6 +74,7 @@ export function loadPrefs() {
     const ty = localStorage.getItem(TYPE_KEY);
     if (ty && TYPE_OPTIONS.some((o) => o.id === ty)) type = ty as TypeId;
     photos = parsePhotoChoice(localStorage.getItem(PHOTOS_KEY));
+    pageColour = parsePageColour(localStorage.getItem(PAGE_COLOUR_KEY));
   } catch {
     /* defaults stand */
   }
@@ -87,6 +90,19 @@ export const getThemeId = () => theme;
 export const getThemeAuto = () => themeAuto;
 export const getTypeId = () => type;
 export const getPhotoChoice = () => photos;
+export const getPageColour = () => pageColour;
+
+export function setPageColour(c: PageColourId) {
+  pageColour = c;
+  if (c === 'original') delete document.body.dataset.mushaf;
+  else document.body.dataset.mushaf = c;
+  try {
+    localStorage.setItem(PAGE_COLOUR_KEY, c);
+  } catch {
+    /* the colour still holds for this visit */
+  }
+  emit();
+}
 
 /** keeps `id` as this set's photo for this mode; null goes back to the original look */
 export function setPhoto(set: PhotoSet, mode: PhotoMode, id: string | null) {
@@ -176,3 +192,4 @@ export const useThemeId = () => useSyncExternalStore(subscribe, getThemeId, () =
 export const useThemeAuto = () => useSyncExternalStore(subscribe, getThemeAuto, () => false);
 export const useTypeId = () => useSyncExternalStore(subscribe, getTypeId, () => 'md' as TypeId);
 export const usePhotoChoice = () => useSyncExternalStore(subscribe, getPhotoChoice, () => NO_PHOTOS);
+export const usePageColour = () => useSyncExternalStore(subscribe, getPageColour, () => 'original' as PageColourId);

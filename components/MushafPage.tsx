@@ -8,6 +8,7 @@ import { IconPause, IconPlay } from './icons';
 import { pressKey } from './pressKey';
 import { fitPage } from './pageFit';
 import { EDGE, swipeTurn } from './shellNav';
+import PageColourButton from './PageColour';
 
 // the real Madani mushaf: 604 pages, 15 lines each. the page layout and the
 // per-page glyph fonts come from the King Fahd Complex edition that quran.com
@@ -455,6 +456,7 @@ export default function MushafPageView({
               {fs ? '⤡' : '⤢'}
             </button>
           )}
+          <PageColourButton className="pg-nav" />
         </div>
         <p className="pg-credit">
           تخطيط الصفحات وخطوطها: مجمع الملك فهد لطباعة المصحف الشريف · المصدر: quran.com

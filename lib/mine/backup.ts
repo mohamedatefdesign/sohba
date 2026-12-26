@@ -4,6 +4,7 @@
 import { RECITERS } from '@/components/live';
 import { ADHAN_VOICES } from '@/lib/adhan';
 import { OWED_KEY, parseOwed } from '@/lib/calc/owed';
+import { PAGE_COLOURS, PAGE_COLOUR_KEY } from '@/lib/pageColour';
 import { PHOTOS_KEY, parsePhotoChoice } from '@/lib/photos';
 import { parsePlace } from '@/lib/place';
 import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS } from '@/lib/prefs';
@@ -72,6 +73,7 @@ export const EXISTING: Record<string, (raw: string) => string | null> = {
     return JSON.stringify({ id: p.id, label: p.label, lat: p.lat, lon: p.lon, tz: p.tz, source });
   },
   'sohba.place.declined': oneOf(['1']),
+  [PAGE_COLOUR_KEY]: oneOf(PAGE_COLOURS.map((o) => o.id)),
   [PHOTOS_KEY]: (raw) => (json(raw) ? JSON.stringify(parsePhotoChoice(raw)) : null),
   [READER_KEY]: (raw) => {
     const day = obj(json(raw)).day;

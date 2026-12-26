@@ -11,6 +11,7 @@
 // the app then resolves the real value and corrects the guess if it was wrong.
 import { BASE_PATH } from '@/lib/config';
 import { PHOTOS, PHOTOS_KEY } from '@/lib/photos';
+import { PAGE_COLOURS, PAGE_COLOUR_KEY } from '@/lib/pageColour';
 
 // the app's default place (lib/place.ts, which is a client module)
 const CAIRO_TZ = 'Africa/Cairo';
@@ -87,6 +88,10 @@ export const BOOT_SCRIPT = `(function () {
   if (font !== 'amiri' && font !== 'cairo') font = 'plex';
   b.setAttribute('data-font', font);
   if (font === 'amiri') b.classList.add('font-amiri');
+
+  // the mushaf's page colour: the default leaves no mark on the body
+  var paper = get('${PAGE_COLOUR_KEY}');
+  if (${JSON.stringify(PAGE_COLOURS.slice(1).map((o) => o.id))}.indexOf(paper) > -1) b.setAttribute('data-mushaf', paper);
 
   var type = get('sohba.type');
   b.setAttribute('data-type', type === 'sm' || type === 'lg' || type === 'xl' ? type : 'md');
