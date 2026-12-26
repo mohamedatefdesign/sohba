@@ -4,8 +4,9 @@ import channelData from '@/data/channels.json';
 import { IconPause, IconPlay } from './icons';
 import { voiceById } from '@/lib/adhan';
 
-export type Channel = { id: string; name: string; sub: string; kind: string; tile: string; stream: string; hls: boolean };
-export type RadioStation = { id: number | string; name: string; category: string; stream: string; hls?: boolean };
+// `fallback` is a second address for the same station; `relay` marks an item playing it
+export type Channel = { id: string; name: string; sub: string; kind: string; tile: string; stream: string; hls: boolean; fallback?: string; relay?: boolean };
+export type RadioStation = { id: number | string; name: string; category: string; stream: string; hls?: boolean; fallback?: string };
 // mode 'surah' = the whole surah in one file (or one ayah file at a time when the
 // reciter has no full-surah source); mode 'ayah' = that single ayah, then silence
 export type Recitation = { surah: number; surahName: string; ayah: number; total: number; mode?: 'surah' | 'ayah' };
@@ -74,7 +75,7 @@ const nextRecorded = (reciter: string, surah: number) => {
   return null;
 };
 import { Gapless } from './gapless';
-import { armLoadingTimeout, endedAction, tapAction, type Ayah, type Status } from '@/lib/playerState';
+import { armFallbackTimeout, armLoadingTimeout, endedAction, failAction, refusedStatus, tapAction, toFallback, type Ayah, type Status } from '@/lib/playerState';
 import { SURAHS } from '@/lib/surahs';
 
 const reciterName = (id: string) => RECITERS.find((r) => r.id === id)?.name ?? RECITERS[0].name;
@@ -212,6 +213,23 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const elFor = (item: Channel | null): HTMLMediaElement | null =>
     !item ? null : item.hls ? videoRef.current : audioRef.current;
 
+  // the stream that has actually sounded, and the item already given up on
+  const heard = useRef<string | null>(null);
+  const given = useRef<Channel | null>(null);
+  // hls.js reports on its own channel: the listener is made before the handler
+  const failRef = useRef<() => void>(() => {});
+
+  const switchOver = useCallback((item: Channel) => {
+    const next = toFallback(item);
+    if (!next || given.current === item || nowRef.current !== item) return;
+    given.current = item;
+    tries.current = 0;
+    setStatus('loading');
+    // the second address is sound only: the picture window goes with the first
+    setVideoWin(false);
+    setNow(next);
+  }, []);
+
   // put the stream on the right element: the picture player for hls, the audio
   // element for mp3 radios. only one of them is ever loaded
   const attach = useCallback(async (item: Channel) => {
@@ -230,12 +248,17 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       const nativeHls = v.canPlayType('application/vnd.apple.mpegurl') !== '';
       if (!nativeHls) {
         if (!hlsLib.current) hlsLib.current = (await import('hls.js')).default;
+        // something else was picked while the library was on its way
+        if (nowRef.current !== item) return;
         const Hls = hlsLib.current as {
           isSupported: () => boolean;
-          new (cfg?: object): { loadSource: (u: string) => void; attachMedia: (m: HTMLMediaElement) => void; destroy: () => void };
+          Events: { ERROR: string };
+          new (cfg?: object): { loadSource: (u: string) => void; attachMedia: (m: HTMLMediaElement) => void; destroy: () => void; on: (e: string, fn: (e: string, d: { fatal: boolean }) => void) => void };
         };
         if (Hls?.isSupported?.()) {
           const hls = new Hls({ enableWorker: true, backBufferLength: 30 });
+          // a dead source never reaches the video element: hls.js says it here
+          hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal && hlsRef.current === hls) failRef.current(); });
           hls.loadSource(item.stream);
           hls.attachMedia(v);
           hlsRef.current = hls;
@@ -253,15 +276,21 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const start = useCallback(async () => {
-    const el = elFor(nowRef.current);
-    if (!el) return;
+    const item = nowRef.current;
+    const el = elFor(item);
+    if (!item || !el) return;
     setStatus('loading');
     try {
       await el.play();
-      setStatus('playing');
+      if (nowRef.current === item) setStatus('playing');
     } catch (e) {
+      // the station has moved to its second address since: not this one's news
+      if (nowRef.current !== item) return;
       // a pause or a new source cuts a pending play(): that is not a failure
-      if ((e as { name?: string })?.name !== 'AbortError') setStatus('error');
+      const name = (e as { name?: string })?.name;
+      if (item.fallback && name !== 'AbortError' && name !== 'NotAllowedError') return failRef.current();
+      const next = refusedStatus(name, Boolean(item.relay));
+      if (next) setStatus(next);
     }
   }, []);
 
@@ -368,6 +397,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       tile: r.category,
       stream: r.stream,
       hls: Boolean(r.hls),
+      fallback: r.fallback,
     };
     wantPlay.current = true;
     tries.current = 0;
@@ -391,6 +421,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   // nothing may sit on «جاري التحميل» forever: a stall becomes a failure
   useEffect(() => armLoadingTimeout(status, setStatus), [status]);
+  useEffect(() => armFallbackTimeout(status, Boolean(now?.fallback), () => now && switchOver(now)), [status, now, switchOver]);
 
   const gateRef = useRef<((r: Recitation) => boolean) | null>(null);
   const rateRef = useRef(1);
@@ -675,6 +706,8 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   // a new item: attach its stream, then play as soon as the element is ready
   useEffect(() => {
     if (!now) return;
+    heard.current = null;
+    given.current = null;
     void attach(now);
     if (!wantPlay.current) return;
     const t = window.setTimeout(() => void start(), 80);
@@ -683,13 +716,22 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const els = [videoRef.current, audioRef.current].filter(Boolean) as HTMLMediaElement[];
-    const onPlaying = () => setStatus('playing');
+    const onPlaying = () => {
+      heard.current = nowRef.current?.stream ?? null;
+      setStatus('playing');
+    };
     // buffering after the sound has started is not "loading": the button stays
     // on pause, and the spinner only belongs to a stream that never began
     const onWaiting = () => setStatus((s) => (s === 'loading' ? 'loading' : s));
-    // a live stream can drop for a moment: rebuild it once before saying it failed
+    // a live stream can drop for a moment: rebuild it once before saying it
+    // failed. a station with a second address moves to it instead
     const onError = () => {
-      if (wantPlay.current && tries.current < 1) {
+      const failed = nowRef.current;
+      const act = wantPlay.current
+        ? failAction({ hasFallback: Boolean(failed?.fallback), heard: heard.current === failed?.stream, tries: tries.current })
+        : 'error';
+      if (act === 'fallback' && failed) return switchOver(failed);
+      if (act === 'retry') {
         tries.current += 1;
         setStatus('loading');
         window.setTimeout(() => {
@@ -701,6 +743,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       }
       setStatus('error');
     };
+    failRef.current = onError;
     els.forEach((el) => {
       el.addEventListener('playing', onPlaying);
       el.addEventListener('waiting', onWaiting);
@@ -712,7 +755,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         el.removeEventListener('waiting', onWaiting);
         el.removeEventListener('error', onError);
       });
-  }, [attach, start]);
+  }, [attach, start, switchOver]);
 
   // a phone can pause the stream when the tab goes to the background. when he
   // comes back it resumes the same station instead of sitting there silent

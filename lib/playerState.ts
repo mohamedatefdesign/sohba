@@ -13,6 +13,37 @@ export function armLoadingTimeout(status: Status, setStatus: (f: (s: Status) => 
   return () => clearTimeout(t);
 }
 
+/* ---- a station with a second address ------------------------------------- */
+
+/** how long the official stream has to make a sound before the relay is tried */
+export const FALLBACK_AFTER_MS = 6000;
+
+/** the same station on its second address: plain audio, and nothing behind it */
+export function toFallback<T extends { stream: string; hls: boolean; fallback?: string }>(item: T): (T & { relay: true }) | null {
+  return item.fallback ? { ...item, stream: item.fallback, hls: false, fallback: undefined, relay: true } : null;
+}
+
+/** what a failed stream means. with a second address, a stream that never
+ *  sounded goes straight to it; otherwise it is rebuilt once, as before */
+export function failAction(x: { hasFallback: boolean; heard: boolean; tries: number }): 'retry' | 'fallback' | 'error' {
+  if (x.hasFallback) return x.heard && x.tries < 1 ? 'retry' : 'fallback';
+  return x.tries < 1 ? 'retry' : 'error';
+}
+
+export function armFallbackTimeout(status: Status, hasFallback: boolean, go: () => void) {
+  if (status !== 'loading' || !hasFallback) return undefined;
+  const t = setTimeout(go, FALLBACK_AFTER_MS);
+  return () => clearTimeout(t);
+}
+
+/** the status after play() was rejected; null when it was only cut short. a
+ *  relay starts long after the tap, so a phone may refuse it: then the play
+ *  button is shown, and the next tap starts it */
+export function refusedStatus(name: string | undefined, relay: boolean): Status | null {
+  if (name === 'AbortError') return null;
+  return name === 'NotAllowedError' && relay ? 'idle' : 'error';
+}
+
 export type Ended = 'ignore' | 'dhikr-done' | 'page-gate' | 'next-surah' | 'surah-done' | 'next-ayah' | 'stop';
 
 /** what the audio element's 'ended' means right now */
