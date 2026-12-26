@@ -54,8 +54,8 @@ export const EDGE = 24;
 type Point = { x: number; y: number };
 
 /**
- * what a one-finger drag over the page asks for. a swipe to the right brings the
- * next page. `edge` is the strip at either side that is left to the system
+ * what a one-finger swipe asks for, judged when it ends. a swipe to the right
+ * brings the next item. `edge` is the strip at either side left to the system
  */
 export function swipeTurn(from: Point, to: Point, width: number, edge = 0): 'next' | 'prev' | null {
   if (from.x < edge || from.x > width - edge) return null;
@@ -63,6 +63,29 @@ export function swipeTurn(from: Point, to: Point, width: number, edge = 0): 'nex
   const dy = to.y - from.y;
   if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.6) return null;
   return dx > 0 ? 'next' : 'prev';
+}
+
+/** whether a one-finger drag may turn the page: `edge` is the strip at either
+    side that is left to the system's back swipe */
+export const dragStarts = (x: number, width: number, edge = 0) => x >= edge && x <= width - edge;
+
+/** what a drag is, once it has moved far enough to tell: a turn or a scroll */
+export function dragAxis(dx: number, dy: number): 'x' | 'y' | null {
+  if (Math.hypot(dx, dy) < 8) return null;
+  return Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'y';
+}
+
+/**
+ * what letting go asks for. a drag to the right brings the next page. past a
+ * quarter of the width it turns; so does a quick flick; anything else returns.
+ * `vx` is the finger's speed at the end, in px a millisecond
+ */
+export function dragEnd(dx: number, vx: number, width: number): 'next' | 'prev' | null {
+  const turn = dx > 0 ? 'next' : 'prev';
+  // flicked back the way it came: the reader changed his mind
+  if (Math.abs(vx) > 0.4 && Math.sign(vx) !== Math.sign(dx)) return null;
+  if (Math.abs(dx) > width * 0.25) return turn;
+  return Math.abs(dx) > 24 && Math.abs(vx) > 0.45 ? turn : null;
 }
 
 /** where each list was left on the way into it, newest last */
