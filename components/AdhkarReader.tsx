@@ -5,11 +5,13 @@ import { useEffect, useRef } from 'react';
 import type { ChapterData } from '@/lib/adhkarData';
 import { textHash } from '@/lib/mine/schemas';
 import { START, fitTo, needed, type Progress } from '@/lib/reader';
+import { OWN_SOURCE_LINE, adhkarSourceLine } from '@/lib/shareImage';
 import FavButton from './mine/FavButton';
 import { PlayButton, useDhikrSound } from './AdhkarChapter';
 import { arNum } from './Count';
 import { IconCheck, IconChevron } from './icons';
 import { count, go, restart, stay, undo, useReader } from './readerStore';
+import ShareButton from './ShareButton';
 import { EDGE, swipeTurn } from './shellNav';
 import { willReturnTo } from './shellScroll';
 
@@ -96,14 +98,14 @@ export default function AdhkarReader({ slug, chapter, own }: { slug: string; cha
         <article className={`rd-card${own ? ' is-own' : ''}`} key={i} hidden={i !== p.at}>
           {own ? <small className="my-own">من كلامي</small> : null}
           <p className="rd-text" dir={own ? 'auto' : undefined}>{it.text}</p>
-          {own ? (
-            it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null
-          ) : (
-            <div className="my-card-foot">
-              <span>{it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}</span>
-              <FavButton target={{ kind: 'dhikr', slug, i, h: textHash(it.text) }} label="الذكر" />
-            </div>
-          )}
+          <div className="my-card-foot">
+            <span>{it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}</span>
+            {/* the user's own words are never put under the book's name */}
+            <span className="card-acts">
+              <ShareButton text={it.text} count={it.count} source={own ? OWN_SOURCE_LINE : adhkarSourceLine(chapter.name)} />
+              {own ? null : <FavButton target={{ kind: 'dhikr', slug, i, h: textHash(it.text) }} label="الذكر" />}
+            </span>
+          </div>
         </article>
       ))}
 

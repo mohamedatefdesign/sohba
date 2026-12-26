@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import type { ChapterData } from '@/lib/adhkarData';
 import { BASE_PATH } from '@/lib/config';
+import { adhkarSourceLine } from '@/lib/shareImage';
 import { textHash } from '@/lib/mine/schemas';
 import FavButton from './mine/FavButton';
 import { Count, FORMS } from './Count';
@@ -12,6 +13,7 @@ import NavBar from './NavBar';
 import AdhkarReader from './AdhkarReader';
 import { go, setView, useReader } from './readerStore';
 import Screen from './Screen';
+import ShareButton from './ShareButton';
 import { willReturnTo } from './shellScroll';
 
 /** the dhikr's own sound reports into the same bottom bar as the Quran and the
@@ -48,7 +50,10 @@ export function ChapterList({ chapter, slug }: { chapter: ChapterData; slug: str
           <p className="adhkar-body">{it.text}</p>
           <div className="adhkar-foot">
             {it.count ? <span className="adhkar-rep">× <bdi className="mock-num">{it.count}</bdi></span> : null}
-            <FavButton target={{ kind: 'dhikr', slug, i, h: textHash(it.text) }} label="الذكر" />
+            <span className="card-acts">
+              <ShareButton text={it.text} count={it.count} source={adhkarSourceLine(chapter.name)} />
+              <FavButton target={{ kind: 'dhikr', slug, i, h: textHash(it.text) }} label="الذكر" />
+            </span>
             {it.audio ? <PlayButton on={sound.isOn(i)} onClick={() => sound.toggle(i)} /> : null}
           </div>
         </article>

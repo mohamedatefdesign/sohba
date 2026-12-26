@@ -44,6 +44,7 @@ export const SECTIONS: Section[] = [
   { id: 'topics', name: 'أدعية وأذكار حسب الموضوع', side: 'حسب الموضوع', note: 'أبواب مجموعة حسب الموضوع، وأدعية من القرآن والصحيحين', Icon: IconAdhkar, href: '/topics', group: 'worship', words: ['مواضيع', 'أقسام الأذكار'] },
   { id: 'quran-duas', name: 'أدعية من القرآن', note: 'آيات من المصحف', Icon: IconQuran, href: '/quran-duas', group: 'worship', words: ['ربنا', 'دعاء'], under: '/topics' },
   { id: 'hadith-duas', name: 'أدعية من الصحيحين', note: 'أحاديث من البخاري ومسلم', Icon: IconHadith, href: '/hadith-duas', group: 'worship', words: ['أدعية النبي', 'دعاء'], under: '/topics' },
+  { id: 'booklet', name: 'كتيّب الأذكار', note: 'اختار أبواب واطبعها أو احفظها PDF', Icon: IconAdhkar, href: '/booklet', group: 'worship', words: ['طباعة', 'PDF', 'كتيب', 'كتيّب'] },
   { id: 'sabha', name: 'السبحة', note: 'عدّاد التسبيح لوحده', Icon: IconSabha, href: '/sabha', group: 'worship', words: ['تسبيح', 'مسبحة', 'عداد'], quick: true },
   { id: 'quran', name: 'القرآن', side: 'المصحف', note: 'المصحف كامل، ١١٤ سورة', Icon: IconQuran, href: '/quran', group: 'worship', words: ['مصحف', 'سورة', 'قراءة'] },
   { id: 'listen', name: 'استماع', note: 'تلاوة السور بصوت القارئ اللي تختاره', Icon: IconPlay, href: '/listen', group: 'media', words: ['تلاوة', 'قارئ', 'صوت', 'قرآن'] },
