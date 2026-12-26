@@ -315,8 +315,11 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
     ? [['phone', 'day', '22'], ['phone', 'day', '17'], ['phone', 'night', '04'], ['phone', 'night', '16'], ['wide', 'day', '23'], ['wide', 'night', '18'], ['wide', 'night', '08']]
     : [['phone', 'day', '22'], ['wide', 'day', '23']];
   const photos = flag('photos')?.split(',');
-  for (const [v, theme, photo] of runs.filter((r) => !photos || photos.includes(r[2]))) for (const s of states) {
-    if (s.only && s.only !== v) continue;
+  // --jobs=N keeps N states open at once, so a full run fits in a few minutes
+  const jobs = Number(flag('jobs') ?? 1);
+  const pooled = async (list, fn) => { let next = 0; await Promise.all(Array.from({ length: jobs }, async () => { while (next < list.length) await fn(list[next++]); })); };
+  const todo = runs.filter((r) => !photos || photos.includes(r[2])).flatMap((r) => states.filter((s) => !s.only || s.only === r[0]).map((s) => [...r, s]));
+  await pooled(todo, async ([v, theme, photo, s]) => {
     const tag = `${s.id} ${v} ${photo}`;
     let h;
     try {
@@ -333,10 +336,9 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
       report.broken.push(`${tag}: ${e.message.split('\n')[0]}`);
     }
     await h?.ctx.close();
-  }
+  });
   // the tall check: the narrowest phone with the largest text, and the narrowest wide screen
-  if (!contrast) for (const [view, width, photo, into] of [['phone', 320, '22', 'tall'], ['wide', 1025, '23', 'tallWide']]) for (const s of states) {
-    if (s.only && s.only !== view) continue;
+  if (!contrast) await pooled([['phone', 320, '22', 'tall'], ['wide', 1025, '23', 'tallWide']].flatMap((r) => states.filter((s) => !s.only || s.only === r[0]).map((s) => [...r, s])), async ([view, width, photo, into, s]) => {
     let h;
     try {
       h = await open(browser, s, { view, theme: 'day', photo, width, type: 'xl' });
@@ -345,7 +347,7 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
       report.broken.push(`${s.id} ${width}/xl: ${e.message.split('\n')[0]}`);
     }
     await h?.ctx.close();
-  }
+  });
   // long reading is opaque and nothing on it is composited, in every look
   if (!contrast) for (const [theme, photo] of [['classic'], ['day'], ['night'], ['day', '22']]) for (const s of S.filter((x) => ['hadith-list', 'hadith-long-scrolled', 'hadith-muslim-results', 'hadith-results', 'chapter-list'].includes(x.id) && states.includes(x))) {
     const h = await open(browser, s, { theme, photo });
