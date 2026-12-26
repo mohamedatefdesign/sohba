@@ -10,7 +10,7 @@ export default function PrayerStrip({ now }: { now: Date | null }) {
         {['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'].map((n) => (
           <div className="mock-prayer-cell" key={n}>
             <span className="mock-cell-name">{n}</span>
-            <span className="mock-cell-time"><bdi className="mock-num">—:—</bdi></span>
+            <span className="mock-cell-time"><bdi className="mock-num">–:–</bdi><span className="mock-mer" style={{ visibility: 'hidden' }}>ص</span></span>
             <span className="mock-cell-dot" aria-hidden="true" />
           </div>
         ))}

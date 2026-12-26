@@ -64,6 +64,7 @@ add('chapter-list', 'adhkar/sleep', [], { keep: view('list') });
 add('chapter-end', 'adhkar/sleep', [async (p, root) => { const n = p.locator(`${root} .rd-next`); for (let i = 0; i < 60 && await n.isEnabled(); i++) await n.click(); }], { keep: view('one') });
 add('sabha', 'sabha');
 add('sabha-reset-armed', 'sabha', [tap('ROOT .sabha-stage'), tap('ROOT .sabha-reset')]);
+add('sabha-clear-armed', 'sabha', [tap('ROOT .sabha-clear')]);
 add('hadith', 'hadith');
 add('hadith-short-query', 'hadith', [type('ROOT .had-search input', 'ال')]);
 add('hadith-nothing-open', 'hadith', [type('ROOT .had-search input', 'الصلاة', true)]);
@@ -227,7 +228,11 @@ const pieces = () => {
     let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
     if (op < 0.3) continue;
     const rg = document.createRange(); rg.selectNodeContents(n);
-    for (const b of rg.getClientRects()) {
+    const own = el.getBoundingClientRect();
+    for (const r of rg.getClientRects()) {
+      // a font box can be taller than its line: what is above or below the element is not behind the text
+      const top = Math.max(r.top, own.top), bottom = Math.min(r.bottom, own.bottom);
+      const b = { x: r.x, y: top, top, bottom, left: r.left, right: r.right, width: r.width, height: bottom - top };
       if (b.width < 4 || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) continue;
       // scrolled under the stuck navigation bar: the bar is drawn there, not this text
       const bar = document.querySelector('.nav-bar.is-stuck');

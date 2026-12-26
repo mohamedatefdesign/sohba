@@ -3,44 +3,32 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import Screen from './Screen';
 import NavBar from './NavBar';
 import { IconCheck } from './icons';
+import { SABHA_KEY, fresh, parseSabha, restarted, tapped, totalCleared, type Sabha, type Target } from '@/lib/sabha';
 
-type Target = 33 | 99;
-type State = { count: number; laps: number; target: Target; total: number; day: string };
-
-const KEY = 'sohba.sabha.v1';
 const today = () => new Date().toDateString();
 
-function fresh(target: Target): State {
-  return { count: 0, laps: 0, target, total: 0, day: today() };
-}
-
-function read(): State | null {
+function read(): Sabha | null {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw) as State;
-    if (typeof s?.count !== 'number') return null;
-    if (s.day !== today()) return { ...fresh(s.target ?? 33), laps: s.laps ?? 0, total: s.total ?? 0 };
-    return s;
+    return parseSabha(localStorage.getItem(SABHA_KEY), today());
   } catch {
     return null;
   }
 }
 
 /* one counter for the whole app: the desk and phone trees both read the same state */
-let current: State | null = null;
+let current: Sabha | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 
-function snapshot(): State {
-  if (!current) current = read() ?? fresh(33);
+function snapshot(): Sabha {
+  if (!current) current = read() ?? fresh(33, today());
   return current;
 }
 
-function commit(next: State) {
+function commit(next: Sabha) {
   current = next;
   try {
-    localStorage.setItem(KEY, JSON.stringify(next));
+    localStorage.setItem(SABHA_KEY, JSON.stringify(next));
   } catch {
     /* keeps counting for this visit */
   }
@@ -54,25 +42,20 @@ function useSabha() {
       return () => subs.delete(fn);
     },
     snapshot,
-    () => current ?? fresh(33)
+    () => current ?? fresh(33, today())
   );
   const [justDone, setJustDone] = useState(false);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
-    current = read() ?? fresh(33);
+    current = read() ?? fresh(33, today());
     emit();
   }, []);
 
   const tap = useCallback(() => {
-    const prev = snapshot();
-    const count = prev.count + 1;
-    const done = count >= prev.target;
-    const next: State = done
-      ? { ...prev, count: 0, laps: prev.laps + 1, total: prev.total + 1, day: today() }
-      : { ...prev, count, total: prev.total + 1, day: today() };
+    const next = tapped(snapshot(), today());
     commit(next);
-    if (done) {
+    if (next.count === 0) {
       setJustDone(true);
       if (timer.current) window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setJustDone(false), 1600);
@@ -90,11 +73,10 @@ function useSabha() {
     commit({ ...snapshot(), target, count: 0 });
   }, []);
 
-  const reset = useCallback(() => {
-    commit(fresh(snapshot().target));
-  }, []);
+  const reset = useCallback(() => commit(restarted(snapshot())), []);
+  const clearTotal = useCallback(() => commit(totalCleared(snapshot())), []);
 
-  return { state, tap, setTarget, reset, justDone };
+  return { state, tap, setTarget, reset, clearTotal, justDone };
 }
 
 function Beads({ count, target }: { count: number; target: number }) {
@@ -113,17 +95,21 @@ function Beads({ count, target }: { count: number; target: number }) {
 }
 
 function Sabha({ mode }: { mode: 'desk' | 'mob' }) {
-  const { state, tap, setTarget, reset, justDone } = useSabha();
-  const [confirmReset, setConfirmReset] = useState(false);
+  const { state, tap, setTarget, reset, clearTotal, justDone } = useSabha();
+  // both clears ask once more, and only one can be waiting
+  const [armed, setArmed] = useState<'reset' | 'total' | null>(null);
+  const confirm = (what: 'reset' | 'total', run: () => void) => () => {
+    if (armed === what) run();
+    setArmed(armed === what ? null : what);
+  };
 
   useEffect(() => {
-    if (!confirmReset) return;
-    const t = window.setTimeout(() => setConfirmReset(false), 3000);
+    if (!armed) return;
+    const t = window.setTimeout(() => setArmed(null), 3000);
     return () => window.clearTimeout(t);
-  }, [confirmReset]);
+  }, [armed]);
 
-  const count = state?.count ?? 0;
-  const target = state?.target ?? 33;
+  const { count, target, laps, total } = state;
 
   const head =
     mode === 'desk' ? (
@@ -141,10 +127,15 @@ function Sabha({ mode }: { mode: 'desk' | 'mob' }) {
     <>
     {head}
     <div className={`sabha sabha-${mode}${justDone ? ' is-done' : ''}`}>
-      <div className="sabha-top">
-        <span className="sabha-kicker">اضغط على الدايرة</span>
-        {state && state.laps > 0 ? <span className="sabha-laps">خلصت <bdi className="mock-num">{state.laps}</bdi> مرة</span> : null}
+      <div className="sabha-tally note-card">
+        <p><span>خلصت</span> <bdi className="mock-num">{laps.toLocaleString('en-US')}</bdi></p>
+        <p><span>العدد الكلي</span> <bdi className="mock-num">{total.toLocaleString('en-US')}</bdi></p>
+        <button type="button" className={`sabha-clear${armed === 'total' ? ' is-armed' : ''}`} onClick={confirm('total', clearTotal)}>
+          {armed === 'total' ? 'متأكد؟ صفّر الكلي' : 'صفّر العدد الكلي'}
+        </button>
       </div>
+
+      <span className="sabha-kicker">اضغط على الدايرة</span>
 
       <button type="button" className="sabha-stage" onClick={tap} aria-label={`سبّح، العدد ${count} من ${target}`}>
         <Beads count={count} target={target} />
@@ -171,17 +162,10 @@ function Sabha({ mode }: { mode: 'desk' | 'mob' }) {
         </div>
         <button
           type="button"
-          className={`sabha-reset${confirmReset ? ' is-armed' : ''}`}
-          onClick={() => {
-            if (confirmReset) {
-              reset();
-              setConfirmReset(false);
-            } else {
-              setConfirmReset(true);
-            }
-          }}
+          className={`sabha-reset${armed === 'reset' ? ' is-armed' : ''}`}
+          onClick={confirm('reset', reset)}
         >
-          {confirmReset ? 'متأكد؟ امسح' : 'ابدأ من الأول'}
+          {armed === 'reset' ? 'امسح العدّ والمرات؟' : 'ابدأ من الأول'}
         </button>
       </div>
       <p className="sabha-note note-card">العدد محفوظ على جهازك، ولو قفلت الصفحة وفتحتها تاني هتلاقيه زي ما هو.</p>

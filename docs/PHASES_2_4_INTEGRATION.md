@@ -92,6 +92,22 @@ SEC-05 has a cost: a note written on another device is not merged into the same 
 | screenshot check, step 1 | claude-sonnet-5-6 | 20 s | 22,822 |
 | sheet check | claude-sonnet-5-6 | 55 s | 105,811 |
 
+## Three last changes before the release (from tifo)
+
+**Home order.** Hero, prayer strip, the hour's cards, grid, on phone and desktop (`tests/content/homeOrder.test.tsx`). Gaps are equal: 12px on phones, 16px wide. To stop things moving while the page loads: the empty strip is as tall as the filled one, and with `xl` text up to 420px the countdown has its own line from the first paint.
+
+**Still moves:** on a first visit at 320 `xl`, the hero's date line wraps late and pushes the page down 60px. The live build does the same.
+
+Also changed on Home: below 375px with `xl` text the five times sit in two rows (3 and 2). In one row العشاء was cut off, on live too. The small ص / م is no longer faded over a photo (one read 4.43:1 in the strip's new place).
+
+**Reader counter (2.32:1).** The measurement, not a state. The button was enabled. `bare-scan.mjs` sampled the digit's font box, which is taller than its line and reaches above the round button onto the dark bar; it now samples only inside the element. On the drawn ink, «٣» and «١٠٠» are at least 5.9:1 (10th percentile) in classic, day, night and photos 22, 17, 04, 16, at 320 `xl` and 393. The disabled state shows a check mark and no number (3.2:1). No style changed.
+
+**Sabha totals.** One glass card with «خلصت» and «العدد الكلي», shown from 0, instead of the small laps line. «ابدأ من الأول» now clears the round and the rounds only; «صفّر العدد الكلي» clears the overall count, also in two steps. Same key and shape, old data kept (`lib/sabha.ts`, `tests/content/sabha.test.ts`). The two clear buttons are stacked so the longer question moves nothing. The armed «ابدأ من الأول» had lost its glass and read 3.95:1 on photo 18, on live too; its tint now sits over the glass. A round was never counted by a change of target, and still is not.
+
+Checked: Home and Sabha at 320, 393, 440 and 1366, photos 22 and 04 (23 and 18 wide), `md` and `xl`, Sabha with the player bar open and closed; `bare-scan.mjs` on their states: 0 bare text, 3967 contrast pieces, 0 below 4.5:1. Screenshots in `sohba-int/shots/home-order/`. The full glass, route and offline runs above were not repeated after these three changes.
+
+The raw `out` folder, without `flatten-next.mjs`, can show a blank page after a quick in-app navigation, because the navigation files 404. The live build does the same; the flattened copy did not (4 of 4).
+
 ## Shared PC
 
 The heavy lock was left behind several times, mostly by another session's runs and twice by this one when a tool timeout cut a run off (those two were released at once). A stale lock is taken over only after 20 minutes. Waiting on the lock, stale or busy, cost this run well over an hour.
