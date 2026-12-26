@@ -4,6 +4,7 @@
 import { RECITERS } from '@/components/live';
 import { ADHAN_VOICES } from '@/lib/adhan';
 import { OWED_KEY, parseOwed } from '@/lib/calc/owed';
+import { DHIKR_KEY, checkDhikr, dhikrUsed, mergeDhikr } from '@/lib/dhikr';
 import { PHOTOS_KEY, parsePhotoChoice } from '@/lib/photos';
 import { parsePlace } from '@/lib/place';
 import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS } from '@/lib/prefs';
@@ -87,6 +88,7 @@ export const EXISTING: Record<string, (raw: string) => string | null> = {
     if (!whole(v.count, 1000) || !whole(v.laps) || !whole(v.total) || (v.target !== 33 && v.target !== 99) || typeof v.day !== 'string' || v.day.length > 40) return null;
     return JSON.stringify({ count: v.count, laps: v.laps, target: v.target, total: v.total, day: v.day });
   },
+  [DHIKR_KEY]: checkDhikr,
   'sohba.adhan': (raw) => {
     const v = obj(json(raw));
     if (typeof v.on !== 'boolean' || !ADHAN_VOICES.some((x) => x.id === v.voice) || ![0, 5, 10, 15].includes(v.offset as number)) return null;
@@ -173,7 +175,8 @@ export function summary(b: Backup) {
     days: Object.keys(b.mine.tracking.days).length,
     wirdDays: b.keys['sohba.wird.v2'] ? Object.keys((json(b.keys['sohba.wird.v2']) as Wird).days).length : 0,
     owed: parseOwed(b.keys[OWED_KEY] ?? null),
-    settings: Object.keys(b.keys).filter((k) => k !== 'sohba.wird.v2' && k !== OWED_KEY).length,
+    dhikr: dhikrUsed(b.keys[DHIKR_KEY] ?? null),
+    settings: Object.keys(b.keys).filter((k) => k !== 'sohba.wird.v2' && k !== OWED_KEY && k !== DHIKR_KEY).length,
   };
 }
 
@@ -187,7 +190,7 @@ export function hasData(): boolean {
   const s = buildBackup(new Date(0));
   if (!s.ok) return true;
   const c = summary(s.backup);
-  return c.favorites + c.adhkar + c.sections + c.people + c.days + c.wirdDays + c.owed + s.backup.mine.tracking.custom.length > 0;
+  return c.favorites + c.adhkar + c.sections + c.people + c.days + c.wirdDays + c.owed + c.dhikr + s.backup.mine.tracking.custom.length > 0;
 }
 
 /* ---- merge: nothing on the device is removed or changed ------------------ */
@@ -233,9 +236,10 @@ export function mergeMine(a: Mine, b: Mine): Mine {
   };
 }
 
-/** the wird's days are joined; any other key is taken only where the device has none */
+/** the wird's days and the dhikr counts are joined; any other key is taken only where the device has none */
 export function mergeKey(key: string, mine: string | null, theirs: string): string {
   if (mine === null || EXISTING[key](mine) === null) return theirs;
+  if (key === DHIKR_KEY) return mergeDhikr(EXISTING[key](mine)!, theirs);
   if (key !== 'sohba.wird.v2') return mine;
   const a = json(EXISTING[key](mine)!) as Wird;
   const b = json(theirs) as Wird;

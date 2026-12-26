@@ -65,6 +65,9 @@ add('chapter-end', 'adhkar/sleep', [async (p, root) => { const n = p.locator(`${
 add('sabha', 'sabha');
 add('sabha-reset-armed', 'sabha', [tap('ROOT .sabha-stage'), tap('ROOT .sabha-reset')]);
 add('sabha-clear-armed', 'sabha', [tap('ROOT .sabha-clear')]);
+const dhikrMode = tap('ROOT .sabha-modes .sabha-target:has-text("سبحة ذكر")');
+add('sabha-dhikr', 'sabha', [dhikrMode]);
+add('sabha-dhikr-list', 'sabha', [dhikrMode, tap('ROOT .dhikr-card')]);
 add('hadith', 'hadith');
 add('hadith-short-query', 'hadith', [type('ROOT .had-search input', 'ال')]);
 add('hadith-nothing-open', 'hadith', [type('ROOT .had-search input', 'الصلاة', true)]);
