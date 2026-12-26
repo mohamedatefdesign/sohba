@@ -160,19 +160,30 @@ export function counterKey(listKey: string, list: Item[]) {
   return `${listKey}-${sig.replace(/[0-9]/g, (d) => 'ghijklmnop'[Number(d)])}`;
 }
 
-/* ---- worship tracking ---------------------------------------------------- */
+/* ---- worship tracking («عبادتي») ----------------------------------------- */
 
-// the prayers are called what the rest of the app calls them; the ids are stored
+// the prayers are called what the rest of the app calls them; the ids are stored.
+// the others are the ready list: `on` is what a page shows before anything is chosen
 export const FIXED_TASKS = [
-  { id: 'fajr', name: PRAYER_NAMES[0], group: 'prayers' },
-  { id: 'dhuhr', name: PRAYER_NAMES[1], group: 'prayers' },
-  { id: 'asr', name: PRAYER_NAMES[2], group: 'prayers' },
-  { id: 'maghrib', name: PRAYER_NAMES[3], group: 'prayers' },
-  { id: 'isha', name: PRAYER_NAMES[4], group: 'prayers' },
-  { id: 'wird', name: 'الورد', group: 'daily' },
-  { id: 'morning', name: 'أذكار الصباح', group: 'daily' },
-  { id: 'evening', name: 'أذكار المساء', group: 'daily' },
+  { id: 'fajr', name: PRAYER_NAMES[0], group: 'prayers', on: true },
+  { id: 'dhuhr', name: PRAYER_NAMES[1], group: 'prayers', on: true },
+  { id: 'asr', name: PRAYER_NAMES[2], group: 'prayers', on: true },
+  { id: 'maghrib', name: PRAYER_NAMES[3], group: 'prayers', on: true },
+  { id: 'isha', name: PRAYER_NAMES[4], group: 'prayers', on: true },
+  { id: 'quran', name: 'قريت قرآن', group: 'daily', on: false },
+  { id: 'wird', name: 'الورد', group: 'daily', on: true },
+  { id: 'morning', name: 'أذكار الصباح', group: 'daily', on: true },
+  { id: 'evening', name: 'أذكار المساء', group: 'daily', on: true },
+  { id: 'aftersalah', name: 'أذكار بعد الصلاة', group: 'daily', on: false },
+  { id: 'sleep', name: 'أذكار النوم', group: 'daily', on: false },
+  { id: 'sabha', name: 'السبحة', group: 'daily', on: false },
+  { id: 'fasting', name: 'صيام', group: 'daily', on: false },
+  { id: 'charity', name: 'صدقة', group: 'daily', on: false },
+  { id: 'dua', name: 'دعاء', group: 'daily', on: false },
 ] as const;
+
+export type Group = 'prayers' | 'daily' | 'mine';
+export const PRAYER_IDS: readonly string[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const isDay = (s: string) => DAY.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().startsWith(s);
@@ -183,9 +194,33 @@ export function addDays(day: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** 0 = Sunday */
+export const weekdayOf = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();
+
 /** `from` is the first day the item counts on */
 export type Custom = { id: string; name: string; from: string };
-export type Tracking = { custom: Custom[]; days: Record<string, string[]> };
+type DayLists = Record<string, string[]>;
+/** everything after `days` was added later: it is left out while empty, so data
+    and backups written before it stay exactly as they were */
+export type Tracking = {
+  custom: Custom[];
+  /** ticked by hand */
+  days: DayLists;
+  /** ticked by the app (an adhkar chapter finished). the wird is read, not stored */
+  auto?: DayLists;
+  /** an automatic tick the user took back: it stays off for that day */
+  off?: DayLists;
+  /** «في المسجد», beside a prayer. counted nowhere */
+  mosque?: DayLists;
+  /** the user's order of the items that are not prayers */
+  order?: string[];
+  /** ready items turned on or off */
+  shown?: Record<string, boolean>;
+  /** the day a ready item was turned on: earlier days do not count it */
+  since?: Record<string, string>;
+  /** weekdays an item is for; absent is every day */
+  week?: Record<string, number[]>;
+};
 
 function custom(v: unknown): Custom | null {
   const x = obj(v);
@@ -195,46 +230,196 @@ function custom(v: unknown): Custom | null {
 }
 
 const isTask = (s: unknown): s is string => typeof s === 'string' && (isId(s) || FIXED_TASKS.some((t) => t.id === s));
+const MAX_IDS = FIXED_TASKS.length + LIMITS.custom * 4;
+const taskList = (v: unknown) => unique(arr(v, MAX_IDS).map((d) => (isTask(d) ? d : null)), (d) => d);
+
+function dayLists(v: unknown): DayLists {
+  const days: [string, string[]][] = [];
+  for (const [day, done] of Object.entries(obj(v))) {
+    // a century, which fits under the cap whole: far dates cannot push today out
+    if (!isDay(day) || day < '2000' || day >= '2100') continue;
+    const list = taskList(done);
+    if (list.length) days.push([day, list]);
+  }
+  days.sort((a, b) => a[0].localeCompare(b[0]));
+  return Object.fromEntries(days.slice(-LIMITS.days));
+}
+
+/** a record keyed by item id, each value through its own rule */
+function byTask<T>(v: unknown, keep: (x: unknown) => T | null): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const [id, x] of Object.entries(obj(v)).slice(0, MAX_IDS)) {
+    const good = isTask(id) ? keep(x) : null;
+    if (good !== null) out[id] = good;
+  }
+  return out;
+}
+
+const weekdays = (v: unknown): number[] | null => {
+  if (!Array.isArray(v) || !v.length || v.length > 6) return null;
+  return v.every((d, i) => int(d, 0, 6) && (i === 0 || d > v[i - 1])) ? (v as number[]) : null;
+};
+
+/** adds the fields that hold something */
+function filled(base: Tracking, more: Omit<Tracking, 'custom' | 'days'>): Tracking {
+  const out: Record<string, unknown> = { custom: base.custom, days: base.days };
+  for (const [k, v] of Object.entries(more)) if (v && Object.keys(v).length) out[k] = v;
+  return out as Tracking;
+}
 
 export const TRACKING: Schema<Tracking> = {
   name: 'tracking',
   empty: () => ({ custom: [], days: {} }),
   parse: (v) => {
     const x = obj(v);
-    const days: [string, string[]][] = [];
-    for (const [day, done] of Object.entries(obj(x.days))) {
-      // a century, which fits under the cap whole: far dates cannot push today out
-      if (!isDay(day) || day < '2000' || day >= '2100') continue;
-      const list = unique(arr(done, FIXED_TASKS.length + LIMITS.custom * 4).map((d) => (isTask(d) ? d : null)), (d) => d);
-      if (list.length) days.push([day, list]);
-    }
-    days.sort((a, b) => a[0].localeCompare(b[0]));
-    return {
-      custom: unique(arr(x.custom, LIMITS.custom).map(custom), (c) => c.id),
-      days: Object.fromEntries(days.slice(-LIMITS.days)),
-    };
+    return filled(
+      { custom: unique(arr(x.custom, LIMITS.custom).map(custom), (c) => c.id), days: dayLists(x.days) },
+      {
+        auto: dayLists(x.auto),
+        off: dayLists(x.off),
+        mosque: dayLists(x.mosque),
+        order: taskList(x.order),
+        shown: byTask(x.shown, (b) => (typeof b === 'boolean' ? b : null)),
+        since: byTask(x.since, (d) => (typeof d === 'string' && isDay(d) ? d : null)),
+        week: byTask(x.week, weekdays),
+      },
+    );
   },
 };
 
-export function setDone(t: Tracking, day: string, task: string, done: boolean): Tracking {
-  const was = t.days[day] ?? [];
-  if (was.includes(task) === done) return t;
-  const list = done ? [...was, task] : was.filter((x) => x !== task);
-  const days = { ...t.days };
-  if (list.length) days[day] = list;
-  else delete days[day];
-  return { ...t, days };
+/** one day's list in one of the maps, changed; an emptied day or map is removed */
+function withDay(t: Tracking, field: 'days' | 'auto' | 'off' | 'mosque', day: string, task: string, on: boolean): Tracking {
+  const was = t[field]?.[day] ?? [];
+  if (was.includes(task) === on) return t;
+  const list = on ? [...was, task] : was.filter((x) => x !== task);
+  const map = { ...t[field] };
+  if (list.length) map[day] = list;
+  else delete map[day];
+  const next = { ...t, [field]: map };
+  if (field !== 'days' && !Object.keys(map).length) delete next[field];
+  return next;
 }
 
-/** the items of one day, and how many are done. `wird` is read from the wird page */
-export function dayOf(t: Tracking, day: string, wird: boolean) {
-  const done = new Set(t.days[day] ?? []);
-  if (wird) done.add('wird');
-  const tasks = [
-    ...FIXED_TASKS.map((x) => ({ id: x.id as string, name: x.name as string, group: x.group as 'prayers' | 'daily' | 'mine' })),
-    ...t.custom.filter((c) => c.from <= day || done.has(c.id)).map((c) => ({ id: c.id, name: c.name, group: 'mine' as const })),
+/** `wasAuto` marks a tick that was read from elsewhere (the wird), not stored here */
+export function setDone(t: Tracking, day: string, task: string, done: boolean, wasAuto = false): Tracking {
+  if (done) return withDay(t, 'days', day, task, true);
+  const automatic = wasAuto || Boolean(t.auto?.[day]?.includes(task));
+  const next = withDay(withDay(t, 'days', day, task, false), 'auto', day, task, false);
+  return automatic ? withDay(next, 'off', day, task, true) : next;
+}
+
+export const setMosque = (t: Tracking, day: string, prayer: string, on: boolean) => withDay(t, 'mosque', day, prayer, on);
+
+export const isShown = (t: Tracking, id: string) => t.shown?.[id] ?? FIXED_TASKS.find((x) => x.id === id)?.on ?? true;
+
+/** whether the item is one of that day's, by the user's choices */
+export function isActive(t: Tracking, id: string, day: string): boolean {
+  if (PRAYER_IDS.includes(id)) return true;
+  const own = t.custom.find((c) => c.id === id);
+  if (own ? own.from > day : !isShown(t, id) || (t.since?.[id] ?? '') > day) return false;
+  return t.week?.[id]?.includes(weekdayOf(day)) ?? true;
+}
+
+/** an item the app saw being done. nothing is written for an item that is not
+    that day's, already ticked, or one the user has taken back */
+export function autoTick(t: Tracking, day: string, task: string): Tracking {
+  if (!isActive(t, task, day) || t.off?.[day]?.includes(task) || t.days[day]?.includes(task)) return t;
+  return withDay(t, 'auto', day, task, true);
+}
+
+type Row = { id: string; name: string; group: Group };
+
+/** every item that is not a prayer, in the user's order, on or off */
+export function orderedItems(t: Tracking): Row[] {
+  const all: Row[] = [
+    ...FIXED_TASKS.filter((x) => x.group !== 'prayers').map((x): Row => ({ id: x.id, name: x.name, group: x.group })),
+    ...t.custom.map((c): Row => ({ id: c.id, name: c.name, group: 'mine' })),
   ];
-  return { tasks: tasks.map((x) => ({ ...x, done: done.has(x.id) })), done: tasks.filter((x) => done.has(x.id)).length, total: tasks.length };
+  const at = (id: string) => {
+    const i = t.order?.indexOf(id) ?? -1;
+    return i < 0 ? MAX_IDS : i;
+  };
+  return all.sort((a, b) => at(a.id) - at(b.id));
+}
+
+/** one step up or down among the items that are on */
+export function moveItem(t: Tracking, id: string, by: -1 | 1): Tracking {
+  const all = orderedItems(t).map((x) => x.id);
+  const on = all.filter((x) => isShown(t, x));
+  const other = on[on.indexOf(id) + by];
+  if (!on.includes(id) || other === undefined) return t;
+  const [a, b] = [all.indexOf(id), all.indexOf(other)];
+  [all[a], all[b]] = [all[b], all[a]];
+  return { ...t, order: all };
+}
+
+export function setShown(t: Tracking, id: string, on: boolean, today: string): Tracking {
+  if (isShown(t, id) === on) return t;
+  const next: Tracking = { ...t, shown: { ...t.shown, [id]: on } };
+  if (on) next.since = { ...t.since, [id]: today };
+  return next;
+}
+
+/** the last chosen weekday cannot be taken away: an item for no day is turned off instead */
+export function toggleWeekday(t: Tracking, id: string, weekday: number): Tracking {
+  const was = t.week?.[id] ?? [0, 1, 2, 3, 4, 5, 6];
+  const list = was.includes(weekday) ? was.filter((d) => d !== weekday) : [...was, weekday].sort((a, b) => a - b);
+  if (!list.length) return t;
+  const week = { ...t.week };
+  if (list.length === 7) delete week[id];
+  else week[id] = list;
+  const next: Tracking = { ...t, week };
+  if (!Object.keys(week).length) delete next.week;
+  return next;
+}
+
+export type Task = Row & { done: boolean; auto: boolean };
+
+/** the items of one day, and how many are done. `wird` is read from the wird page.
+    a past day keeps what was ticked on it, whatever is chosen now; `today` follows the choices */
+export function dayOf(t: Tracking, day: string, wird: boolean, today?: string) {
+  const hand = new Set(t.days[day] ?? []);
+  const seen = new Set(t.auto?.[day] ?? []);
+  const off = new Set(t.off?.[day] ?? []);
+  const all: Row[] = [
+    ...FIXED_TASKS.filter((x) => x.group === 'prayers').map((x): Row => ({ id: x.id, name: x.name, group: x.group })),
+    ...orderedItems(t),
+  ];
+  const tasks: Task[] = [];
+  for (const x of all) {
+    const recorded = hand.has(x.id) || seen.has(x.id);
+    if (!isActive(t, x.id, day) && !(recorded && day !== today)) continue;
+    const auto = !hand.has(x.id) && !off.has(x.id) && (seen.has(x.id) || (x.id === 'wird' && wird));
+    tasks.push({ ...x, done: hand.has(x.id) || auto, auto });
+  }
+  return { tasks, done: tasks.filter((x) => x.done).length, total: tasks.length };
+}
+
+/** joins two records: nothing ticked or chosen on this device changes */
+export function mergeTracking(a: Tracking, b: Tracking): Tracking {
+  const join = (x: DayLists = {}, y: DayLists = {}) => {
+    const out: DayLists = { ...x };
+    for (const [day, list] of Object.entries(y)) out[day] = [...new Set([...(out[day] ?? []), ...list])];
+    return Object.fromEntries(Object.entries(out).sort(([p], [q]) => p.localeCompare(q)));
+  };
+  // the file cannot take back a tick the device shows
+  const theirOff: DayLists = {};
+  for (const [day, list] of Object.entries(b.off ?? {})) {
+    const left = list.filter((id) => !a.auto?.[day]?.includes(id));
+    if (left.length) theirOff[day] = left;
+  }
+  return filled(
+    { custom: [...a.custom, ...b.custom.filter((c) => !a.custom.some((x) => x.id === c.id))], days: join(a.days, b.days) },
+    {
+      auto: join(a.auto, b.auto),
+      off: join(a.off, theirOff),
+      mosque: join(a.mosque, b.mosque),
+      order: a.order ?? b.order,
+      shown: { ...b.shown, ...a.shown },
+      since: { ...b.since, ...a.since },
+      week: { ...b.week, ...a.week },
+    },
+  );
 }
 
 /* ---- when the last backup was made -------------------------------------- */

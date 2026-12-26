@@ -155,6 +155,21 @@ add('tracking-empty', 'tracking');
 add('tracking', 'tracking', [], full);
 add('tracking-removed', 'tracking', [press('شيله')], full);
 add('tracking-reminder', 'tracking', [], { keep: { ...MINE, 'sohba.mine.backup': kept({ since: 1 }) } });
+// «عبادتي»: every ready item on, an automatic tick, a mosque mark, the choice open
+const worshipDay = '2026-12-24';
+export const WORSHIP = { keep: { ...MINE, 'sohba.mine.tracking': kept({
+  ...JSON.parse(MINE['sohba.mine.tracking']).data,
+  days: { '2026-12-03': ['fajr'], '2026-12-23': ['fajr', 'dhuhr', 'sleep'], [worshipDay]: ['fajr', 'isha', 'quran'] },
+  auto: { [worshipDay]: ['morning', 'aftersalah'] },
+  mosque: { [worshipDay]: ['fajr'] },
+  shown: { quran: true, aftersalah: true, sleep: true, sabha: true, fasting: true, charity: true, dua: true },
+  week: { fasting: [1, 4] },
+}) } };
+add('home-worship', '', [], WORSHIP);
+add('tracking-full', 'tracking', [], WORSHIP);
+add('tracking-choose', 'tracking', [press('اختار ورتّب')], WORSHIP);
+add('tracking-weekdays', 'tracking', [press('اختار ورتّب'), tap('ROOT [aria-label=\"أيام الورد\"]')], WORSHIP);
+add('tracking-month-day', 'tracking', [tap('ROOT .ib-grid button:has-text(\"٣\")')], WORSHIP);
 add('settings-backup', 'settings', [], full);
 add('settings-import', 'settings', [importFile], full);
 add('settings-import-bad', 'settings', [async (p, root) => p.locator(`${root} .my-file input`).setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from('{}') })]);
