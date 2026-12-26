@@ -31,6 +31,10 @@ export type ToolsProps = {
   onOpen: (page: number, ayah: string | null, reading: boolean) => void;
 };
 
+/** a slider that runs right to left: left is forward. webkit keeps its arrows
+    the other way round, so both are decided here. null for any other key */
+const rtlStep = (key: string) => (key === 'ArrowLeft' ? 1 : key === 'ArrowRight' ? -1 : null);
+
 /** the surah, juz and page of a page, in words */
 const whereIs = (p: number) => `صفحة ${arNum(p)}، سورة ${surahName(firstOn(p).s)}، الجزء ${arNum(juzOfPage(p))}`;
 
@@ -58,6 +62,14 @@ function Scrubber({ page, onTurn }: { page: number; onTurn: (p: number) => void 
         max={PAGES}
         value={at}
         onChange={(e) => setAt(Number(e.target.value))}
+        onKeyDown={(e) => {
+          const by = rtlStep(e.key);
+          if (by === null) return;
+          e.preventDefault();
+          const to = Math.min(PAGES, Math.max(1, at + by));
+          setAt(to);
+          turn.current(to);
+        }}
         aria-label="اسحب لصفحة"
         aria-valuetext={whereIs(at)}
       />
@@ -258,7 +270,7 @@ export default function MushafTools({ page, surah, pos, onClose, onTurn, onOpen 
               <h3>القراءة</h3>
               <label className="mx-dim">
                 <span>تعتيم الصفحة</span>
-                <input type="range" dir="rtl" min={0} max={DIM_MAX} value={dim} onChange={(e) => setDim(Number(e.target.value))} aria-valuetext={dim ? `درجة ${arNum(dim)} من ${arNum(DIM_MAX)}` : 'مقفول'} />
+                <input type="range" dir="rtl" min={0} max={DIM_MAX} value={dim} onChange={(e) => setDim(Number(e.target.value))} onKeyDown={(e) => { const by = rtlStep(e.key); if (by !== null) { e.preventDefault(); setDim(Math.min(DIM_MAX, Math.max(0, dim + by))); } }} aria-valuetext={dim ? `درجة ${arNum(dim)} من ${arNum(DIM_MAX)}` : 'مقفول'} />
               </label>
               {canKeepAwake() ? (
                 <button type="button" role="switch" aria-checked={awake} className="mx-btn mx-switch" onClick={() => setAwake(!awake)}>
