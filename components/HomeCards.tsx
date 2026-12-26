@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { nowCards, type NowCard } from '@/lib/nowCards';
 import { clockAt, placeDay } from '@/lib/prayer';
-import { QURAN_POS_KEY, parsePos } from '@/lib/quranPos';
+import { QURAN_PAGE_KEY, QURAN_POS_KEY, lastPlace } from '@/lib/quranPos';
 import { SECTIONS, sectionByHref } from '@/lib/sections';
 import { arNum } from './Count';
 import { IconAdhkar, IconChevron, IconQuran } from './icons';
@@ -56,22 +56,26 @@ export function QuickGrid() {
 }
 
 const never = () => () => {};
-const readPos = () => {
+const readKey = (key: string) => () => {
   try {
-    return localStorage.getItem(QURAN_POS_KEY);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 };
+const readPos = readKey(QURAN_POS_KEY);
+const readPage = readKey(QURAN_PAGE_KEY);
 
 /** back to the mushaf where the reader stopped; nothing before there is a place */
 export function ContinueReading() {
-  const pos = parsePos(useSyncExternalStore(never, readPos, () => null));
-  if (!pos) return null;
+  const pos = useSyncExternalStore(never, readPos, () => null);
+  const page = useSyncExternalStore(never, readPage, () => null);
+  const at = lastPlace(pos, page);
+  if (!at) return null;
   return (
     <Link className="mob-item continue-card" href="/quran">
       <span className="mob-item-ico" aria-hidden="true"><IconQuran /></span>
-      <span className="now-text"><b>كمّل القراءة</b><i>سورة {pos.name} · الآية {arNum(pos.ayah)}</i></span>
+      <span className="now-text"><b>كمّل القراءة</b><i>سورة {at.name} · {at.kind === 'ayah' ? <>الآية {arNum(at.ayah)}</> : <>صفحة {arNum(at.page)}</>}</i></span>
       <span className="mob-item-chev" aria-hidden="true"><IconChevron /></span>
     </Link>
   );
