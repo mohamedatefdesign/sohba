@@ -27,7 +27,7 @@ const tap = (sel) => async (p, root) => { await p.locator(sel.replaceAll('ROOT',
 const type = (sel, text, enter) => async (p, root) => { const f = p.locator(sel.replaceAll('ROOT', root)).filter({ visible: true }).first(); await f.fill(text); if (enter) await f.press('Enter'); };
 const seq = (...steps) => async (p, root) => { for (const s of steps) { await s(p, root); await p.waitForTimeout(450); } };
 const hadith = (name, chapter) => [tap(`ROOT .adhkar-row:has-text("${name}")`), ...(chapter == null ? [] : [async (p, root) => { await p.locator(`${root} .adhkar-index:not(.had-cols) .adhkar-row`).nth(chapter).click(); }])];
-const search = (text) => [...hadith('صحيح البخاري'), async (p, root, phone) => {
+const search = (text, name = 'صحيح البخاري') => [...hadith(name), async (p, root, phone) => {
   if (phone) await p.locator(`${root} .nav-up`).click(); else await p.locator(`${root} .adhkar-back`).click();
 }, type('ROOT .had-search input', text, true)];
 const view = (v) => ({ 'sohba.adhkar.reader': JSON.stringify({ view: v, chapters: {} }) });
@@ -64,12 +64,21 @@ add('chapter-list', 'adhkar/sleep', [], { keep: view('list') });
 add('chapter-end', 'adhkar/sleep', [async (p, root) => { const n = p.locator(`${root} .rd-next`); for (let i = 0; i < 60 && await n.isEnabled(); i++) await n.click(); }], { keep: view('one') });
 add('sabha', 'sabha');
 add('sabha-reset-armed', 'sabha', [tap('ROOT .sabha-stage'), tap('ROOT .sabha-reset')]);
+add('sabha-clear-armed', 'sabha', [tap('ROOT .sabha-clear')]);
 add('hadith', 'hadith');
 add('hadith-short-query', 'hadith', [type('ROOT .had-search input', 'ال')]);
 add('hadith-nothing-open', 'hadith', [type('ROOT .had-search input', 'الصلاة', true)]);
 add('hadith-chapters', 'hadith', hadith('صحيح البخاري'));
 add('hadith-list', 'hadith', hadith('صحيح البخاري', 0));
 add('hadith-long', 'hadith', hadith('صحيح مسلم', 50));
+// the longest hadith in muslim/50 is far down: draw on until it is there, and bring it up
+const longest = async (p, root) => {
+  const more = p.locator(`${root} .had-more`);
+  while (await more.count()) await more.evaluate((e) => e.click());
+  await p.evaluate((r) => [...document.querySelectorAll(`${r} .adhkar-card`)].reduce((a, e) => (e.textContent.length > a.textContent.length ? e : a)).scrollIntoView(), root);
+};
+add('hadith-long-scrolled', 'hadith', [...hadith('صحيح مسلم', 50), longest]);
+add('hadith-muslim-results', 'hadith', search('تخلفت عن رسول الله', 'صحيح مسلم'));
 add('hadith-results', 'hadith', search('الصلاة'));
 add('hadith-long-results', 'hadith', search('حديث الإفك'));
 add('hadith-empty', 'hadith', search('ززززز'));
@@ -85,6 +94,77 @@ add('settings-city-sheet', 'settings', [tap('ROOT .grp-row:has-text("المدي�
 add('settings-reciter-sheet', 'settings', [tap('ROOT .grp-row:has-text("المقرئ")')], { only: 'phone' });
 add('settings-photo', 'settings', [tap('ROOT .grp-row:has-text("صورة الخلفية"), ROOT .ph-open')]);
 add('not-found', '404.html');
+
+// ---------- calculations, «بتاعي» and the topic pages ----------
+// the same hash the app keeps beside a saved reference
+const textHash = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return (h >>> 0).toString(16).padStart(8, '0'); };
+const data = (p) => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', p), 'utf8'));
+/** the last hadith of a long chapter: the furthest card a saved link can point at */
+export const FAR = { col: 'abudawud', book: '2', ...data('public/data/hadith/abudawud/2.json').filter((h) => h.t.trim()).at(-1) };
+const dhikr = data('data/adhkar-full.json').categories[0].items[2];
+const LONG = 'دعاء طويل بكلامي علشان نشوف الكارت لما النص يبقى أكتر من سطر. '.repeat(6).trim();
+const own = [{ id: 'aaaaaaaaaaaa', text: 'ذكر بكلامي', count: 3 }, { id: 'bbbbbbbbbbbb', text: LONG, count: null }, { id: 'cccccccccccc', text: 'ذكر تالت', count: 100 }];
+const kept = (v) => JSON.stringify({ v: 1, data: v });
+export const MINE = {
+  'sohba.mine.favorites': kept({ items: [
+    { kind: 'chapter', slug: 'sleep', at: 3 },
+    { kind: 'dhikr', slug: 'morning-evening', i: 2, h: textHash(dhikr.text), at: 2 },
+    { kind: 'hadith', col: FAR.col, book: FAR.book, n: FAR.n, h: textHash(FAR.t), at: 1 },
+  ] }),
+  'sohba.mine.adhkar': kept({ items: own }),
+  'sohba.mine.duas': kept({ lists: [
+    { id: 'dddddddddddd', kind: 'section', name: 'قسم عندي', note: '', items: own },
+    { id: 'eeeeeeeeeeee', kind: 'person', name: 'حد بحبه', note: 'ملاحظة عنه', items: own.slice(0, 1) },
+  ] }),
+  'sohba.mine.tracking': kept({ custom: [{ id: 'ffffffffffff', name: 'حاجة بتابعها', from: '2026-12-01' }, { id: 'gggggggggggg', name: 'حاجة تانية اسمها أطول شوية من سطر واحد', from: '2026-12-01' }], days: { '2026-12-23': ['fajr', 'dhuhr'], '2026-12-24': ['fajr'] } }),
+  'sohba.fasting.owed': '7',
+};
+const BACKUP_FILE = JSON.stringify({
+  app: 'sohba', version: 1, date: '2026-12-20T10:00:00.000Z',
+  mine: Object.fromEntries(['favorites', 'adhkar', 'duas', 'tracking'].map((n) => [n, JSON.parse(MINE[`sohba.mine.${n}`]).data])),
+  keys: { 'sohba.fasting.owed': '12', 'sohba.name': 'اسم' },
+});
+const importFile = async (p, root) => { await p.locator(`${root} .my-file input`).setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(BACKUP_FILE) }); };
+const press = (text) => tap(`ROOT button:has-text("${text}")`);
+const full = { keep: MINE };
+
+add('qibla', 'qibla');
+add('qibla-compass', 'qibla', [press('شغّل البوصلة'), async (p) => p.waitForTimeout(3200)]);
+add('night', 'night');
+add('fasting', 'fasting', [], full);
+add('fasting-changed', 'fasting', [press('زوّد يوم')]);
+add('fasting-long', 'fasting', [press('اعرض شهرين كمان'), press('اعرض شهرين كمان'), press('اعرض شهرين كمان')]);
+add('dates', 'dates');
+add('dates-hijri', 'dates', [press('هجري لميلادي')]);
+add('dates-wrong', 'dates', [type('ROOT input[type="date"]', '1800-01-01')]);
+add('favorites-empty', 'favorites');
+add('favorites', 'favorites', [], full);
+add('favorites-removed', 'favorites', [press('شيله')], full);
+add('my-adhkar-empty', 'my-adhkar');
+add('my-adhkar', 'my-adhkar', [], full);
+add('my-adhkar-editor', 'my-adhkar', [press('ضيف ذكر')], full);
+add('my-adhkar-count', 'my-adhkar', [press('العدّاد')], full);
+add('my-adhkar-removed', 'my-adhkar', [press('امسح')], full);
+add('my-duas-empty', 'my-duas');
+add('my-duas', 'my-duas', [], full);
+add('my-duas-add-person', 'my-duas', [press('ضيف حد بتحبه')], full);
+add('my-duas-section', 'my-duas', [tap('ROOT .my-open')], full);
+add('my-duas-person-edit', 'my-duas', [tap('ROOT .my-open:has-text("حد بحبه")'), press('عدّل الاسم')], full);
+add('my-duas-removed', 'my-duas', [tap('ROOT .my-open'), press('امسح القسم'), async (p) => p.waitForTimeout(500)], full);
+add('tracking-empty', 'tracking');
+add('tracking', 'tracking', [], full);
+add('tracking-removed', 'tracking', [press('شيله')], full);
+add('tracking-reminder', 'tracking', [], { keep: { ...MINE, 'sohba.mine.backup': kept({ since: 1 }) } });
+add('settings-backup', 'settings', [], full);
+add('settings-import', 'settings', [importFile], full);
+add('settings-import-bad', 'settings', [async (p, root) => p.locator(`${root} .my-file input`).setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from('{}') })]);
+add('topics', 'topics');
+add('topics-misc', 'topics/misc');
+add('topics-in-salah', 'topics/in-salah');
+add('quran-duas', 'quran-duas');
+add('hadith-duas', 'hadith-duas');
+add('more-topic-results', 'more', [type('ROOT .find-input', 'النوم')]);
+add('hadith-saved-link', 'hadith', [async (p) => p.waitForTimeout(1500)], { hash: `#h=${FAR.col}/${FAR.book}/${FAR.n}` });
 
 export const VIEWPORTS = { phone: { width: 393, height: 852 }, wide: { width: 1366, height: 900 } };
 
@@ -148,7 +228,11 @@ const pieces = () => {
     let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
     if (op < 0.3) continue;
     const rg = document.createRange(); rg.selectNodeContents(n);
-    for (const b of rg.getClientRects()) {
+    const own = el.getBoundingClientRect();
+    for (const r of rg.getClientRects()) {
+      // a font box can be taller than its line: what is above or below the element is not behind the text
+      const top = Math.max(r.top, own.top), bottom = Math.min(r.bottom, own.bottom);
+      const b = { x: r.x, y: top, top, bottom, left: r.left, right: r.right, width: r.width, height: bottom - top };
       if (b.width < 4 || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) continue;
       // scrolled under the stuck navigation bar: the bar is drawn there, not this text
       const bar = document.querySelector('.nav-bar.is-stuck');
@@ -195,7 +279,7 @@ export async function open(browser, s, { view = 'phone', theme = 'day', photo, w
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
   await page.clock.setFixedTime(new Date('2026-12-24T10:00:00Z'));
-  await page.goto(`${base}/${s.route}${s.route && !s.route.endsWith('.html') ? '/' : ''}`, { waitUntil: 'load' });
+  await page.goto(`${base}/${s.route}${s.route && !s.route.endsWith('.html') ? '/' : ''}${s.hash ?? ''}`, { waitUntil: 'load' });
   await page.waitForTimeout(700);
   const root = view === 'phone' ? '.app-mobile' : '.app-desk';
   for (const step of s.steps) { await step(page, root, view === 'phone'); await page.waitForTimeout(600); }
@@ -226,7 +310,9 @@ export const STATES = S;
 
 if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
   const only = flag('only'), shots = flag('shots'), contrast = flag('contrast') !== null, json = flag('json');
-  const states = S.filter((s) => !only || only.split(',').some((o) => s.id === o));
+  // --slice=2/3 runs the second third of the states, so one run stays short
+  const [part, parts] = (flag('slice') ?? '1/1').split('/').map(Number);
+  const states = S.filter((s) => !only || only.split(',').some((o) => s.id === o)).filter((_, i) => i % parts === part - 1);
   const browser = await chromium.launch();
   const report = { bare: [], tall: [], tallWide: [], surfaces: [], contrast: [], broken: [], measured: 0, states: 0 };
   if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -234,8 +320,11 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
     ? [['phone', 'day', '22'], ['phone', 'day', '17'], ['phone', 'night', '04'], ['phone', 'night', '16'], ['wide', 'day', '23'], ['wide', 'night', '18'], ['wide', 'night', '08']]
     : [['phone', 'day', '22'], ['wide', 'day', '23']];
   const photos = flag('photos')?.split(',');
-  for (const [v, theme, photo] of runs.filter((r) => !photos || photos.includes(r[2]))) for (const s of states) {
-    if (s.only && s.only !== v) continue;
+  // --jobs=N keeps N states open at once, so a full run fits in a few minutes
+  const jobs = Number(flag('jobs') ?? 1);
+  const pooled = async (list, fn) => { let next = 0; await Promise.all(Array.from({ length: jobs }, async () => { while (next < list.length) await fn(list[next++]); })); };
+  const todo = runs.filter((r) => !photos || photos.includes(r[2])).flatMap((r) => states.filter((s) => !s.only || s.only === r[0]).map((s) => [...r, s]));
+  await pooled(todo, async ([v, theme, photo, s]) => {
     const tag = `${s.id} ${v} ${photo}`;
     let h;
     try {
@@ -252,10 +341,9 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
       report.broken.push(`${tag}: ${e.message.split('\n')[0]}`);
     }
     await h?.ctx.close();
-  }
+  });
   // the tall check: the narrowest phone with the largest text, and the narrowest wide screen
-  if (!contrast) for (const [view, width, photo, into] of [['phone', 320, '22', 'tall'], ['wide', 1025, '23', 'tallWide']]) for (const s of states) {
-    if (s.only && s.only !== view) continue;
+  if (!contrast) await pooled([['phone', 320, '22', 'tall'], ['wide', 1025, '23', 'tallWide']].flatMap((r) => states.filter((s) => !s.only || s.only === r[0]).map((s) => [...r, s])), async ([view, width, photo, into, s]) => {
     let h;
     try {
       h = await open(browser, s, { view, theme: 'day', photo, width, type: 'xl' });
@@ -264,9 +352,9 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
       report.broken.push(`${s.id} ${width}/xl: ${e.message.split('\n')[0]}`);
     }
     await h?.ctx.close();
-  }
+  });
   // long reading is opaque and nothing on it is composited, in every look
-  if (!contrast) for (const [theme, photo] of [['classic'], ['day'], ['night'], ['day', '22']]) for (const s of S.filter((x) => ['hadith-list', 'hadith-results', 'chapter-list'].includes(x.id) && states.includes(x))) {
+  if (!contrast) for (const [theme, photo] of [['classic'], ['day'], ['night'], ['day', '22']]) for (const s of S.filter((x) => ['hadith-list', 'hadith-long-scrolled', 'hadith-muslim-results', 'hadith-results', 'chapter-list'].includes(x.id) && states.includes(x))) {
     const h = await open(browser, s, { theme, photo });
     const got = await h.page.evaluate(() => [...document.querySelectorAll('.app-mobile .adhkar-card')].map((e) => { const c = getComputedStyle(e); return { bg: c.backgroundColor, odd: [c.backdropFilter, c.filter, c.willChange, c.mixBlendMode].join() }; }));
     const bad = got.filter((g) => !/^rgb\(/.test(g.bg) || g.odd !== 'none,none,auto,normal');

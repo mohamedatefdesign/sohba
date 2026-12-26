@@ -33,7 +33,7 @@ export type Resolved = {
 // id -> [set, mode, bar colour], all the script needs to know about a photo
 const PHOTO_TABLE = JSON.stringify(Object.fromEntries(PHOTOS.map((p) => [p.id, [p.set, p.mode, p.bar]])));
 
-const ROUTES = ['/', '/quran', '/listen', '/times', '/more', '/wird', '/adhkar', '/sabha', '/hadith', '/friday', '/ramadan', '/radio', '/sources', '/settings'];
+const ROUTES = ['/', '/quran', '/listen', '/times', '/more', '/wird', '/adhkar', '/topics', '/sabha', '/hadith', '/friday', '/ramadan', '/radio', '/sources', '/settings', '/qibla', '/night', '/fasting', '/dates', '/favorites', '/my-adhkar', '/my-duas', '/tracking'];
 
 // plain ES5 with its own try around every read: storage may throw or hold junk
 export const BOOT_SCRIPT = `(function () {
@@ -93,5 +93,6 @@ export const BOOT_SCRIPT = `(function () {
 
   var path = location.pathname.slice(${BASE_PATH.length}).replace(/\\/+$/, '') || '/';
   if (path.indexOf('/adhkar/') === 0) path = '/adhkar';
+  if (path.indexOf('/topics/') === 0 || path === '/quran-duas' || path === '/hadith-duas') path = '/topics';
   if (${JSON.stringify(ROUTES)}.indexOf(path) > -1) b.setAttribute('data-route', path);
 })();`;

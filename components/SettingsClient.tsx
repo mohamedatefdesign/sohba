@@ -10,6 +10,7 @@ import NavBar from './NavBar';
 import { Choice, CityRow, Group, Switch } from './Grouped';
 import ReciterPicker from './ReciterPicker';
 import { PhotoField, PhotoRow } from './PhotoPicker';
+import BackupPanel from './mine/Backup';
 
 function Avatar({ size }: { size: number }) {
   const name = useName();
@@ -340,6 +341,7 @@ export default function SettingsClient() {
               <PhotoField />
               <ThemeField />
             </section>
+            <BackupPanel />
             <section className="set-card">
               <h2>عن التطبيق</h2>
               <p className="set-about">
@@ -353,6 +355,7 @@ export default function SettingsClient() {
         <>
           <NavBar back title="الإعدادات" sub={`${APP.name} · ${APP.tagline}`} />
           <PhoneFields />
+          <div className="my-wrap"><BackupPanel /></div>
           <Note card />
         </>
       }

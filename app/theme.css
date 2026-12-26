@@ -536,6 +536,11 @@ body .pb-play, body .live-play, body .radio-row-play, body .reciter-play, body .
 /* العدّاد الكبير + اسم الصلاة: لما ما يتسعوش في سطر واحد، العدّاد ينزل سطر تحته
    بدل ما يزحم الاسم ويطلع بره الكارت */
 .mock-hero-main { flex-wrap: wrap; gap: 6px 10px; }
+/* large text on a phone: the countdown has its own line from the first paint,
+   not only once the real font has arrived and pushed it there */
+@media (max-width: 420px) { body[data-type="xl"] .mock-hero-name { flex-basis: 100%; } }
+/* five large times do not fit a narrow phone in one row: none may be cut off */
+@media (max-width: 374px) { body[data-type="xl"] .mock-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .mock-count { min-width: 0; }
 
 /* ===== صفحة القرآن: ورق مصحف مديني ===== */

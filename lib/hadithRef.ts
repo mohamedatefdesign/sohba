@@ -11,7 +11,8 @@ const REFS = table as Record<string, { integers: boolean; refs: Record<string, s
 const ar = (s: string) => s.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 
 export function hadithNumber(slug: string, n: number): { label: string; sunnah: boolean } {
-  const c = REFS[slug];
+  // own keys only: a stored slug like «constructor» is not a collection
+  const c = Object.hasOwn(REFS, slug) ? REFS[slug] : undefined;
   const ref = c?.refs[String(n)] ?? (c?.integers && Number.isInteger(n) ? String(n) : null);
   if (ref === null) return { label: `ترقيم النسخة ${ar(String(n))}`, sunnah: false };
   // a lettered reference stays in Latin so it can be typed into sunnah.com as is
@@ -20,7 +21,7 @@ export function hadithNumber(slug: string, n: number): { label: string; sunnah: 
 
 /** The line under the source credit; `null` is the collection list and search. */
 export function numberingNote(slug: string | null): string {
-  const c = slug ? REFS[slug] : null;
+  const c = slug && Object.hasOwn(REFS, slug) ? REFS[slug] : null;
   if (!c) return 'الرقم المكتوب قبله «ترقيم النسخة» مش رقم sunnah.com.';
   if (c.integers) return 'الأرقام هي أرقام sunnah.com (راجعنا عيّنات منها)، إلا المكتوب قبله «ترقيم النسخة».';
   if (!Object.keys(c.refs).length) return 'الأرقام هنا ترقيم النسخة اللي في التطبيق، ومش مطابقة لأرقام sunnah.com.';

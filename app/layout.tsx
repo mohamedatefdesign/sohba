@@ -13,7 +13,10 @@ import './responsive.css';
 import './app.css';
 import './theme.css';
 import './states.css';
+import './calc.css';
 import './shell.css';
+import './mine.css';
+import './content.css';
 
 export const metadata: Metadata = {
   title: { default: `${APP.name} — ${APP.tagline}`, template: `%s · ${APP.name}` },

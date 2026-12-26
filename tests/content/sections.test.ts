@@ -30,5 +30,8 @@ describe('the sections registry', () => {
     const quick = SECTIONS.filter((s) => s.quick).map((s) => s.href);
     expect(quick).toHaveLength(8);
     for (const tab of ['/', '/quran', '/listen', '/times', '/more']) expect(quick).not.toContain(tab);
+    // the wird already has its card on home: the grid gives that place to settings
+    expect(quick).not.toContain('/wird');
+    expect(quick).toContain('/settings');
   });
 });

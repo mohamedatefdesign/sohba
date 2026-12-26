@@ -27,7 +27,9 @@
    "kind": "إذاعة",
    "tile": "القاهرة",
    "stream": "https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8",
-   "hls": true
+   "hls": true,
+   "fallback": "https://stream.zeno.fm/tv0x28xvyc9uv",
+   "source": "misrquran.gov.eg (البث الذي يشغّله الموقع الرسمي) · البديل عند تعطّله stream.zeno.fm: إعادة بث (relay) باسم Egypt Quran Radio، وليس المصدر الرسمي"
   }
  ],
  "radios": [
@@ -43,7 +45,8 @@
    "category": "مصر",
    "stream": "https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8",
    "hls": true,
-   "source": "misrquran.gov.eg (البث الذي يشغّله الموقع الرسمي)"
+   "fallback": "https://stream.zeno.fm/tv0x28xvyc9uv",
+   "source": "misrquran.gov.eg (البث الذي يشغّله الموقع الرسمي) · البديل عند تعطّله stream.zeno.fm: إعادة بث (relay) باسم Egypt Quran Radio، وليس المصدر الرسمي"
   },
   {
    "id": 3,
