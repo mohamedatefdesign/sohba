@@ -28,6 +28,9 @@ body[data-route='/quran'] .pg-wrap .pg-sheet.is-dim :is(.pg-num, .pg-surah span)
 /* the surah's name stands on the darker band art: dimmed, it gets the paper behind it */
 body[data-route='/quran'] .pg-wrap .pg-sheet.is-dim .pg-surah span { background: var(--mp-paper, #f8f2df); border-radius: 0.3em; padding: 0.1em 0.5em; }
 body[data-route='/quran'][data-theme='night']:not([data-mushaf]) .pg-wrap .pg-sheet.is-dim .pg-surah span { background: #efe7d0; }
+/* the page number stands on the frame's ornament too: the same, a small round of paper */
+body[data-route='/quran'] .pg-wrap .pg-sheet.is-dim .pg-num { background: radial-gradient(circle, var(--mp-paper, #f8f2df) 0 1.15em, transparent 1.2em); }
+body[data-route='/quran'][data-theme='night']:not([data-mushaf]) .pg-wrap .pg-sheet.is-dim .pg-num { background: radial-gradient(circle, #efe7d0 0 1.15em, transparent 1.2em); }
 .pg-wrap.is-dim .pg-loading::before { filter: brightness(calc(1 - var(--pg-dim))); }
 
 /* ---------- the page number opens the tools ---------- */
