@@ -14,5 +14,13 @@ export function timeLeft(minutesLeft: number): Left {
 
 export const pad2 = (v: number) => String(v).padStart(2, '0');
 
+/**
+ * The time a list of today's prayers prints for `key`. The next one is the time
+ * being counted down to: after Isha that is tomorrow's Fajr, a minute or so away
+ * from today's.
+ */
+export const listedAt = (key: string, today: number | null, next: { key: string; at: number } | null) =>
+  next?.key === key ? next.at : today;
+
 /** h:mm:ss, the hours kept at zero too */
 export const hms = ({ h, m, s }: Left) => `${h}:${pad2(m)}:${pad2(s)}`;
