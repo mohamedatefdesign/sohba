@@ -13,9 +13,10 @@ import { AWAKE_KEY, DIM_KEY, DIM_MAX } from '@/lib/mushafPrefs';
 import { QURAN_PAGE_KEY, QURAN_POS_KEY, parsePageNote, parsePos } from '@/lib/quranPos';
 import { READER_KEY, parseSaved } from '@/lib/reader';
 import {
-  ADHKAR, BACKUP, BOOKMARKS, DUAS, FAVORITES, TRACKING, LIMITS, bookmarkKey, isDay, newId, refKey,
+  ADHKAR, BACKUP, BOOKMARKS, DUAS, FAVORITES, TRACKING, LIMITS, bookmarkKey, isDay, mergeTracking, newId, refKey,
   type Adhkar, type Bookmarks, type Duas, type Favorites, type Item, type Tracking,
 } from './schemas';
+import { wirdDone } from './wirdDone';
 import { decode, envelope, keyOf, peek, read, same, writeAll, FAILURE_TEXT, type Schema } from './store';
 
 /** above what the browser can hold for one site (ten million characters of up to
@@ -188,7 +189,7 @@ export function summary(b: Backup) {
     sections: lists.filter((l) => l.kind === 'section').length,
     people: lists.filter((l) => l.kind === 'person').length,
     duas: lists.reduce((n, l) => n + l.items.length, 0),
-    days: Object.keys(b.mine.tracking.days).length,
+    days: new Set([b.mine.tracking.days, b.mine.tracking.auto, b.mine.tracking.mosque].flatMap((m) => Object.keys(m ?? {}))).size,
     bookmarks: b.mine.bookmarks?.items.length ?? 0,
     wirdDays: b.keys['sohba.wird.v2'] ? Object.keys((json(b.keys['sohba.wird.v2']) as Wird).days).length : 0,
     owed: parseOwed(b.keys[OWED_KEY] ?? null),
@@ -203,11 +204,14 @@ export function somethingToKeep(): boolean {
   return !s.ok || Object.keys(s.backup.keys).length > 0 || hasData();
 }
 
+/** items turned on or off, reordered or given weekdays: a «replace» would lose them */
+const chose = (t: Tracking) => Boolean(t.order || t.shown || t.week);
+
 export function hasData(): boolean {
   const s = buildBackup(new Date(0));
   if (!s.ok) return true;
   const c = summary(s.backup);
-  return c.favorites + c.bookmarks + c.adhkar + c.sections + c.people + c.days + c.wirdDays + c.owed + c.dhikr + s.backup.mine.tracking.custom.length > 0;
+  return c.favorites + c.bookmarks + c.adhkar + c.sections + c.people + c.days + c.wirdDays + c.owed + c.dhikr + s.backup.mine.tracking.custom.length > 0 || chose(s.backup.mine.tracking);
 }
 
 /* ---- merge: nothing on the device is removed or changed ------------------ */
@@ -242,9 +246,6 @@ export function mergeMine(a: Mine, b: Mine): Mine {
       twin.items = mergeItems(twin.items, l.items);
     }
   }
-  const days: Record<string, string[]> = { ...a.tracking.days };
-  for (const [day, done] of Object.entries(b.tracking.days)) days[day] = [...new Set([...(days[day] ?? []), ...done])];
-  const custom = [...a.tracking.custom, ...b.tracking.custom.filter((c) => !a.tracking.custom.some((x) => x.id === c.id))];
   const marks = a.bookmarks?.items ?? [];
   const placed = new Set(marks.map(bookmarkKey));
   const ids = new Set(marks.map((x) => x.id));
@@ -254,7 +255,7 @@ export function mergeMine(a: Mine, b: Mine): Mine {
     favorites: { items: [...a.favorites.items, ...b.favorites.items.filter((f) => !favs.has(refKey(f)))] },
     adhkar: { items: mergeItems(a.adhkar.items, b.adhkar.items) },
     duas: { lists },
-    tracking: { custom, days: Object.fromEntries(Object.entries(days).sort(([x], [y]) => x.localeCompare(y))) },
+    tracking: mergeTracking(a.tracking, b.tracking),
   };
 }
 
@@ -277,6 +278,21 @@ export function mergeKey(key: string, mine: string | null, theirs: string): stri
 
 export type Mode = 'merge' | 'replace';
 
+/** a wird tick this device shows is not taken back by the file's undo */
+function keptWird(device: Tracking, theirs: Mine): Mine {
+  const off = theirs.tracking.off;
+  const raw = stored('sohba.wird.v2');
+  const good = raw === null ? null : wird(raw);
+  if (!off || good === null) return theirs;
+  const state = json(good) as Wird;
+  const left = Object.entries(off)
+    .map(([day, ids]) => [day, ids.filter((id) => id !== 'wird' || device.off?.[day]?.includes(id) || !wirdDone(state, day))] as const)
+    .filter(([, ids]) => ids.length);
+  const tracking: Tracking = { ...theirs.tracking, off: Object.fromEntries(left) };
+  if (!left.length) delete tracking.off;
+  return { ...theirs, tracking };
+}
+
 export function applyBackup(b: Backup, mode: Mode, now: number): { ok: true } | { ok: false; error: string } {
   const no = (error: string) => ({ ok: false as const, error });
   const entries: [string, string | null][] = [];
@@ -290,7 +306,7 @@ export function applyBackup(b: Backup, mode: Mode, now: number): { ok: true } | 
     // something there could not be read: it is set aside, not written over
     if (!got.whole && raw !== null) entries.push([`${keyOf(schema)}.bak.${now}`, raw]);
   }
-  const next = mode === 'merge' ? mergeMine(current, b.mine) : b.mine;
+  const next = mode === 'merge' ? mergeMine(current, keptWird(current.tracking, b.mine)) : b.mine;
   for (const name of NAMES) {
     const schema = COLLECTIONS[name] as Schema<unknown>;
     // the file says nothing about it: what is here stays

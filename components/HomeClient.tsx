@@ -12,6 +12,7 @@ import LiveCard from './LiveCard';
 import PrayerStrip from './PrayerStrip';
 import SkyPrayerCard from './SkyPrayerCard';
 import WirdCard from './WirdCard';
+import WorshipCard from './mine/WorshipCard';
 import { placeLabel } from '@/lib/place';
 import { useName } from '@/lib/prefs';
 
@@ -49,6 +50,7 @@ function HomeDesk({ ticker }: { ticker: TickerItem[] }) {
           <SkyPrayerCard now={now} />
           <PrayerStrip now={now} />
           <NowCards now={now} />
+          <WorshipCard />
           <QuickGrid />
           <WirdCard variant="desk" />
         </div>
@@ -78,6 +80,7 @@ function HomeMobile({ ticker }: { ticker: TickerItem[] }) {
       <SkyPrayerCard now={now} />
       <PrayerStrip now={now} />
       <NowCards now={now} />
+      <WorshipCard />
       <QuickGrid />
       <WirdCard variant="mobile" />
       <ContinueReading />

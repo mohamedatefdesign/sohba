@@ -1,0 +1,63 @@
+/* «عبادتي»: the home card, the month and the choice of items. the cards are the
+   app's own glass (.set-card) and reading surface (.adhkar-card); no new look */
+.ib-home { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.ib-home ul, .ib-choose ul { margin: 0; padding: 0; list-style: none; }
+/* a fixed line: the count is empty until the record is read */
+.ib-home-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: calc(30px * var(--type-scale)); }
+.ib-home h2 { margin: 0; font-size: calc(17px * var(--type-scale)); font-weight: 600; }
+.ib-home-head p { margin: 0; font-weight: 700; }
+.ib-home-prayers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.ib-pray, .ib-item { box-sizing: border-box; width: 100%; border: 1px solid var(--read-edge); border-radius: 12px; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+.ib-pray { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; font-size: calc(14px * var(--type-scale)); line-height: 1.5; }
+/* five across the smallest phone at the largest text */
+@media (max-width: 360px) { .ib-home { padding: 12px 6px; } .ib-home .ib-home-prayers { gap: 2px; } .ib-home .ib-pray { font-size: calc(13px * var(--type-scale)); } }
+.ib-pray small { display: flex; flex-direction: column; align-items: center; font-size: calc(13px * var(--type-scale)); line-height: 1.35; white-space: nowrap; }
+/* the times in full ink: at 96% they measured just under 4.5 on a night photo */
+.ib-pray small { color: rgb(var(--t-read)); }
+.ib-home-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, calc(62px * var(--type-scale))); gap: 4px; }
+.ib-home-items li { min-width: 0; min-height: 0; }
+.ib-item { display: flex; align-items: center; gap: 8px; height: 100%; padding: 2px 8px; overflow: hidden; text-align: start; font-size: calc(14px * var(--type-scale)); line-height: 1.45; }
+.ib-item > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.ib-item bdi { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.ib-item bdi.is-one { -webkit-line-clamp: 1; }
+.ib-item small { overflow: hidden; font-size: calc(13px * var(--type-scale)); white-space: nowrap; text-overflow: ellipsis; }
+.ib-item .my-box, .ib-pray .my-box { width: 24px; height: 24px; }
+.ib-home button:disabled { cursor: default; }
+.ib-home-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: inherit; font-size: calc(14px * var(--type-scale)); text-decoration: none; }
+.ib-home-link svg { width: 18px; height: 18px; }
+
+.ib-hijri, .ib-hint { margin: 0; text-align: center; font-size: calc(13px * var(--type-scale)); }
+.my-tick small.ib-time { white-space: nowrap; }
+.ib-mosque { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 8px; border: 1px dashed var(--read-edge); border-radius: 12px; background: none; color: inherit; font-family: inherit; font-size: calc(13px * var(--type-scale)); cursor: pointer; }
+.ib-mosque[aria-pressed="true"] { border-style: solid; border-width: 2px; border-color: currentColor; font-weight: 700; }
+.ib-mosque svg { width: 14px; height: 14px; }
+.my-tasks li > .my-link { flex: none; justify-content: center; min-width: 44px; }
+
+.ib-choose { display: flex; flex-direction: column; gap: 8px; }
+.ib-choose-open { align-self: stretch; justify-content: center; }
+.ib-choose ul { display: flex; flex-direction: column; gap: 6px; }
+.ib-choose li.set-card { display: flex; flex-direction: column; gap: 8px; }
+.ib-choose li > .my-tick { flex: none; }
+.ib-own { overflow-wrap: anywhere; font-weight: 600; }
+.my-wrap .ib-note { margin: 0; }
+.ib-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; }
+.ib-days button { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; border: 1px solid var(--read-edge); border-radius: 12px; background: none; color: inherit; font-family: inherit; font-size: calc(13px * var(--type-scale)); cursor: pointer; }
+.ib-days button[aria-pressed="true"] { border-width: 2px; border-color: currentColor; font-weight: 700; }
+.ib-days button span { display: inline-block; width: 14px; height: 14px; }
+.ib-days svg { width: 14px; height: 14px; }
+
+.ib-month { display: flex; flex-direction: column; gap: 8px; padding: 12px 8px; }
+.ib-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.ib-wd { text-align: center; font-size: calc(13px * var(--type-scale)); }
+.ib-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 56px; padding: 3px 0; border: 1px solid var(--read-edge); border-radius: 10px; background: none; color: inherit; font-family: inherit; font-size: calc(13px * var(--type-scale)); line-height: 1.3; cursor: pointer; }
+.ib-grid button b { font-size: calc(15px * var(--type-scale)); }
+.ib-grid button i { height: 3px; border-radius: 2px; background: currentColor; }
+.ib-grid button.is-today b { text-decoration: underline; text-underline-offset: 3px; }
+.ib-grid button[aria-pressed="true"] { border-color: var(--accent-btn-line); color: var(--accent-btn-ink); background: linear-gradient(180deg, var(--accent-btn-top), var(--accent-btn-bottom)); }
+.ib-grid button:disabled { opacity: 0.45; cursor: default; }
+
+.ib-week { display: flex; flex-direction: column; gap: 8px; }
+.ib-week dl { display: flex; flex-direction: column; margin: 0; }
+.ib-week dl div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--read-edge); }
+.ib-week dt { min-width: 0; overflow-wrap: anywhere; }
+.ib-week dd { margin: 0; font-weight: 700; white-space: nowrap; }

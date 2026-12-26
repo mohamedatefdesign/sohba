@@ -55,7 +55,7 @@ export const SECTIONS: Section[] = [
   { id: 'favorites', name: 'المفضلة', note: 'اللي حفظته من الأذكار والحديث', Icon: IconHeart, href: '/favorites', group: 'mine', words: ['محفوظات', 'حفظ', 'قلب'] },
   { id: 'my-adhkar', name: 'أذكاري', note: 'أذكار بكلامك، بعدّاد', Icon: IconMyAdhkar, href: '/my-adhkar', group: 'mine', words: ['ذكر خاص', 'إضافة ذكر'] },
   { id: 'my-duas', name: 'أدعيتي', note: 'أقسامك وأحبابك', Icon: IconDua, href: '/my-duas', group: 'mine', words: ['دعاء', 'أحبابي', 'أهلي'] },
-  { id: 'tracking', name: 'متابعة العبادة', side: 'المتابعة', note: 'صلواتك وأذكارك يوم بيوم', Icon: IconTracking, href: '/tracking', group: 'mine', words: ['تتبع', 'صلاة', 'عادات', 'نسخة احتياطية'] },
+  { id: 'tracking', name: 'عبادتي', note: 'صلواتك وأذكارك يوم بيوم', Icon: IconTracking, href: '/tracking', group: 'mine', words: ['متابعة العبادة', 'المتابعة', 'تتبع', 'صلاة', 'عادات', 'نسخة احتياطية'] },
   { id: 'friday', name: 'يوم الجمعة', side: 'الجمعة', note: 'خطة اليوم واللي عليك فيه', Icon: IconFriday, href: '/friday', group: 'season', words: ['الكهف'], quick: true },
   { id: 'ramadan', name: 'رمضان', note: 'مواعيد الشهر يوم بيوم', Icon: IconRamadan, href: '/ramadan', group: 'season', words: ['صيام', 'إمساكية', 'الإفطار', 'السحور'], quick: true },
   { id: 'fasting', name: 'الصيام', note: 'مواعيد اليوم والاتنين والخميس وأيام القضا', Icon: IconFasting, href: '/fasting', group: 'season', words: ['صوم', 'قضاء', 'الاثنين', 'الخميس', 'الأيام البيض'] },
