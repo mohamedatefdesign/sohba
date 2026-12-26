@@ -241,6 +241,15 @@ const pieces = () => {
       const top = Math.max(r.top, own.top), bottom = Math.min(r.bottom, own.bottom);
       const b = { x: r.x, y: top, top, bottom, left: r.left, right: r.right, width: r.width, height: bottom - top };
       if (b.width < 4 || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) continue;
+      // cut by its own scrolling box (the booklet's preview): the page behind the box
+      // is not what lies under these words. only lines wholly inside are measured
+      let cut = false;
+      for (let e = el.parentElement; e && e !== document.body && !cut; e = e.parentElement) {
+        if (!/auto|scroll/.test(getComputedStyle(e).overflowY) || e.scrollHeight <= e.clientHeight) continue;
+        const k = e.getBoundingClientRect();
+        cut = b.top < k.top - 1 || b.bottom > k.bottom + 1;
+      }
+      if (cut) continue;
       // scrolled under the stuck navigation bar: the bar is drawn there, not this text
       const bar = document.querySelector('.nav-bar.is-stuck');
       if (bar && !el.closest('.nav-bar') && b.top < bar.getBoundingClientRect().bottom) continue;
