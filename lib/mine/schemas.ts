@@ -1,6 +1,7 @@
 // the four collections and the backup note: their shape, and the changes made to
 // them. pure, so every rule here is a unit test. all user text is plain text.
 import { PRAYER_NAMES } from '../prayer';
+import { SURAHS } from '../surahs';
 import type { Schema } from './store';
 
 export const LIMITS = { text: 4000, name: 60, note: 300, count: 10000, items: 500, lists: 100, favorites: 2000, custom: 30, days: 40000 };
@@ -235,6 +236,35 @@ export function dayOf(t: Tracking, day: string, wird: boolean) {
     ...t.custom.filter((c) => c.from <= day || done.has(c.id)).map((c) => ({ id: c.id, name: c.name, group: 'mine' as const })),
   ];
   return { tasks: tasks.map((x) => ({ ...x, done: done.has(x.id) })), done: tasks.filter((x) => done.has(x.id)).length, total: tasks.length };
+}
+
+/* ---- mushaf bookmarks: a page, or an ayah on it --------------------------- */
+
+/** surah and ayah are 0 on a bookmark of the whole page */
+export type Bookmark = { id: string; page: number; surah: number; ayah: number; name: string; at: number };
+export type Bookmarks = { items: Bookmark[] };
+
+function bookmark(v: unknown): Bookmark | null {
+  const x = obj(v);
+  const name = x.name === '' ? '' : text(x.name, LIMITS.name, true);
+  if (!isId(x.id) || name === null || !int(x.page, 1, 604) || !time(x.at)) return null;
+  const verses = SURAHS.find((s) => s.n === x.surah)?.verses;
+  const whole = x.surah === 0 && x.ayah === 0;
+  if (!whole && !(verses && int(x.ayah, 1, verses))) return null;
+  return { id: x.id, page: x.page, surah: x.surah as number, ayah: x.ayah as number, name, at: x.at };
+}
+
+export const bookmarkKey = (b: { page: number; surah: number; ayah: number }) => `${b.page}/${b.surah}:${b.ayah}`;
+
+export const BOOKMARKS: Schema<Bookmarks> = {
+  name: 'bookmarks',
+  empty: () => ({ items: [] }),
+  parse: (v) => ({ items: unique(unique(arr(obj(v).items, LIMITS.items).map(bookmark), (b) => b.id), bookmarkKey) }),
+};
+
+/** newest first; the same place is kept once */
+export function addBookmark(f: Bookmarks, b: Bookmark): Bookmarks {
+  return f.items.some((x) => bookmarkKey(x) === bookmarkKey(b)) ? f : { items: [b, ...f.items] };
 }
 
 /* ---- when the last backup was made -------------------------------------- */

@@ -8,11 +8,12 @@ import { PAGE_COLOURS, PAGE_COLOUR_KEY } from '@/lib/pageColour';
 import { PHOTOS_KEY, parsePhotoChoice } from '@/lib/photos';
 import { parsePlace } from '@/lib/place';
 import { FONT_OPTIONS, METHOD_OPTIONS, THEME_OPTIONS, TYPE_OPTIONS } from '@/lib/prefs';
-import { QURAN_POS_KEY, parsePos } from '@/lib/quranPos';
+import { AWAKE_KEY, DIM_KEY, DIM_MAX } from '@/lib/mushafPrefs';
+import { QURAN_PAGE_KEY, QURAN_POS_KEY, parsePageNote, parsePos } from '@/lib/quranPos';
 import { READER_KEY, parseSaved } from '@/lib/reader';
 import {
-  ADHKAR, BACKUP, DUAS, FAVORITES, TRACKING, LIMITS, isDay, newId, refKey,
-  type Adhkar, type Duas, type Favorites, type Item, type Tracking,
+  ADHKAR, BACKUP, BOOKMARKS, DUAS, FAVORITES, TRACKING, LIMITS, bookmarkKey, isDay, newId, refKey,
+  type Adhkar, type Bookmarks, type Duas, type Favorites, type Item, type Tracking,
 } from './schemas';
 import { decode, envelope, keyOf, peek, read, same, writeAll, FAILURE_TEXT, type Schema } from './store';
 
@@ -20,10 +21,11 @@ import { decode, envelope, keyOf, peek, read, same, writeAll, FAILURE_TEXT, type
     three bytes), so our own file always fits */
 export const MAX_BYTES = 40 * 1024 * 1024;
 
-export type Mine = { favorites: Favorites; adhkar: Adhkar; duas: Duas; tracking: Tracking };
+/** bookmarks came later: a file from before them has none, and says nothing about them */
+export type Mine = { favorites: Favorites; adhkar: Adhkar; duas: Duas; tracking: Tracking; bookmarks?: Bookmarks };
 export type Backup = { app: 'sohba'; version: 1; date: string; mine: Mine; keys: Record<string, string> };
 
-const COLLECTIONS: { [K in keyof Mine]: Schema<Mine[K]> } = { favorites: FAVORITES, adhkar: ADHKAR, duas: DUAS, tracking: TRACKING };
+const COLLECTIONS: { [K in keyof Mine]-?: Schema<NonNullable<Mine[K]>> } = { favorites: FAVORITES, adhkar: ADHKAR, duas: DUAS, tracking: TRACKING, bookmarks: BOOKMARKS };
 const NAMES = Object.keys(COLLECTIONS) as (keyof Mine)[];
 
 /* ---- the keys the app already had, each through its own rules ------------ */
@@ -83,6 +85,12 @@ export const EXISTING: Record<string, (raw: string) => string | null> = {
     const p = parsePos(raw);
     return p ? JSON.stringify({ surah: p.surah, ayah: p.ayah }) : null;
   },
+  [QURAN_PAGE_KEY]: (raw) => {
+    const p = parsePageNote(raw);
+    return p ? JSON.stringify(p) : null;
+  },
+  [AWAKE_KEY]: oneOf(['0', '1']),
+  [DIM_KEY]: oneOf(Array.from({ length: DIM_MAX + 1 }, (_, i) => String(i))),
   'sohba.quran.reciter': oneOf(RECITERS.map((r) => r.id)),
   'sohba.sabha.v1': (raw) => {
     const v = obj(json(raw));
@@ -118,7 +126,10 @@ export function buildBackup(now: Date): Built {
     const good = raw === null ? null : check(raw);
     if (good !== null) keys[key] = good;
   }
-  const mine = { favorites: read(FAVORITES), adhkar: read(ADHKAR), duas: read(DUAS), tracking: read(TRACKING) };
+  const mine: Mine = { favorites: read(FAVORITES), adhkar: read(ADHKAR), duas: read(DUAS), tracking: read(TRACKING) };
+  // left out while there are none, so an older version of the app still takes the file
+  const marks = read(BOOKMARKS);
+  if (marks.items.length) mine.bookmarks = marks;
   const backup: Backup = { app: 'sohba', version: 1, date: now.toISOString(), mine, keys };
   return { ok: true, text: JSON.stringify(backup), backup };
 }
@@ -145,7 +156,10 @@ export function parseBackup(text: string): Parsed {
   for (const name of NAMES) {
     const schema = COLLECTIONS[name] as Schema<unknown>;
     // a missing collection would read as an empty one, and «replace» would empty it
-    if (!Object.hasOwn(m, name)) return no(BROKEN);
+    if (!Object.hasOwn(m, name)) {
+      if (name === 'bookmarks') continue;
+      return no(BROKEN);
+    }
     const clean = schema.parse(m[name]);
     // strict here: a single bad field refuses the file, rather than dropping it quietly
     if (!same(clean, m[name])) return no(BROKEN);
@@ -173,6 +187,7 @@ export function summary(b: Backup) {
     people: lists.filter((l) => l.kind === 'person').length,
     duas: lists.reduce((n, l) => n + l.items.length, 0),
     days: Object.keys(b.mine.tracking.days).length,
+    bookmarks: b.mine.bookmarks?.items.length ?? 0,
     wirdDays: b.keys['sohba.wird.v2'] ? Object.keys((json(b.keys['sohba.wird.v2']) as Wird).days).length : 0,
     owed: parseOwed(b.keys[OWED_KEY] ?? null),
     settings: Object.keys(b.keys).filter((k) => k !== 'sohba.wird.v2' && k !== OWED_KEY).length,
@@ -189,7 +204,7 @@ export function hasData(): boolean {
   const s = buildBackup(new Date(0));
   if (!s.ok) return true;
   const c = summary(s.backup);
-  return c.favorites + c.adhkar + c.sections + c.people + c.days + c.wirdDays + c.owed + s.backup.mine.tracking.custom.length > 0;
+  return c.favorites + c.bookmarks + c.adhkar + c.sections + c.people + c.days + c.wirdDays + c.owed + s.backup.mine.tracking.custom.length > 0;
 }
 
 /* ---- merge: nothing on the device is removed or changed ------------------ */
@@ -227,7 +242,12 @@ export function mergeMine(a: Mine, b: Mine): Mine {
   const days: Record<string, string[]> = { ...a.tracking.days };
   for (const [day, done] of Object.entries(b.tracking.days)) days[day] = [...new Set([...(days[day] ?? []), ...done])];
   const custom = [...a.tracking.custom, ...b.tracking.custom.filter((c) => !a.tracking.custom.some((x) => x.id === c.id))];
+  const marks = a.bookmarks?.items ?? [];
+  const placed = new Set(marks.map(bookmarkKey));
+  const ids = new Set(marks.map((x) => x.id));
+  const more = (b.bookmarks?.items ?? []).filter((x) => !placed.has(bookmarkKey(x))).map((x) => (ids.has(x.id) ? { ...x, id: newId() } : x));
   return {
+    bookmarks: { items: [...marks, ...more] },
     favorites: { items: [...a.favorites.items, ...b.favorites.items.filter((f) => !favs.has(refKey(f)))] },
     adhkar: { items: mergeItems(a.adhkar.items, b.adhkar.items) },
     duas: { lists },
@@ -269,6 +289,8 @@ export function applyBackup(b: Backup, mode: Mode, now: number): { ok: true } | 
   const next = mode === 'merge' ? mergeMine(current, b.mine) : b.mine;
   for (const name of NAMES) {
     const schema = COLLECTIONS[name] as Schema<unknown>;
+    // the file says nothing about it: what is here stays
+    if (next[name] === undefined) continue;
     if (!same(schema.parse(next[name]), next[name])) {
       return no(`الدمج هيعدّي الحد المسموح (${LIMITS.items} في القايمة الواحدة)، فما غيرناش حاجة.`);
     }
