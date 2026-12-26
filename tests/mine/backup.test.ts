@@ -25,7 +25,7 @@ function seed() {
   storage.map.set('sohba.name', 'تيفو');
   storage.map.set('sohba.theme', 'night');
   storage.map.set('sohba.place.v1', '{"id":"cairo","label":"القاهرة","lat":30,"lon":31,"tz":"Africa/Cairo","source":"manual","extra":1}');
-  storage.map.set('sohba.photos', '{"phone":{"day":"22","night":"nope"}}');
+  storage.map.set('sohba.photos', '{"phone":{"day":"22","night":"nope"},"wide":{"day":"cream","night":"navy"}}');
   storage.map.set('sohba.adhkar.reader', '{"view":"list","day":"2026-12-25","chapters":{"mine":{"at":1,"done":[1]}}}');
   storage.map.set('sohba.font', 'comic');
   storage.map.set('unrelated', 'secret');
@@ -50,6 +50,7 @@ describe('export', () => {
     expect(Object.keys(backup.keys).sort()).toEqual(['sohba.adhkar.reader', 'sohba.name', 'sohba.photos', 'sohba.place.v1', 'sohba.theme', 'sohba.wird.v2']);
     expect(backup.keys['sohba.place.v1']).not.toContain('extra');
     expect(backup.keys['sohba.photos']).not.toContain('nope');
+    expect(JSON.parse(backup.keys['sohba.photos'])).toEqual({ phone: { day: '22' }, wide: { day: 'cream', night: 'navy' } });
     expect(text).not.toContain('secret');
     expect(parseBackup(text).ok).toBe(true);
   });

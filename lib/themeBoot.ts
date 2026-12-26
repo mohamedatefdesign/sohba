@@ -10,7 +10,7 @@
 //                   until one is chosen), the device clock if that fails
 // the app then resolves the real value and corrects the guess if it was wrong.
 import { BASE_PATH } from '@/lib/config';
-import { PHOTOS, PHOTOS_KEY } from '@/lib/photos';
+import { PHOTOS, PHOTOS_KEY, SOLIDS } from '@/lib/photos';
 
 // the app's default place (lib/place.ts, which is a client module)
 const CAIRO_TZ = 'Africa/Cairo';
@@ -30,8 +30,12 @@ export type Resolved = {
   tz: string;
 };
 
-// id -> [set, mode, bar colour], all the script needs to know about a photo
-const PHOTO_TABLE = JSON.stringify(Object.fromEntries(PHOTOS.map((p) => [p.id, [p.set, p.mode, p.bar]])));
+// id -> [set, mode, bar colour], all the script needs to know about a background.
+// no set: a solid colour, which fits both
+const PHOTO_TABLE = JSON.stringify(Object.fromEntries([
+  ...PHOTOS.map((p) => [p.id, [p.set, p.mode, p.bar]]),
+  ...SOLIDS.map((s) => [s.id, ['', s.mode, s.colour]]),
+]));
 
 const ROUTES = ['/', '/quran', '/listen', '/times', '/more', '/wird', '/adhkar', '/topics', '/sabha', '/hadith', '/friday', '/ramadan', '/radio', '/sources', '/settings', '/qibla', '/night', '/fasting', '/dates', '/favorites', '/my-adhkar', '/my-duas', '/tracking'];
 
@@ -73,8 +77,8 @@ export const BOOT_SCRIPT = `(function () {
     var id = chosen && chosen[set] && chosen[set][theme];
     if (typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(photos, id)) return;
     var p = photos[id];
-    if (p[0] !== set || p[1] !== theme) return;
-    b.setAttribute('data-photo-' + set, id);
+    if ((p[0] && p[0] !== set) || p[1] !== theme) return;
+    b.setAttribute((p[0] ? 'data-photo-' : 'data-solid-') + set, id);
     if ((set === 'phone') === phone) bar = p[2];
   });
 

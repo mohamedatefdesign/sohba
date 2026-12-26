@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { useThemeId, useThemeAuto, useTypeId, usePrefsLoaded, usePhotoChoice } from '@/lib/prefs';
-import { photoById } from '@/lib/photos';
+import { photoById, solidById } from '@/lib/photos';
 import { usePhone } from './usePhone';
 import { useNow } from '@/lib/useNow';
 import { usePlace } from '@/lib/place';
@@ -43,11 +43,16 @@ export default function ThemeApplier() {
     // the photo goes with the skin, in the same pass: never one without the other
     let shown: string = BAR[id];
     for (const set of ['phone', 'wide'] as const) {
-      const photo = id === 'classic' ? undefined : photoById(photos[set][id]);
-      const key = set === 'phone' ? 'photoPhone' : 'photoWide';
-      if (!photo) delete document.body.dataset[key];
-      else if (document.body.dataset[key] !== photo.id) document.body.dataset[key] = photo.id;
-      if (photo && (set === 'phone') === phone) shown = photo.bar;
+      const chosen = id === 'classic' ? undefined : photos[set][id];
+      const photo = photoById(chosen);
+      const solid = solidById(chosen);
+      const part = set === 'phone' ? 'Phone' : 'Wide';
+      for (const [key, value] of [[`photo${part}`, photo?.id], [`solid${part}`, solid?.id]] as const) {
+        if (!value) delete document.body.dataset[key];
+        else if (document.body.dataset[key] !== value) document.body.dataset[key] = value;
+      }
+      const bar = photo?.bar ?? solid?.colour;
+      if (bar && (set === 'phone') === phone) shown = bar;
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta && meta.getAttribute('content') !== shown) meta.setAttribute('content', shown);

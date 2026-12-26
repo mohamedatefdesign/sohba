@@ -91,7 +91,7 @@ add('sources', 'sources');
 add('settings', 'settings');
 add('settings-city-sheet', 'settings', [tap('ROOT .grp-row:has-text("المدينة")')], { only: 'phone' });
 add('settings-reciter-sheet', 'settings', [tap('ROOT .grp-row:has-text("المقرئ")')], { only: 'phone' });
-add('settings-photo', 'settings', [tap('ROOT .grp-row:has-text("صورة الخلفية"), ROOT .ph-open')]);
+add('settings-photo', 'settings', [tap('ROOT .grp-row:has-text("الخلفية"), ROOT .ph-open')]);
 add('not-found', '404.html');
 
 // ---------- calculations, «بتاعي» and the topic pages ----------
