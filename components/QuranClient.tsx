@@ -4,7 +4,7 @@ import meta from '@/data/quran-meta.json';
 import { BASE_PATH } from '@/lib/config';
 import Link from 'next/link';
 import Screen from './Screen';
-import { IconPlay, IconPause, IconChevron, IconExpand, IconShrink } from './icons';
+import { IconPlay, IconPause, IconChevron, IconExpand, IconShrink, IconTune } from './icons';
 import { useLive } from './live';
 import ReciterPicker from './ReciterPicker';
 import { pressKey } from './pressKey';
@@ -382,7 +382,8 @@ function QuranMob() {
               <IconChevron className="mq-prev" />
             </button>
             <button type="button" className="mq-btn mq-count mx-count" onClick={() => setTools(true)} aria-haspopup="dialog" title="أدوات المصحف">
-              <span>صفحة</span> <bdi className="mock-num">{arabicDigits(page)}</bdi>
+              <IconTune className="mx-tune" />
+              <span className="sr-only">صفحة</span> <bdi className="mock-num">{arabicDigits(page)}</bdi>
               <span className="sr-only">أدوات المصحف</span>
             </button>
             <button type="button" className="mq-btn mq-play" onClick={playThisPage} aria-label="اسمع هذه الصفحة">

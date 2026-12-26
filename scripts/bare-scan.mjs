@@ -378,7 +378,7 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
       h = await open(browser, s, { view: v, theme, photo });
       report.states++;
       for (const b of await h.page.evaluate(scan)) if (!report.bare.some((x) => x.state === s.id && x.view === v && x.where === b.where && x.ok === b.ok)) report.bare.push({ state: s.id, view: v, ...b });
-      if (shots) await h.page.screenshot({ path: `${shots}/${s.id}-${photo}.png` });
+      if (shots) await h.page.screenshot({ path: `${shots}/${s.id}-${v}-${photo}.png` });
       if (contrast) {
         const m = await contrastOf(h.page);
         report.measured += m.length;

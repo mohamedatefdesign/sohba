@@ -291,22 +291,6 @@
    the row's own label is never cut into */
 @media (max-width: 359px) { .grp-row:has(.ph-now) .grp-text { min-width: min-content; } }
 
-/* a narrow mushaf row had no room for «صفحة ٧»: it ran under the play button.
-   there the button's words take two lines, inside the same height. large type
-   needs this from a wider screen */
-@media (max-width: 359px) {
-  .mq-play { gap: 4px; padding-inline: 6px; }
-  .mq-play span { width: min-content; white-space: normal; line-height: 1; text-align: center; }
-}
-@media (max-width: 409px) {
-  body:is([data-type='lg'], [data-type='xl']) .mq-play { gap: 4px; padding-inline: 6px; }
-  body:is([data-type='lg'], [data-type='xl']) .mq-play span { width: min-content; white-space: normal; line-height: 1; text-align: center; }
-}
-@media (max-width: 344px) {
-  body:is([data-type='lg'], [data-type='xl']) .mq-foot { padding-inline: 3px; }
-  body:is([data-type='lg'], [data-type='xl']) .mq-controls { gap: 1px; }
-  body:is([data-type='lg'], [data-type='xl']) .mq-play { gap: 2px; padding-inline: 3px; }
-}
 
 @keyframes sheet-up { from { transform: translateY(100%); } }
 @keyframes sheet-fade { from { opacity: 0; } }

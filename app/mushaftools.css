@@ -43,7 +43,12 @@ button.pg-count {
 .mq-controls .mx-count {
   display: flex; flex-direction: column; justify-content: center; align-items: center;
   width: auto; min-width: 52px; padding-inline: 6px; line-height: 1.15;
+  font-size: max(13px, calc(14px * var(--type-scale))); font-weight: 600;
 }
+/* the mark of the tools: two sliders. its box has air above and below, taken back
+   so that icon and number sit inside the button's height */
+.mq-controls .mx-count .mx-tune { width: 24px; height: 24px; margin: -4px 0 -3px; flex: none; }
+.pg-count .mx-tune { width: 17px; height: 17px; flex: none; }
 /* where the row has no room (it had already squeezed the page number to nothing
    on the narrowest phones) «اسمع الصفحة» keeps its icon and its name for a
    screen reader, and gives up its words */
@@ -55,7 +60,6 @@ button.pg-count {
   body:is([data-type='lg'], [data-type='xl']) .mq-controls .mq-play { width: 44px; justify-content: center; padding-inline: 0; }
   body:is([data-type='lg'], [data-type='xl']) .mq-controls .mq-play span { display: none; }
 }
-.mx-caret { flex: none; width: 6px; height: 6px; margin-top: -4px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
 
 /* ---------- the tools sheet ---------- */
 .mx { display: flex; flex-direction: column; gap: 14px; padding: 4px 14px 18px; font-size: calc(15px * var(--type-scale)); }

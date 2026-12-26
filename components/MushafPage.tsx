@@ -4,7 +4,7 @@ import { LoadFail } from './skel';
 import { addFont, fetchPage, keepSuccess, type Line, type PageData } from '@/lib/mushafSource';
 import pageIndex from '@/data/mushaf-pages.json';
 import { useLive } from './live';
-import { IconPause, IconPlay } from './icons';
+import { IconPause, IconPlay, IconTune } from './icons';
 import { pressKey } from './pressKey';
 import { fitPage } from './pageFit';
 import { EDGE, dragAxis, dragEnd, dragStarts } from './shellNav';
@@ -544,7 +544,7 @@ export default function MushafPageView({
           </button>
           <button type="button" className="pg-count" onClick={onTools} aria-haspopup="dialog" title="أدوات المصحف">
             صفحة <bdi className="mock-num">{arabicDigits(page)}</bdi> من <bdi className="mock-num">٦٠٤</bdi>
-            <span className="mx-caret" aria-hidden="true" />
+            <IconTune className="mx-tune" />
             <span className="sr-only">أدوات المصحف</span>
           </button>
           {onPlayPage && (
