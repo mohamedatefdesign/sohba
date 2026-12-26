@@ -5,6 +5,9 @@
 // a photo is a layer on the day or the night skin. it never touches the glass:
 // contrast comes from the scrim over the photo and from the ink colours.
 //
+// beside the photos, two solid colours: no file, no scrim, no credit. the day or
+// night skin as it is, over one flat colour, on either screen set.
+//
 // no hooks here: the root layout reads this on the server.
 import p22 from '@/app/photos/22.webp';
 import p22t from '@/app/photos/22-thumb.webp';
@@ -335,14 +338,28 @@ export const PHOTOS: readonly Photo[] = [
   },
 ];
 
+export type Solid = {
+  id: string;
+  name: string;
+  mode: PhotoMode;
+  /** the page, the browser's bars and the thumbnail */
+  colour: string;
+};
+
+export const SOLIDS: readonly Solid[] = [
+  { id: 'cream', name: 'كريمي سادة', mode: 'day', colour: '#e9ecdd' },
+  { id: 'navy', name: 'كحلي سادة', mode: 'night', colour: '#0b1226' },
+];
+
 export const PHOTOS_KEY = 'sohba.photos';
 
-/** what the person keeps: one day and one night photo per set. none = the original look */
+/** what the person keeps: one day and one night background per set. none = the original look */
 export type PhotoChoice = Record<PhotoSet, Partial<Record<PhotoMode, string>>>;
 
 export const NO_PHOTOS: PhotoChoice = { phone: {}, wide: {} };
 
 export const photoById = (id: string | undefined) => PHOTOS.find((p) => p.id === id);
+export const solidById = (id: string | undefined) => SOLIDS.find((s) => s.id === id);
 
 /** the stored value, whatever it holds: only ids that exist and fit their place survive */
 export function parsePhotoChoice(raw: string | null): PhotoChoice {
@@ -356,8 +373,10 @@ export function parsePhotoChoice(raw: string | null): PhotoChoice {
   for (const set of ['phone', 'wide'] as const) {
     for (const mode of ['day', 'night'] as const) {
       const id = (v as Partial<Record<PhotoSet, Partial<Record<PhotoMode, unknown>>>> | null)?.[set]?.[mode];
-      const p = typeof id === 'string' ? photoById(id) : undefined;
-      if (p && p.set === set && p.mode === mode) out[set][mode] = p.id;
+      if (typeof id !== 'string') continue;
+      const p = photoById(id);
+      // a solid colour has no set of its own: it fits both
+      if ((p && p.set === set && p.mode === mode) || solidById(id)?.mode === mode) out[set][mode] = id;
     }
   }
   return out;
@@ -430,9 +449,29 @@ function tokens(p: Photo): Record<string, string> {
 
 const MEDIA: Record<PhotoSet, string> = { phone: '(max-width: 1024px)', wide: 'not all and (max-width: 1024px)' };
 
+// one flat colour in place of everything the skin lays behind the page: its
+// photo, its scrim, the grain and the installed app's shade at the top. the
+// skin's own ink, accent and glass are left alone
+function solidCss(s: Solid, set: PhotoSet): string {
+  const on = `body[data-theme="${s.mode}"][data-solid-${set}="${s.id}"]`;
+  return [
+    `@media ${MEDIA[set]}{`,
+    // night: the framework's 404 page writes black on <body>. the app's own ink,
+    // as app.css has it, so no other screen changes
+    `${on}{--th-page:${s.colour};background:${s.colour}${s.mode === 'night' ? ';color:rgba(var(--t-ink),var(--flat,1))' : ''}}`,
+    `${on}[data-route="/quran"]{background:${s.colour}}`,
+    `${on} .app-atmo{background:${s.colour}}`,
+    `${on} .app-grain{display:none}`,
+    // only the day skin shades the top; the stuck bar reads the same token
+    s.mode === 'day' && set === 'phone' ? `${on} .app-mobile .mock-body{--top-fade:none}` : '',
+    `}`,
+  ].join('');
+}
+
 /** one block per photo, behind its breakpoint. a browser fetches the image of the rule that matches and no other */
 export function photoCss(photos: readonly Photo[] = PHOTOS): string {
-  return photos
+  const solids = SOLIDS.flatMap((s) => (['phone', 'wide'] as const).map((set) => solidCss(s, set)));
+  const blocks = photos
     .map((p) => {
       const on = `body[data-theme="${p.mode}"][data-photo-${p.set}="${p.id}"]`;
       const vars = Object.entries(tokens(p)).map(([k, v]) => `${k}:${v}`).join(';');
@@ -451,6 +490,6 @@ export function photoCss(photos: readonly Photo[] = PHOTOS): string {
         p.mode === 'night' ? `${on} .set-font.is-on{--flat:1}` : '',
         `}`,
       ].join('');
-    })
-    .join('\n');
+    });
+  return [...blocks, ...solids].join('\n');
 }

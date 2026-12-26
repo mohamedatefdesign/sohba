@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { NO_PHOTOS, PHOTOS, parsePhotoChoice, photoCss } from '@/lib/photos';
+import { NO_PHOTOS, PHOTOS, SOLIDS, parsePhotoChoice, photoCss } from '@/lib/photos';
 import { BAR, BOOT_SCRIPT, RESOLVED_KEY } from '@/lib/themeBoot';
 import { autoWindow } from '@/lib/autoTheme';
 
@@ -91,6 +91,53 @@ describe('the stored choice', () => {
     // unknown id, wrong set, wrong mode
     expect(parsePhotoChoice('{"phone":{"day":"99","night":"18"},"wide":{"day":"18","night":"18"}}')).toEqual({ phone: {}, wide: { night: '18' } });
     expect(parsePhotoChoice('{"phone":{"day":"__proto__"}}')).toEqual(NO_PHOTOS);
+  });
+});
+
+describe('the solid colours', () => {
+  const both = JSON.stringify({ phone: { day: 'cream', night: 'navy' }, wide: { day: 'cream', night: 'navy' } });
+
+  it('are one per look, in the colours asked for, with no file and no credit', () => {
+    expect(SOLIDS).toEqual([
+      { id: 'cream', name: 'كريمي سادة', mode: 'day', colour: '#e9ecdd' },
+      { id: 'navy', name: 'كحلي سادة', mode: 'night', colour: '#0b1226' },
+    ]);
+    for (const s of SOLIDS) expect(PHOTOS.map((p) => p.id)).not.toContain(s.id);
+  });
+
+  it('fit both screen sets, only in their own look, beside the photos already stored', () => {
+    expect(parsePhotoChoice(both)).toEqual(JSON.parse(both));
+    const mixed = { phone: { day: '22', night: 'navy' }, wide: { day: 'cream', night: '18' } };
+    expect(parsePhotoChoice(JSON.stringify(mixed))).toEqual(mixed);
+    expect(parsePhotoChoice('{"phone":{"day":"navy"},"wide":{"night":"cream"}}')).toEqual(NO_PHOTOS);
+  });
+
+  it('paint one flat colour: no image, gradient, ink or glass of their own', () => {
+    const css = photoCss([]);
+    for (const s of SOLIDS) {
+      for (const set of ['phone', 'wide']) {
+        const on = `body[data-theme="${s.mode}"][data-solid-${set}="${s.id}"]`;
+        expect(css).toContain(`${on} .app-atmo{background:${s.colour}}`);
+        expect(css).toContain(`${on}[data-route="/quran"]{background:${s.colour}}`);
+        expect(css).toContain(`${on} .app-grain{display:none}`);
+      }
+    }
+    expect(css).not.toMatch(/url\(|gradient|--glass|--tile|--th-ink|--th-accent|!important/);
+    // the framework's 404 page writes black on <body>: at night the app's ink wins
+    expect(css).toContain('[data-solid-phone="navy"]{--th-page:#0b1226;background:#0b1226;color:rgba(var(--t-ink),var(--flat,1))}');
+  });
+
+  it('are set before the first paint, with the bars in the same colour', () => {
+    const at = new Date('2026-12-24T10:00:00Z').getTime();
+    for (const s of SOLIDS) {
+      for (const phone of [true, false]) {
+        const got = boot({ 'sohba.theme': s.mode, 'sohba.photos': both }, at, phone);
+        expect(got).toMatchObject({ 'data-solid-phone': s.id, 'data-solid-wide': s.id, bar: s.colour });
+        expect(got).not.toHaveProperty('data-photo-phone');
+        expect(got).not.toHaveProperty('data-photo-wide');
+      }
+    }
+    expect(boot({ 'sohba.theme': 'classic', 'sohba.photos': both }, at)).not.toHaveProperty('data-solid-phone');
   });
 });
 

@@ -1,11 +1,11 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
-import { PHOTOS, photoById, type PhotoMode, type PhotoSet } from '@/lib/photos';
+import { PHOTOS, SOLIDS, photoById, solidById, type PhotoMode, type PhotoSet } from '@/lib/photos';
 import { getThemeAuto, getThemeId, setPhoto, setThemeId, usePhotoChoice, useThemeId } from '@/lib/prefs';
 import BottomSheet from './BottomSheet';
 import { IconCheck, IconChevron } from './icons';
 
-const TITLE = 'صورة الخلفية';
+const TITLE = 'الخلفية';
 const ORIGINAL = 'الصورة الأصلية';
 const GROUPS: { mode: PhotoMode; label: string; of: string; from: string }[] = [
   { mode: 'day', label: 'نهار', of: 'للنهار', from: 'من الفجر' },
@@ -19,7 +19,7 @@ const GROUPS: { mode: PhotoMode; label: string; of: string; from: string }[] = [
  */
 function choose(set: PhotoSet, mode: PhotoMode, id: string | null): string {
   const g = GROUPS.find((x) => x.mode === mode)!;
-  const name = photoById(id ?? undefined)?.name;
+  const name = (solidById(id ?? undefined) ?? photoById(id ?? undefined))?.name;
   const said = name ? `اخترت «${name}» ${g.of}.` : `رجعت للصورة الأصلية ${g.of}.`;
   setPhoto(set, mode, id);
   const showing = document.body.dataset.theme;
@@ -69,6 +69,9 @@ function Panel({ set }: { set: PhotoSet }) {
             <h3 id={`${uid}-${g.mode}`}>{g.label}</h3>
             <div className="ph-grid">
               {tile(null, ORIGINAL, null, <span className={`ph-plain is-${g.mode}`} />)}
+              {SOLIDS.filter((s) => s.mode === g.mode).map((s) =>
+                tile(s.id, s.name, null, <span className="ph-plain" style={{ background: s.colour }} />),
+              )}
               {PHOTOS.filter((p) => p.set === set && p.mode === g.mode).map((p) =>
                 // eslint-disable-next-line @next/next/no-img-element
                 tile(p.id, p.name, p.by, <img src={p.thumb} alt="" loading="lazy" decoding="async" width={set === 'phone' ? 200 : 300} height={set === 'phone' ? 300 : 200} />),
@@ -77,7 +80,7 @@ function Panel({ set }: { set: PhotoSet }) {
           </section>
         );
       })}
-      <p className="ph-note">الصور من Unsplash. «الأصلية» هي شكل التطبيق من غير صورة جديدة.</p>
+      <p className="ph-note">الصور من Unsplash، و«السادة» لون من غير صورة. «الأصلية» هي شكل التطبيق من غير تغيير.</p>
     </div>
   );
 }
@@ -89,9 +92,12 @@ function useShowing(set: PhotoSet) {
   const mode = typeof document === 'undefined' ? theme : (document.body.dataset.theme ?? theme);
   const id = mode === 'day' || mode === 'night' ? choice[set][mode] : undefined;
   const photo = photoById(id);
+  const solid = solidById(id);
   return {
-    name: photo?.name ?? ORIGINAL,
-    thumb: photo
+    name: photo?.name ?? solid?.name ?? ORIGINAL,
+    thumb: solid
+      ? <span className="ph-now ph-plain" style={{ background: solid.colour }} aria-hidden="true" />
+      : photo
       // eslint-disable-next-line @next/next/no-img-element
       // lazy: the row of the other screen set is hidden and must fetch nothing
       ? <img className="ph-now" src={photo.thumb} alt="" loading="lazy" />
@@ -129,10 +135,10 @@ export function PhotoField() {
     <div className="set-field">
       <div className="ph-head">
         {showing.thumb}
-        <span className="set-label"><b>{TITLE}</b><i>صورة لكل من النهار والليل</i></span>
+        <span className="set-label"><b>{TITLE}</b><i>خلفية لكل من النهار والليل</i></span>
       </div>
       <button type="button" className="set-toggle ph-open" aria-expanded={open} aria-controls={uid} onClick={() => setOpen((o) => !o)}>
-        {open ? 'إخفاء الصور' : `اختيار الصورة · ${showing.name}`}
+        {open ? 'إخفاء الخلفيات' : `اختيار الخلفية · ${showing.name}`}
       </button>
       <div id={uid}>{open ? <Panel set="wide" /> : null}</div>
     </div>
