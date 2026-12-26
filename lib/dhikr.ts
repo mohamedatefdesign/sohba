@@ -9,8 +9,8 @@ export type Piece = { id: string; cat: number; item: number; from: number; to: n
 
 const piece = (cat: number, item: number, from: number, to: number, own: number): Piece => ({ id: `${cat}/${item}`, cat, item, from, to, own });
 
-/** every definition, in the order the list shows them */
-export const ALL_PIECES: readonly Piece[] = [
+/** in the order the list shows them */
+export const PIECES: readonly Piece[] = [
   piece(121, 0, 2, 19, 1),
   piece(129, 10, 28, 45, 1),
   piece(125, 0, 2, 27, 1),
@@ -26,19 +26,7 @@ export const ALL_PIECES: readonly Piece[] = [
   piece(34, 2, 2, 70, 1),
 ];
 
-/** kept out of the list until tifo decides. 0/23: one word of the source file has
-    a vowel that item 0/15 of the same file writes differently. to switch it on,
-    take it out of this set */
-const OFF: ReadonlySet<string> = new Set(['0/23']);
-
-/** what the list offers */
-export const PIECES: readonly Piece[] = ALL_PIECES.filter((p) => !OFF.has(p.id));
-
-/** the dhikr to show for a saved pick. the pick itself is stored as it was */
-export const shownPick = (id: string) => (OFF.has(id) ? PIECES[0].id : id);
-
-// every definition: a count or a pick saved for one that is off stays good
-const byId = new Map(ALL_PIECES.map((p) => [p.id, p]));
+const byId = new Map(PIECES.map((p) => [p.id, p]));
 
 /** 33 and 99, and the item's own count where the data has one over 1 */
 export function targetsFor(id: string): number[] {
@@ -76,7 +64,7 @@ export function parseDhikr(raw: string | null, day: string): DhikrState | null {
   out.mode = v.mode;
   if (typeof v.pick === 'string' && byId.has(v.pick)) out.pick = v.pick;
   const each = obj(v.each);
-  for (const { id } of ALL_PIECES) {
+  for (const { id } of PIECES) {
     if (!Object.hasOwn(each, id)) continue;
     const c = obj(each[id]);
     const target = targetsFor(id).includes(c.target as number) ? (c.target as number) : 33;

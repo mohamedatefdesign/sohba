@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import data from '@/data/adhkar-full.json';
-import { ALL_PIECES, DHIKR_KEY, PIECES, checkDhikr, counterOf, freshDhikr, mergeDhikr, overall, parseDhikr, shownPick, targetsFor, type DhikrState } from '@/lib/dhikr';
+import { DHIKR_KEY, PIECES, checkDhikr, counterOf, freshDhikr, mergeDhikr, overall, parseDhikr, targetsFor, type DhikrState } from '@/lib/dhikr';
 import { dhikrTexts } from '@/lib/dhikrData';
 import { applyBackup, buildBackup, parseBackup, summary } from '@/lib/mine/backup';
 import { fresh, restarted, tapped, type Sabha } from '@/lib/sabha';
@@ -19,22 +19,13 @@ const LABELS = [
 const letters = (s: string) => s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/[^\u0621-\u064A ]/g, '').trim();
 
 describe('the pieces', () => {
-  const { source } = dhikrTexts();
+  const { text, source } = dhikrTexts();
   const item = (p: (typeof PIECES)[number]) => data.categories[p.cat].items[p.item];
-  // every definition is checked, also the one that is off
-  const text = Object.fromEntries(ALL_PIECES.map((p) => [p.id, item(p).text.slice(p.from, p.to)]));
-
-  it('leave 0/23 out of the list and its text out of the page', () => {
-    expect(PIECES.map((p) => p.id)).toEqual(ALL_PIECES.map((p) => p.id).filter((id) => id !== '0/23'));
-    expect(Object.keys(dhikrTexts().text)).toEqual(PIECES.map((p) => p.id));
-    expect(shownPick('0/23')).toBe(PIECES[0].id);
-    expect(shownPick('0/19')).toBe('0/19');
-  });
 
   it('are the thirteen asked for, in order', () => {
-    expect(ALL_PIECES.map((p) => p.id)).toEqual(['121/0', '129/10', '125/0', '121/1', '12/0', '0/16', '129/2', '129/7', '0/17', '0/19', '0/21', '0/23', '34/2']);
+    expect(PIECES.map((p) => p.id)).toEqual(['121/0', '129/10', '125/0', '121/1', '12/0', '0/16', '129/2', '129/7', '0/17', '0/19', '0/21', '0/23', '34/2']);
     // the two longest rows of the request are cut short with «...»
-    ALL_PIECES.forEach((p, i) => {
+    PIECES.forEach((p, i) => {
       const got = letters(text[p.id]);
       const want = letters(LABELS[i]);
       expect(i === 8 || i === 9 ? got.startsWith(want) : got === want, p.id).toBe(true);
@@ -42,7 +33,7 @@ describe('the pieces', () => {
   });
 
   it('each is one unbroken run of its item, to the letter, cut between words', () => {
-    for (const p of ALL_PIECES) {
+    for (const p of PIECES) {
       const whole = item(p).text;
       const got = text[p.id];
       expect(whole.includes(got), p.id).toBe(true);
@@ -56,7 +47,7 @@ describe('the pieces', () => {
   });
 
   it('take their own count from the data, and no other number is offered', () => {
-    for (const p of ALL_PIECES) {
+    for (const p of PIECES) {
       const own = item(p).count ?? 1;
       expect(p.own, p.id).toBe(own);
       expect(targetsFor(p.id), p.id).toEqual(own > 1 ? [33, 99, own] : [33, 99]);
@@ -100,14 +91,6 @@ describe('a count for each dhikr', () => {
     const s = two();
     expect(parseDhikr(JSON.stringify(s), DAY)).toEqual(s);
     expect(parseDhikr(JSON.stringify(s), NEXT)!.each['121/0']).toMatchObject({ count: 0, laps: 1, total: 40, day: NEXT });
-  });
-
-  it('keeps a saved pick and count of the dhikr that is off', () => {
-    const s = tap({ ...freshDhikr(), mode: 'dhikr', pick: '0/23' }, '0/23', 4);
-    const raw = JSON.stringify(s);
-    expect(parseDhikr(raw, DAY)).toEqual(s);
-    expect(checkDhikr(raw)).toBe(raw);
-    expect(overall(fresh(33, DAY), s)).toBe(4);
   });
 
   it('is safe when it is junk', () => {

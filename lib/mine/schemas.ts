@@ -60,8 +60,15 @@ export function textHash(s: string): string {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
+/** texts corrected in the data since they could have been saved: the old text's
+    hash names the same dhikr. the stored reference is not rewritten, so a backup
+    from before the correction still imports.
+    dffb4385: one vowel in أذكار الصباح والمساء, item 23 */
+const CORRECTED: Record<string, string> = { dffb4385: '1fec00b3' };
+export const currentHash = (h: string) => CORRECTED[h] ?? h;
+
 export const refKey = (r: Ref) =>
-  r.kind === 'chapter' ? `c/${r.slug}` : r.kind === 'dhikr' ? `d/${r.slug}/${r.i}/${r.h}` : `h/${r.col}/${r.book}/${r.n}/${r.h}`;
+  r.kind === 'chapter' ? `c/${r.slug}` : r.kind === 'dhikr' ? `d/${r.slug}/${r.i}/${currentHash(r.h)}` : `h/${r.col}/${r.book}/${r.n}/${r.h}`;
 
 const SLUG = /^[a-z][a-z-]{0,60}$/;
 const HASH = /^[0-9a-f]{8}$/;
