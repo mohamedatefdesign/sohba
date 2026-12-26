@@ -35,7 +35,7 @@
 
 1. **ما قدرتش أشوف أي صورة بعيني** (`vision_analyze` بيرجّع permission denied، وعرض المتصفح ممنوع في التشغيلة دي، ومفيش subagents). كل الفحص بالأرقام من الـpixels والـPDF. الصور والعيّنات محتاجة عينك قبل أي قرار.
 2. **مفيش iPhone حقيقي ولا Safari.** WebKit بتاع Playwright مش Safari.
-3. **محتاج منك عند الـintegration:** entry في `lib/sections.ts` (تحت).
+3. entry الكتيّب في `lib/sections.ts` اتضاف (شوف التحديث فوق).
 
 ## اللي اتعمل
 
