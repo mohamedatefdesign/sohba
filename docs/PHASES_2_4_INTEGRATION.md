@@ -61,6 +61,7 @@ SEC-05 has a cost: a note written on another device is not merged into the same 
 
 ## Verification
 
+- Typecheck, 812 tests in 36 files (`--maxWorkers=4`) and the build pass.
 - Glass against ffb6fee, 7 looks (phone classic, day, night, photo 22; wide classic, photo 23, night): **0 changed or gone**, 1130 (phone) and 1339 (wide) elements per look. New glass, all intended: the night card on Times, the backup panel in Settings, the new rows on `/more/`. The full run was made before the two later fixes; Home, Times, Radio and Listen were compared again after them, also 0. Two states once differed under parallel load and matched when run alone.
 - `bare-scan.mjs` with the new screens and hidden states (175 states): **0 bare text**, 0 blurred surfaces over 1000px, reading cards solid.
 - Contrast, photos 22, 17, 04, 16 (7734 to 7743 pieces each) and 23, 18, 08 (12091 to 12145): below 4.5:1 only
@@ -93,4 +94,4 @@ SEC-05 has a cost: a note written on another device is not merged into the same 
 
 ## Shared PC
 
-Another session's runs left the heavy lock behind several times. Each time it was taken over only after 20 minutes, which cost this run well over an hour of waiting.
+The heavy lock was left behind several times, mostly by another session's runs and twice by this one when a tool timeout cut a run off (those two were released at once). A stale lock is taken over only after 20 minutes. Waiting on the lock, stale or busy, cost this run well over an hour.
