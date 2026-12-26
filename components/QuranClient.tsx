@@ -381,9 +381,8 @@ function QuranMob() {
             <button type="button" className="mq-btn" onClick={() => turn(Math.max(1, page - 1))} disabled={page <= 1} aria-label="الصفحة السابقة">
               <IconChevron className="mq-prev" />
             </button>
-            <button type="button" className="mq-count mx-count" onClick={() => setTools(true)} aria-haspopup="dialog" title="أدوات المصحف">
-              صفحة <bdi className="mock-num">{arabicDigits(page)}</bdi>
-              <span className="mx-caret" aria-hidden="true" />
+            <button type="button" className="mq-btn mq-count mx-count" onClick={() => setTools(true)} aria-haspopup="dialog" title="أدوات المصحف">
+              <span>صفحة</span> <bdi className="mock-num">{arabicDigits(page)}</bdi>
               <span className="sr-only">أدوات المصحف</span>
             </button>
             <button type="button" className="mq-btn mq-play" onClick={playThisPage} aria-label="اسمع هذه الصفحة">

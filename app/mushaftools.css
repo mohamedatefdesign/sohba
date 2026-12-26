@@ -34,20 +34,27 @@ body[data-route='/quran'][data-theme='night']:not([data-mushaf]) .pg-wrap .pg-sh
 .pg-wrap.is-dim .pg-loading::before { filter: brightness(calc(1 - var(--pg-dim))); }
 
 /* ---------- the page number opens the tools ---------- */
-/* no padding: the row has no room to spare on a narrow phone with large type */
-button.mx-count, button.pg-count {
-  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 0;
-  background: none; border: 0; font-family: inherit; cursor: pointer;
+button.pg-count {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 30px; padding: 0;
+  background: none; border: 0; font-family: inherit; font-size: inherit; color: inherit; cursor: pointer;
 }
-/* under 360 the row had already squeezed the page number to nothing with large
-   type. it opens the tools now, so «اسمع الصفحة» keeps its icon and its
-   name for a screen reader, and gives up its words */
+/* on a phone it is a button like its neighbours, on their glass: a control does
+   not sit bare on the photo. two short lines keep it narrow */
+.mq-controls .mx-count {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  width: auto; min-width: 52px; padding-inline: 6px; line-height: 1.15;
+}
+/* where the row has no room (it had already squeezed the page number to nothing
+   on the narrowest phones) «اسمع الصفحة» keeps its icon and its name for a
+   screen reader, and gives up its words */
 @media (max-width: 359px) {
-  .mq-controls .mx-count { flex: none; min-width: 64px; }
   .mq-controls .mq-play { width: 44px; justify-content: center; padding-inline: 0; }
   .mq-controls .mq-play span { display: none; }
 }
-button.pg-count { min-height: 30px; font-size: inherit; color: inherit; }
+@media (max-width: 389px) {
+  body:is([data-type='lg'], [data-type='xl']) .mq-controls .mq-play { width: 44px; justify-content: center; padding-inline: 0; }
+  body:is([data-type='lg'], [data-type='xl']) .mq-controls .mq-play span { display: none; }
+}
 .mx-caret { flex: none; width: 6px; height: 6px; margin-top: -4px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
 
 /* ---------- the tools sheet ---------- */
