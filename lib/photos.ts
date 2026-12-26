@@ -456,7 +456,9 @@ function solidCss(s: Solid, set: PhotoSet): string {
   const on = `body[data-theme="${s.mode}"][data-solid-${set}="${s.id}"]`;
   return [
     `@media ${MEDIA[set]}{`,
-    `${on}{--th-page:${s.colour};background:${s.colour}}`,
+    // night: the framework's 404 page writes black on <body>. the app's own ink,
+    // as app.css has it, so no other screen changes
+    `${on}{--th-page:${s.colour};background:${s.colour}${s.mode === 'night' ? ';color:rgba(var(--t-ink),var(--flat,1))' : ''}}`,
     `${on}[data-route="/quran"]{background:${s.colour}}`,
     `${on} .app-atmo{background:${s.colour}}`,
     `${on} .app-grain{display:none}`,

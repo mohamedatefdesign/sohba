@@ -123,6 +123,8 @@ describe('the solid colours', () => {
       }
     }
     expect(css).not.toMatch(/url\(|gradient|--glass|--tile|--th-ink|--th-accent|!important/);
+    // the framework's 404 page writes black on <body>: at night the app's ink wins
+    expect(css).toContain('[data-solid-phone="navy"]{--th-page:#0b1226;background:#0b1226;color:rgba(var(--t-ink),var(--flat,1))}');
   });
 
   it('are set before the first paint, with the bars in the same colour', () => {
