@@ -116,9 +116,9 @@ describe('service worker', () => {
   });
 
   it('caps the content cache, oldest first', async () => {
-    for (let i = 1; i <= 170; i++) await sw.get(`/sohba/data/hadith/muslim/${i}.json`);
+    for (let i = 1; i <= 290; i++) await sw.get(`/sohba/data/hadith/muslim/${i}.json`);
     const kept = [...sw.caches.all.get('sohba-content-v1').keys()];
-    expect(kept).toHaveLength(160);
+    expect(kept).toHaveLength(280);
     expect(kept[0]).toContain('/muslim/11.json');
   });
 

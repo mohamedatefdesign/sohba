@@ -44,6 +44,22 @@ add('quran-surah-none', 'quran', [tap('ROOT .surah-trigger'), type('.surah-searc
 add('quran-reciter-menu', 'quran', [tap('ROOT [aria-label^="المقرئ"], ROOT .reciter-trigger')]);
 add('quran-full-screen', 'quran', [tap('ROOT [aria-label="المصحف في ملء الشاشة"], ROOT .pg-fs')]);
 add('quran-load-fail', 'quran', [], { block: '**/data/mushaf/**', only: 'wide' });
+// the mushaf's tools sheet and what hides inside it
+const tools = tap('ROOT .mx-count, ROOT button.pg-count');
+const inSheet = (text) => tap(`.mx-sheet button:has-text("${text}")`);
+const oneMark = { 'sohba.mine.bookmarks': JSON.stringify({ v: 1, data: { items: [{ id: 'aaaaaaaaaaaa', page: 1, surah: 1, ayah: 2, name: 'اسم طويل شوية علشان نشوف السطر', at: 1 }] } }) };
+add('quran-tools', 'quran', [tools]);
+add('quran-tools-juz', 'quran', [tools, inSheet('الأجزاء')]);
+add('quran-tools-wrong-page', 'quran', [tools, type('.mx-sheet input[aria-label="رقم الصفحة"]', '999', true)]);
+add('quran-tools-marked', 'quran', [tools, inSheet('علّم')]);
+add('quran-marks-empty', 'quran', [tools, inSheet('العلامات')]);
+add('quran-marks', 'quran', [tools, inSheet('العلامات')], { keep: oneMark });
+add('quran-marks-rename', 'quran', [tools, inSheet('العلامات'), inSheet('عدّل الاسم')], { keep: oneMark });
+add('quran-marks-removed', 'quran', [tools, inSheet('العلامات'), inSheet('امسح')], { keep: oneMark });
+add('quran-search', 'quran', [tools, inSheet('بحث في القرآن')]);
+add('quran-search-results', 'quran', [tools, inSheet('بحث في القرآن'), type('.mx-sheet input[type="search"]', 'الحي القيوم'), async (p) => p.waitForSelector('.mx-hit', { timeout: 20000 })]);
+add('quran-search-none', 'quran', [tools, inSheet('بحث في القرآن'), type('.mx-sheet input[type="search"]', 'زخخخ'), async (p) => p.waitForTimeout(2500)]);
+add('quran-search-fail', 'quran', [tools, inSheet('بحث في القرآن'), async (p) => p.waitForTimeout(1500)], { block: '**/quran/1*.json' });
 add('listen', 'listen');
 add('listen-reciter-menu', 'listen', [tap('ROOT .reciter-trigger')]);
 add('listen-playing', 'listen', [tap('ROOT .lis-cell')]);

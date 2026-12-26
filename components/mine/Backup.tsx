@@ -88,7 +88,7 @@ export function BackupReminder() {
 function Counts({ backup }: { backup: Backup }) {
   const c = summary(backup);
   const rows: [string, number][] = [
-    ['المفضلة', c.favorites], ['أذكاري', c.adhkar], ['أقسام الأدعية', c.sections], ['الأحباب', c.people], ['الأدعية', c.duas],
+    ['المفضلة', c.favorites], ['علامات المصحف', c.bookmarks], ['أذكاري', c.adhkar], ['أقسام الأدعية', c.sections], ['الأحباب', c.people], ['الأدعية', c.duas],
     ['أيام المتابعة', c.days], ['أيام الورد', c.wirdDays], ['أيام للقضا', c.owed], ['أذكار السبحة', c.dhikr], ['إعدادات ومواضع محفوظة', c.settings],
   ];
   return (
