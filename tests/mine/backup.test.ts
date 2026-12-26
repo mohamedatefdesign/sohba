@@ -131,7 +131,7 @@ describe('import validation', () => {
   });
 
   it('says what the file holds', () => {
-    expect(summary(exported().backup)).toEqual({ favorites: 1, adhkar: 1, sections: 0, people: 1, duas: 1, days: 1, wirdDays: 1, owed: 0, settings: 5 });
+    expect(summary(exported().backup)).toEqual({ favorites: 1, adhkar: 1, sections: 0, people: 1, duas: 1, days: 1, wirdDays: 1, owed: 0, dhikr: 0, settings: 5 });
   });
 });
 

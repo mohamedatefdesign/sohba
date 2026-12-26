@@ -1,0 +1,51 @@
+/* «سبحة ذكر». the glass is the sabha's own (.sabha-targets, .note-card) and the
+   reading card is .adhkar-card: nothing here paints a surface */
+
+/* the screen is taller than it was: it grows and scrolls instead of being cut at the top */
+.sabha-desk { height: auto; min-height: 100%; }
+.sabha-modes .sabha-target { min-width: 112px; }
+/* two more rows stand above the ring now, so the phone spends less between them */
+.sabha-mob { gap: 10px; }
+
+/* three figures: rounds, this counter, everything. the clear keeps one line of its own */
+.sabha-tally { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sabha-tally p { justify-content: space-between; text-align: center; }
+.sabha-mob .sabha-tally bdi { font-size: min(calc(24px * var(--type-scale)), 6.4vw); }
+.sabha-clear { grid-column: 1 / -1; font-size: calc(13px * var(--type-scale)); }
+.sabha-tally p { font-size: min(calc(13.5px * var(--type-scale)), 4.8vw); }
+.sabha-desk .sabha-tally p { font-size: calc(13.5px * var(--type-scale)); }
+
+/* every piece lies in the same cell, so the box is as tall as the longest one at
+   any width and text size, in both modes: the ring under it never moves */
+.dhikr-slot { display: grid; width: 100%; max-width: 420px; justify-items: center; }
+.dhikr-slot > * { grid-area: 1 / 1; }
+.dhikr-slot > .sabha-kicker { align-self: end; }
+.dhikr-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; box-sizing: border-box; padding: 8px 12px 4px; cursor: pointer; font-family: inherit; color: inherit;
+}
+.dhikr-card.is-away { visibility: hidden; }
+.dhikr-stack { display: grid; width: 100%; align-items: center; }
+.dhikr-text {
+  grid-area: 1 / 1; visibility: hidden; text-align: center; text-wrap: balance;
+  font-family: var(--read-font, 'Amiri'), serif; font-size: min(calc(26px * var(--type-scale)), 9.6vw); line-height: 1.7;
+  color: rgba(var(--t-read), var(--flat, 0.96));
+}
+.dhikr-text.is-long { font-size: min(calc(22px * var(--type-scale)), 8vw); }
+.dhikr-text.is-longest { font-size: min(calc(18px * var(--type-scale)), 6.6vw); }
+.sabha-desk .dhikr-text { font-size: calc(26px * var(--type-scale)); }
+.sabha-desk .dhikr-text.is-long { font-size: calc(22px * var(--type-scale)); }
+.sabha-desk .dhikr-text.is-longest { font-size: calc(18px * var(--type-scale)); }
+/* a short wide screen: the ring gives way so the whole of it stays in sight */
+.sabha-desk .sabha-stage { width: min(78vw, 340px, 34vh); min-width: 240px; }
+.dhikr-card:not(.is-away) .dhikr-text.is-on { visibility: visible; }
+.dhikr-src { display: flex; align-items: center; gap: 4px; font-size: calc(13px * var(--type-scale)); color: rgba(var(--t-read), var(--flat, 0.82)); }
+.dhikr-chev { width: 11px; height: 11px; transform: rotate(-90deg); }
+
+/* the list: whole pieces, on as many lines as they take */
+.reciter-menu.dhikr-list { min-height: 0; overflow-y: auto; }
+.dhikr-list .reciter-row {
+  flex: none; width: auto; height: auto; gap: 10px; padding-block: 8px; text-align: start; white-space: normal;
+  font-family: var(--read-font, 'Amiri'), serif; font-size: calc(18px * var(--type-scale)); line-height: 1.9;
+}
+.dhikr-list .reciter-tick { flex: none; background: currentColor; }
