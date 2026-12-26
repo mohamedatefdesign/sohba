@@ -65,6 +65,10 @@ add('chapter-end', 'adhkar/sleep', [async (p, root) => { const n = p.locator(`${
 add('sabha', 'sabha');
 add('sabha-reset-armed', 'sabha', [tap('ROOT .sabha-stage'), tap('ROOT .sabha-reset')]);
 add('sabha-clear-armed', 'sabha', [tap('ROOT .sabha-clear')]);
+add('quran-page-colour', 'quran', [tap('ROOT .mp-btn')]);
+add('share-sheet', 'adhkar/sleep', [tap('ROOT .share-btn'), async (p) => p.waitForSelector('.share-shots img')], { keep: view('list') });
+add('booklet', 'booklet');
+add('booklet-chosen', 'booklet', [tap('ROOT .bk-row')]);
 const dhikrMode = tap('ROOT .sabha-modes .sabha-target:has-text("سبحة ذكر")');
 add('sabha-dhikr', 'sabha', [dhikrMode]);
 add('sabha-dhikr-list', 'sabha', [dhikrMode, tap('ROOT .dhikr-card')]);
@@ -320,7 +324,7 @@ if (path.basename(process.argv[1]) === 'bare-scan.mjs') {
   const report = { bare: [], tall: [], tallWide: [], surfaces: [], contrast: [], broken: [], measured: 0, states: 0 };
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const runs = contrast
-    ? [['phone', 'day', '22'], ['phone', 'day', '17'], ['phone', 'night', '04'], ['phone', 'night', '16'], ['wide', 'day', '23'], ['wide', 'night', '18'], ['wide', 'night', '08']]
+    ? [['phone', 'day', '22'], ['phone', 'day', '17'], ['phone', 'night', '04'], ['phone', 'night', '16'], ['wide', 'day', '23'], ['wide', 'night', '18'], ['wide', 'night', '08'], ['phone', 'day', 'cream'], ['phone', 'night', 'navy'], ['wide', 'day', 'cream'], ['wide', 'night', 'navy']]
     : [['phone', 'day', '22'], ['wide', 'day', '23']];
   const photos = flag('photos')?.split(',');
   // --jobs=N keeps N states open at once, so a full run fits in a few minutes

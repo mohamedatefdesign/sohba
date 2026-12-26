@@ -287,6 +287,10 @@
 /* the phone's own city button: a wide screen keeps the menu it has */
 @media (min-width: 1025px) { .place-city { display: none; } }
 
+/* the background row on the narrowest phones: the name of the choice gives way,
+   the row's own label is never cut into */
+@media (max-width: 359px) { .grp-row:has(.ph-now) .grp-text { min-width: min-content; } }
+
 /* a narrow mushaf row had no room for «صفحة ٧»: it ran under the play button.
    there the button's words take two lines, inside the same height. large type
    needs this from a wider screen */
